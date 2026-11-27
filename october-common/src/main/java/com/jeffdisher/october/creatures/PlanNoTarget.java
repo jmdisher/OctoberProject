@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.List;
 
 import com.jeffdisher.october.actions.EntityActionSimpleMove;
-import com.jeffdisher.october.actions.EntityActionSimpleMove.Intensity;
 import com.jeffdisher.october.aspects.Environment;
 import com.jeffdisher.october.logic.EntityCollection;
 import com.jeffdisher.october.logic.ViscosityReader;
@@ -138,18 +137,17 @@ public class PlanNoTarget implements CreatureEntity.IMovementPlan
 					updatedPlan.remove(0);
 					
 					List<PathLocation> steps = Collections.unmodifiableList(updatedPlan);
-					Intensity intensity = EntityActionSimpleMove.Intensity.IDLE_CREATURE;
 					ViscosityReader reader = new ViscosityReader(Environment.getShared(), context.previousBlockLookUp);
 					EntityLocation directLocation = CreatureMovementHelpers.findDirectTarget(reader, currentLocation, type, steps);
 					
 					CreatureEntity.IMovementPlan movementPlan;
 					if (null != directLocation)
 					{
-						movementPlan = new DirectNoTarget(directLocation, intensity);
+						movementPlan = new DirectNoTarget(directLocation, _intensity);
 					}
 					else
 					{
-						movementPlan = new PlanNoTarget(steps, intensity);
+						movementPlan = new PlanNoTarget(steps, _intensity);
 					}
 					mutable.movementPlan = movementPlan;
 				}
