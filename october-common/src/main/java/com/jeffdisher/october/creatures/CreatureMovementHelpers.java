@@ -240,7 +240,7 @@ public class CreatureMovementHelpers
 			{
 				// We will try to move toward the west-south corner.
 				EntityLocation stepLocation = creatureLocation.getBlockLocation().toEntityLocation();
-				change = _buildStep(previousBlockLookUp
+				ActionToTake actionToTake = _buildStep(previousBlockLookUp
 					, creatureLocation
 					, creatureVelocity
 					, creatureType
@@ -249,6 +249,10 @@ public class CreatureMovementHelpers
 					, intensity
 					, false
 				);
+				change = (null != actionToTake)
+					? actionToTake.action
+					: null
+				;
 			}
 			else
 			{
@@ -267,7 +271,7 @@ public class CreatureMovementHelpers
 			float width = volume.width();
 			PathLocation thisTarget = canStepUp ? nextTargetBlock : targetBlock;
 			EntityLocation stepLocation = _findStepLocation(creatureLocation, width, thisTarget, direction);
-			change = _buildStep(previousBlockLookUp
+			ActionToTake actionToTake = _buildStep(previousBlockLookUp
 				, creatureLocation
 				, creatureVelocity
 				, creatureType
@@ -276,6 +280,10 @@ public class CreatureMovementHelpers
 				, intensity
 				, canStepUp
 			);
+			change = (null != actionToTake)
+				? actionToTake.action
+				: null
+			;
 		}
 		
 		return change;
@@ -636,7 +644,7 @@ public class CreatureMovementHelpers
 	}
 
 
-	private static EntityActionSimpleMove<MutableCreature> _buildStep(TickProcessingContext.IBlockFetcher previousBlockLookUp
+	private static ActionToTake _buildStep(TickProcessingContext.IBlockFetcher previousBlockLookUp
 		, EntityLocation creatureBaseLocation
 		, EntityLocation creatureVelocity
 		, EntityType creatureType
@@ -665,6 +673,7 @@ public class CreatureMovementHelpers
 			, null
 		);
 		
+		boolean didApplyStep = false;
 		EntityMovementHelpers.HighLevelMovementResult result = _testChange(previousBlockLookUp, creatureBaseLocation, creatureVelocity, creatureType, millisPerTick, change);
 		if (null != result)
 		{
@@ -684,6 +693,7 @@ public class CreatureMovementHelpers
 						, millisPerTick
 						, stepUp
 					);
+					didApplyStep = true;
 					
 					// Test that this works.
 					result = _testChange(previousBlockLookUp, creatureBaseLocation, creatureVelocity, creatureType, millisPerTick, change);
@@ -709,7 +719,10 @@ public class CreatureMovementHelpers
 			// We hit something so we want to fail out.
 			change = null;
 		}
-		return change;
+		return (null != change)
+			? new ActionToTake(change, didApplyStep)
+			: null
+		;
 	}
 
 	private static EntityLocation _findStepLocation(EntityLocation creatureLocation
@@ -885,6 +898,9 @@ public class CreatureMovementHelpers
 		return result;
 	}
 
+	public static record ActionToTake(EntityActionSimpleMove<MutableCreature> action
+		, boolean didStepUp
+	) {}
 
 	private static class _NoCollideHelper implements EntityMovementHelpers.IInteractiveHelper
 	{
