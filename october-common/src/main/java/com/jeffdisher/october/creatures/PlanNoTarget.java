@@ -9,11 +9,9 @@ import com.jeffdisher.october.aspects.Environment;
 import com.jeffdisher.october.logic.EntityCollection;
 import com.jeffdisher.october.logic.ViscosityReader;
 import com.jeffdisher.october.pathing.PathLocation;
-import com.jeffdisher.october.subactions.EntitySubActionStepUp;
 import com.jeffdisher.october.types.CreatureEntity;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.EntityType;
-import com.jeffdisher.october.types.FacingDirection;
 import com.jeffdisher.october.types.MutableCreature;
 import com.jeffdisher.october.types.TickProcessingContext;
 import com.jeffdisher.october.utils.Assert;
@@ -53,59 +51,35 @@ public class PlanNoTarget implements CreatureEntity.IMovementPlan
 		, long timeLimitMillis
 	)
 	{
-		EntityType type = mutable.getType();
-		EntityLocation currentLocation = mutable.getLocation();
-		EntityLocation oldVelocity = mutable.getVelocityVector();
-		
-		// We have a path so make sure that we start in a reasonable part of the block so we don't bump into something or fail to jump out of a hole.
-		PathLocation currentInPath = PathLocation.forEntityBase(currentLocation);
-		PathLocation first = _fullPlan.get(0);
-		PathLocation second = (_fullPlan.size() >= 2) ? _fullPlan.get(1) : null;
-		FacingDirection direction;
-		if ((_fullPlan.size() > 2)
-			&& (FacingDirection.UP == PathLocation.adjacentDirection(currentInPath, first))
-			&& (FacingDirection.UP == PathLocation.adjacentDirection(first, _fullPlan.get(1)))
-		)
-		{
-			// This means we are jumping so choose the next place where we want to go for direction hint.
-			PathLocation third = _fullPlan.get(2);
-			direction = PathLocation.adjacentDirection(second, third);
-		}
-		else
-		{
-			// Otherwise, we just want to lean into the direction we are currently heading.
-			direction = PathLocation.adjacentDirection(currentInPath, first);
-		}
-		EntityActionSimpleMove<MutableCreature> actionProduced = CreatureMovementHelpers.prepareForMove(context.previousBlockLookUp
-			, currentLocation
-			, oldVelocity
-			, type
-			, direction
-			, timeLimitMillis
-			, _intensity
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(context.previousBlockLookUp
+			, mutable.newType.volume()
+			, mutable.newLocation
+			, mutable.newVelocity
+			, _fullPlan
 		);
-		if (null == actionProduced)
+		EntityActionSimpleMove<MutableCreature> actionProduced = null;
+		if (null != params)
 		{
-			// If we are already in a reasonable location, proceed to move.
-			// We know that this should only be called AFTER updating our planned path.
-			Assert.assertTrue(!PathLocation.forEntityBase(currentLocation).equals(first));
-			
-			actionProduced = CreatureMovementHelpers.moveToNextLocation(context.previousBlockLookUp
-				, currentLocation
-				, oldVelocity
-				, type
-				, first
-				, second
+			CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(context.previousBlockLookUp
+				, mutable.newType
+				, mutable.newLocation
+				, mutable.newVelocity
+				, mutable.newYaw
+				, mutable.newPitch
+				, params
 				, timeLimitMillis
 				, _intensity
 			);
-		}
-		// TODO:  This approach is a hack which requires that we rethink this action production design.
-		if ((null != actionProduced) && (actionProduced.getSubAction() instanceof EntitySubActionStepUp))
-		{
-			List<PathLocation> fullPlan = new ArrayList<>(_fullPlan);
-			fullPlan.remove(0);
-			mutable.movementPlan = new PlanNoTarget(fullPlan, _intensity);
+			if (null != action)
+			{
+				actionProduced = action.action();
+				if (action.didStepUp())
+				{
+					List<PathLocation> fullPlan = new ArrayList<>(_fullPlan);
+					fullPlan.remove(0);
+					mutable.movementPlan = new PlanNoTarget(fullPlan, _intensity);
+				}
+			}
 		}
 		return actionProduced;
 	}

@@ -1687,20 +1687,18 @@ public class TestCreatureLogic
 			.finish()
 		;
 		
-		EntityLocation[] slabWalkLocations = _collectStepLocations(context, collection, mutable1, 11);
+		EntityLocation[] slabWalkLocations = _collectStepLocations(context, collection, mutable1, 9);
 		Assert.assertTrue(mutable1.movementPlan instanceof NearToTarget);
 		Assert.assertArrayEquals(new EntityLocation[] {
 			new EntityLocation(15.81f, 16.01f, 1.5f),
 			new EntityLocation(15.61f, 16.01f, 1.5f),
-			new EntityLocation(15.51f, 16.01f, 1.5f),
-			new EntityLocation(15.31f, 16.01f, 1.5f),
-			new EntityLocation(15.11f, 16.01f, 1.5f),
-			new EntityLocation(15.09f, 16.01f, 1.5f),
-			new EntityLocation(14.89f, 16.01f, 2.0f),
-			new EntityLocation(14.69f, 16.01f, 2.0f),
-			new EntityLocation(14.51f, 16.01f, 2.0f),
-			new EntityLocation(14.31f, 16.01f, 2.0f),
-			new EntityLocation(14.31f, 16.01f, 2.0f),
+			new EntityLocation(15.41f, 16.01f, 1.5f),
+			new EntityLocation(15.21f, 16.01f, 1.5f),
+			new EntityLocation(15.01f, 16.01f, 1.5f),
+			new EntityLocation(14.81f, 16.01f, 2.0f),
+			new EntityLocation(14.61f, 16.01f, 2.0f),
+			new EntityLocation(14.41f, 16.01f, 2.0f),
+			new EntityLocation(14.41f, 16.01f, 2.0f),
 		}, slabWalkLocations);
 		
 		EntityLocation[] stairWalkLocations = _collectStepLocations(context, collection, mutable2, 7);
@@ -1795,16 +1793,14 @@ public class TestCreatureLogic
 			.finish()
 		;
 		
-		EntityLocation[] slabWalkLocations = _collectStepLocations(context, collection, mutable1, 20);
+		EntityLocation[] slabWalkLocations = _collectStepLocations(context, collection, mutable1, 17);
 		Assert.assertTrue(mutable1.movementPlan instanceof NearToTarget);
 		Assert.assertArrayEquals(new EntityLocation[] {
-			new EntityLocation(14.59f, 16.01f, 2.0f),
-			new EntityLocation(14.79f, 16.01f, 2.0f),
-			new EntityLocation(14.99f, 16.01f, 2.0f),
+			new EntityLocation(14.70f, 16.01f, 2.0f),
+			new EntityLocation(14.90f, 16.01f, 2.0f),
 			new EntityLocation(15.09f, 16.01f, 2.0f),
 			new EntityLocation(15.09f, 16.01f, 1.9f),
-			new EntityLocation(15.09f, 16.01f, 1.7f),
-			new EntityLocation(15.09f, 16.01f, 1.5f),
+			new EntityLocation(15.19f, 16.01f, 1.7f),
 			new EntityLocation(15.29f, 16.01f, 1.5f),
 			new EntityLocation(15.49f, 16.01f, 1.5f),
 			new EntityLocation(15.59f, 16.01f, 1.5f),
@@ -1812,32 +1808,28 @@ public class TestCreatureLogic
 			new EntityLocation(15.99f, 16.01f, 1.5f),
 			new EntityLocation(16.09f, 16.01f, 1.5f),
 			new EntityLocation(16.09f, 16.01f, 1.4f),
-			new EntityLocation(16.09f, 16.01f, 1.2f),
-			new EntityLocation(16.09f, 16.01f, 1.0f),
+			new EntityLocation(16.19f, 16.01f, 1.2f),
 			new EntityLocation(16.29f, 16.01f, 1.0f),
 			new EntityLocation(16.49f, 16.01f, 1.0f),
 			new EntityLocation(16.59f, 16.01f, 1.0f),
 			new EntityLocation(16.59f, 16.01f, 1.0f),
 		}, slabWalkLocations);
 		
-		EntityLocation[] stairWalkLocations = _collectStepLocations(context, collection, mutable2, 17);
+		EntityLocation[] stairWalkLocations = _collectStepLocations(context, collection, mutable2, 14);
 		Assert.assertTrue(mutable2.movementPlan instanceof NearToTarget);
 		Assert.assertArrayEquals(new EntityLocation[] {
 			new EntityLocation(17.8f, 16.01f, 2.0f),
 			new EntityLocation(17.6f, 16.01f, 2.0f),
-			new EntityLocation(17.51f, 16.01f, 2.0f),
-			new EntityLocation(17.31f, 16.01f, 2.0f),
-			new EntityLocation(17.11f, 16.01f, 2.0f),
-			new EntityLocation(17.09f, 16.01f, 2.0f),
-			new EntityLocation(17.09f, 16.01f, 1.9f),
-			new EntityLocation(17.05f, 16.01f, 1.7f),
-			new EntityLocation(17.01f, 16.01f, 1.5f),
+			new EntityLocation(17.4f, 16.01f, 2.0f),
+			new EntityLocation(17.2f, 16.01f, 2.0f),
+			new EntityLocation(17.01f, 16.01f, 2.0f),
+			new EntityLocation(17.01f, 16.01f, 1.9f),
+			new EntityLocation(16.91f, 16.01f, 1.7f),
 			new EntityLocation(16.81f, 16.01f, 1.5f),
 			new EntityLocation(16.61f, 16.01f, 1.5f),
-			new EntityLocation(16.59f, 16.01f, 1.5f),
-			new EntityLocation(16.59f, 16.01f, 1.4f),
-			new EntityLocation(16.55f, 16.01f, 1.2f),
-			new EntityLocation(16.51f, 16.01f, 1.0f),
+			new EntityLocation(16.51f, 16.01f, 1.5f),
+			new EntityLocation(16.51f, 16.01f, 1.4f),
+			new EntityLocation(16.41f, 16.01f, 1.2f),
 			new EntityLocation(16.31f, 16.01f, 1.0f),
 			new EntityLocation(16.31f, 16.01f, 1.0f),
 		}, stairWalkLocations);

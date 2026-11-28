@@ -25,8 +25,8 @@ import com.jeffdisher.october.types.CreatureEntity;
 import com.jeffdisher.october.types.CuboidAddress;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.EntityType;
+import com.jeffdisher.october.types.EntityVolume;
 import com.jeffdisher.october.types.FacingDirection;
-import com.jeffdisher.october.types.IEntityAction;
 import com.jeffdisher.october.types.MutableCreature;
 import com.jeffdisher.october.types.TickProcessingContext;
 import com.jeffdisher.october.utils.CuboidGenerator;
@@ -62,18 +62,20 @@ public class TestCreatureMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(cuboid);
 		
 		EntityLocation location = new EntityLocation(1.0f, 1.0f, 1.0f);
+		PathLocation target = PathLocation.forEntityBase(location).getRelative(0, 0, -1);
 		CreatureEntity creature = _createCow(location);
-		IEntityAction<MutableCreature> change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), FacingDirection.DOWN, 100L, EntityActionSimpleMove.Intensity.WALKING);
-		Assert.assertNull(change);
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		Assert.assertNull(params);
 		
 		cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(-1, -1, 0), ENV.special.AIR);
 		CuboidGenerator.fillPlane(cuboid, (byte)0, STONE);
 		previousBlockLookUp = ContextBuilder.buildSingleFetcher(cuboid);
 		
 		location = new EntityLocation(-10.0f, -10.0f, 1.0f);
+		target = PathLocation.forEntityBase(location).getRelative(0, 0, -1);
 		creature = _createCow(location);
-		change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), FacingDirection.DOWN, 100L, EntityActionSimpleMove.Intensity.WALKING);
-		Assert.assertNull(change);
+		params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		Assert.assertNull(params);
 	}
 
 	@Test
@@ -84,8 +86,14 @@ public class TestCreatureMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(cuboid);
 		
 		EntityLocation location = new EntityLocation(1.9f, 1.9f, 1.0f);
+		PathLocation target = PathLocation.forEntityBase(location).getRelative(0, 0, -1);
 		CreatureEntity creature = _createCow(location);
-		IEntityAction<MutableCreature> change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), FacingDirection.DOWN, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		byte yaw = 0;
+		byte pitch = 0;
+		long timeLimitMillis= 100L;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, creature.type(), creature.location(), creature.velocity(), yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
 		Assert.assertNotNull(change);
 		
 		cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(-1, -1, 0), ENV.special.AIR);
@@ -93,8 +101,11 @@ public class TestCreatureMovementHelpers
 		previousBlockLookUp = ContextBuilder.buildSingleFetcher(cuboid);
 		
 		location = new EntityLocation(-10.1f, -10.1f, 1.0f);
+		target = PathLocation.forEntityBase(location).getRelative(0, 0, -1);
 		creature = _createCow(location);
-		change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), FacingDirection.DOWN, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, creature.type(), creature.location(), creature.velocity(), yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		change = action.action();
 		Assert.assertNotNull(change);
 	}
 
@@ -108,7 +119,13 @@ public class TestCreatureMovementHelpers
 		EntityLocation location = new EntityLocation(1.0f, 1.0f, 1.0f);
 		CreatureEntity creature = _createCow(location);
 		PathLocation target = PathLocation.test_raw(new AbsoluteLocation(1, 2, 1), 0, 0, 0);
-		IEntityAction<MutableCreature> change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), target, null, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		long timeLimitMillis= 100L;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, creature.type(), creature.location(), creature.velocity(), yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
 		Assert.assertNotNull(change);
 	}
 
@@ -122,7 +139,13 @@ public class TestCreatureMovementHelpers
 		EntityLocation location = new EntityLocation(1.0f, 1.0f, 1.0f);
 		CreatureEntity creature = _createCow(location);
 		PathLocation target = PathLocation.test_raw(new AbsoluteLocation(0, 1, 1), 0, 0, 0);
-		IEntityAction<MutableCreature> change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), target, null, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		long timeLimitMillis= 100L;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, creature.type(), creature.location(), creature.velocity(), yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
 		// Deliberate movement is 0.2/move.
 		Assert.assertNotNull(change);
 	}
@@ -137,7 +160,13 @@ public class TestCreatureMovementHelpers
 		EntityLocation location = new EntityLocation(1.0f, 1.0f, 1.0f);
 		CreatureEntity creature = _createCow(location);
 		PathLocation target = PathLocation.test_raw(new AbsoluteLocation(0, 1, 1), 0, 0, 0);
-		IEntityAction<MutableCreature> change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), target, null, 100L, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		long timeLimitMillis= 100L;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, creature.type(), creature.location(), creature.velocity(), yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
 		// Idle movement is 0.1/move and we are moving 0.8 (width) plus a fudge factor (which is rounded down, here).
 		Assert.assertNotNull(change);
 	}
@@ -153,8 +182,14 @@ public class TestCreatureMovementHelpers
 		CreatureEntity creature = _createCow(location);
 		PathLocation target = PathLocation.test_raw(new AbsoluteLocation(1, 1, 1), 0, 0, 1);
 		PathLocation target2 = PathLocation.test_raw(new AbsoluteLocation(1, 1, 2), 0, 0, 0);
-		EntityActionSimpleMove<MutableCreature> change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), target, target2, 100L, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
-		Assert.assertNotNull(change);
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		long timeLimitMillis= 100L;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target, target2));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, creature.type(), creature.location(), creature.velocity(), yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
+		Assert.assertFalse(action.didStepUp());
 		Assert.assertTrue(change.getSubAction() instanceof EntitySubActionJump);
 	}
 
@@ -169,8 +204,8 @@ public class TestCreatureMovementHelpers
 		EntityLocation location = new EntityLocation(1.0f, 1.0f, 1.5f);
 		CreatureEntity creature = _createCow(location);
 		PathLocation target = PathLocation.test_raw(new AbsoluteLocation(1, 1, 2), 0, 0, 0);
-		EntityActionSimpleMove<MutableCreature> change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), target, null, 100L, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
-		Assert.assertNull(change);
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		Assert.assertNull(params);
 	}
 
 	@Test
@@ -183,8 +218,14 @@ public class TestCreatureMovementHelpers
 		EntityLocation location = new EntityLocation(1.0f, 1.0f, 2.2f);
 		CreatureEntity creature = _createCow(location);
 		PathLocation target = PathLocation.test_raw(new AbsoluteLocation(1, 1, 2), 0, 1, 0);
-		IEntityAction<MutableCreature> change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), target, null, 100L, EntityActionSimpleMove.Intensity.WALKING);
-		Assert.assertNotNull(change);
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		long timeLimitMillis= 100L;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, creature.type(), creature.location(), creature.velocity(), yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
+		Assert.assertEquals("SimpleMove(WALKING), by 0.00, 0.10, Sub: null", change.toString());
 	}
 
 	@Test
@@ -197,8 +238,8 @@ public class TestCreatureMovementHelpers
 		EntityLocation location = new EntityLocation(1.0f, 1.0f, 2.0f);
 		CreatureEntity creature = _createCow(location);
 		PathLocation target = PathLocation.test_raw(new AbsoluteLocation(1, 1, 1), 0, 0, 1);
-		IEntityAction<MutableCreature> change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), target, null, 100L, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
-		Assert.assertNull(change);
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		Assert.assertNull(params);
 	}
 
 	@Test
@@ -212,54 +253,15 @@ public class TestCreatureMovementHelpers
 		PathLocation startLocation = PathLocation.forEntityBase(location);
 		PathLocation target = startLocation.getRelative(0, 0, 1);
 		PathLocation target2 = startLocation.getRelative(0, 0, 2);
-		EntityActionSimpleMove<MutableCreature> change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), target, target2, 100L, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
-		Assert.assertNotNull(change);
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		long timeLimitMillis= 100L;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target, target2));
+		Assert.assertNotNull(params);
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, creature.type(), creature.location(), creature.velocity(), yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
 		Assert.assertTrue(change.getSubAction() instanceof EntitySubActionSwim);
-	}
-
-	@Test
-	public void centreFromBetweenBlocks()
-	{
-		// Create a cow which is intersecting with a bunch of blocks.
-		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
-		CuboidGenerator.fillPlane(cuboid, (byte)0, STONE);
-		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(cuboid);
-		
-		EntityLocation location = new EntityLocation(1.9f, 1.9f, 1.0f);
-		CreatureEntity creature = _createCow(location);
-		
-		// Now, check that we can handle hints in all 6 directions for centring.
-		// NORTH
-		FacingDirection directionHint = FacingDirection.NORTH;
-		IEntityAction<MutableCreature> change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), directionHint, 100L, EntityActionSimpleMove.Intensity.WALKING);
-		// No change since we are already North of the target.
-		Assert.assertNull(change);
-		
-		// EAST
-		directionHint = FacingDirection.EAST;
-		change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), directionHint, 100L, EntityActionSimpleMove.Intensity.WALKING);
-		// No change since we are already East of the target.
-		Assert.assertNull(change);
-		
-		// SOUTH
-		directionHint = FacingDirection.SOUTH;
-		change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), directionHint, 100L, EntityActionSimpleMove.Intensity.WALKING);
-		Assert.assertNotNull(change);
-		
-		// WEST
-		directionHint = FacingDirection.WEST;
-		change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), directionHint, 100L, EntityActionSimpleMove.Intensity.WALKING);
-		Assert.assertNotNull(change);
-		
-		// UP
-		directionHint = FacingDirection.UP;
-		change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), directionHint, 100L, EntityActionSimpleMove.Intensity.WALKING);
-		Assert.assertNotNull(change);
-		
-		// DOWN
-		directionHint = FacingDirection.DOWN;
-		change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), directionHint, 100L, EntityActionSimpleMove.Intensity.WALKING);
-		Assert.assertNotNull(change);
 	}
 
 	@Test
@@ -271,9 +273,14 @@ public class TestCreatureMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = context.previousBlockLookUp;
 		
 		EntityLocation creatureLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		PathLocation target = PathLocation.forEntityBase(creatureLocation).getRelative(1, 0, 0);
 		MutableCreature mutable = MutableCreature.existing(_createCow(creatureLocation));
-		FacingDirection directionHint = FacingDirection.EAST;
-		EntityActionSimpleMove<MutableCreature> change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, mutable.newLocation, mutable.newVelocity, mutable.newType, directionHint, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, mutable.newType.volume(), mutable.newLocation, mutable.newVelocity, List.of(target));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, mutable.newType, mutable.newLocation, mutable.newVelocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
 		Assert.assertEquals("SimpleMove(IDLE_CREATURE), by 0.03, 0.00, Sub: null", change.toString());
 		
 		// Make sure that this actually applies correctly.
@@ -292,10 +299,15 @@ public class TestCreatureMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = context.previousBlockLookUp;
 		
 		EntityLocation creatureLocation = new EntityLocation(143.11f, -106.94f, 0.0f);
+		PathLocation target = PathLocation.forEntityBase(creatureLocation).getRelative(-1, 0, 0);
 		MutableCreature mutable = MutableCreature.existing(_createCow(creatureLocation));
 		mutable.newVelocity = new EntityLocation(0.54f, 0.2f, 0.0f);
-		FacingDirection directionHint = FacingDirection.WEST;
-		EntityActionSimpleMove<MutableCreature> change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, mutable.newLocation, mutable.newVelocity, mutable.newType, directionHint, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, mutable.newType.volume(), mutable.newLocation, mutable.newVelocity, List.of(target));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, mutable.newType, mutable.newLocation, mutable.newVelocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
 		Assert.assertEquals("SimpleMove(IDLE_CREATURE), by -0.02, -0.00, Sub: null", change.toString());
 		
 		// Make sure that this actually applies correctly.
@@ -314,11 +326,16 @@ public class TestCreatureMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = context.previousBlockLookUp;
 		
 		EntityLocation creatureLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		PathLocation target = PathLocation.forEntityBase(creatureLocation).getRelative(1, 0, 0);
 		MutableCreature mutable = MutableCreature.existing(_createCow(creatureLocation));
 		mutable.newVelocity = new EntityLocation(5.0f, 0.0f, 0.0f);
-		FacingDirection directionHint = FacingDirection.EAST;
-		EntityActionSimpleMove<MutableCreature> change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, mutable.newLocation, mutable.newVelocity, mutable.newType, directionHint, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
-		Assert.assertEquals("SimpleMove(IDLE_CREATURE), by 0.02, 0.00, Sub: null", change.toString());
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, mutable.newType.volume(), mutable.newLocation, mutable.newVelocity, List.of(target));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, mutable.newType, mutable.newLocation, mutable.newVelocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
+		Assert.assertEquals("SimpleMove(IDLE_CREATURE), by 0.03, 0.00, Sub: null", change.toString());
 		
 		// Make sure that this actually applies correctly.
 		boolean didApply = change.applyChange(context, mutable);
@@ -341,18 +358,13 @@ public class TestCreatureMovementHelpers
 		PathLocation target = PathLocation.test_raw(new AbsoluteLocation(1, 0, 0), 0, 0, 0);
 		FacingDirection directionHint = PathLocation.adjacentDirection(PathLocation.forEntityBase(creatureLocation), target);
 		Assert.assertEquals(FacingDirection.EAST, directionHint);
-		EntityActionSimpleMove<MutableCreature> change = CreatureMovementHelpers.prepareForMove(previousBlockLookUp, mutable.newLocation, mutable.newVelocity, mutable.newType, directionHint, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
-		Assert.assertNull(change);
 		
-		change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp
-			, mutable.newLocation
-			, mutable.newVelocity
-			, mutable.newType
-			, target
-			, null
-			, timeLimitMillis
-			, EntityActionSimpleMove.Intensity.IDLE_CREATURE
-		);
+		byte yaw = 0;
+		byte pitch = 0;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, mutable.newType.volume(), mutable.newLocation, mutable.newVelocity, List.of(target));
+		Assert.assertEquals(new EntityLocation(1.29f, 0.0f, 0.0f), params.targetLocation());
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(previousBlockLookUp, mutable.newType, mutable.newLocation, mutable.newVelocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
+		EntityActionSimpleMove<MutableCreature> change = action.action();
 		Assert.assertEquals("SimpleMove(IDLE_CREATURE), by -0.03, 0.00, Sub: null", change.toString());
 		
 		// Make sure that this actually applies correctly.
@@ -375,9 +387,8 @@ public class TestCreatureMovementHelpers
 		mutable.newVelocity = velocity;
 		CreatureEntity creature = mutable.freeze();
 		PathLocation target = PathLocation.test_raw(new AbsoluteLocation(-61, -216, -1), 1, 1, 1);
-		long millisPerTick = 50L;
-		EntityActionSimpleMove<MutableCreature> change = CreatureMovementHelpers.moveToNextLocation(previousBlockLookUp, creature.location(), creature.velocity(), creature.type(), target, null, millisPerTick, EntityActionSimpleMove.Intensity.IDLE_CREATURE);
-		Assert.assertNull(change);
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, creature.type().volume(), creature.location(), creature.velocity(), List.of(target));
+		Assert.assertNull(params);
 	}
 
 	@Test
@@ -619,23 +630,34 @@ public class TestCreatureMovementHelpers
 		PathLocation pathWest = PathLocation.forEntityBase(west);
 		
 		// Check movement through air.
-		EntityActionSimpleMove<MutableCreature> next = CreatureMovementHelpers.moveToNextLocation(airFetcher, location, velocity, COW, pathEast, null, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		byte yaw = 0;
+		byte pitch = 0;
+		long timeLimitMillis= 100L;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(airFetcher, COW.volume(), location, velocity, List.of(pathEast));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(airFetcher, COW, location, velocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		EntityActionSimpleMove<MutableCreature> next = action.action();
 		EntityActionSimpleMove<MutableCreature> diagonal = CreatureMovementHelpers.moveAlongDiagonalPath(airFetcher, location, COW, east, 100L, EntityActionSimpleMove.Intensity.WALKING);
 		Assert.assertEquals("SimpleMove(WALKING), by 0.10, 0.00, Sub: null", next.toString());
 		Assert.assertEquals(next.toString(), diagonal.toString());
 		
-		next = CreatureMovementHelpers.moveToNextLocation(airFetcher, location, velocity, COW, pathWest, null, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		params = CreatureMovementHelpers.inferNextAction(airFetcher, COW.volume(), location, velocity, List.of(pathWest));
+		action = CreatureMovementHelpers.synthesizeAction(airFetcher, COW, location, velocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		next = action.action();
 		diagonal = CreatureMovementHelpers.moveAlongDiagonalPath(airFetcher, location, COW, west, 100L, EntityActionSimpleMove.Intensity.WALKING);
 		Assert.assertEquals("SimpleMove(WALKING), by -0.10, 0.00, Sub: null", next.toString());
 		Assert.assertEquals(next.toString(), diagonal.toString());
 		
 		// Check movement through water.
-		next = CreatureMovementHelpers.moveToNextLocation(waterFetcher, location, velocity, COW, pathEast, null, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		params = CreatureMovementHelpers.inferNextAction(waterFetcher, COW.volume(), location, velocity, List.of(pathEast));
+		action = CreatureMovementHelpers.synthesizeAction(waterFetcher, COW, location, velocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		next = action.action();
 		diagonal = CreatureMovementHelpers.moveAlongDiagonalPath(waterFetcher, location, COW, east, 100L, EntityActionSimpleMove.Intensity.WALKING);
 		Assert.assertEquals("SimpleMove(WALKING), by 0.10, 0.00, Sub: null", next.toString());
 		Assert.assertEquals(next.toString(), diagonal.toString());
 		
-		next = CreatureMovementHelpers.moveToNextLocation(waterFetcher, location, velocity, COW, pathWest, null, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		params = CreatureMovementHelpers.inferNextAction(waterFetcher, COW.volume(), location, velocity, List.of(pathWest));
+		action = CreatureMovementHelpers.synthesizeAction(waterFetcher, COW, location, velocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		next = action.action();
 		diagonal = CreatureMovementHelpers.moveAlongDiagonalPath(waterFetcher, location, COW, west, 100L, EntityActionSimpleMove.Intensity.WALKING);
 		Assert.assertEquals("SimpleMove(WALKING), by -0.10, 0.00, Sub: null", next.toString());
 		Assert.assertEquals(next.toString(), diagonal.toString());
@@ -644,7 +666,9 @@ public class TestCreatureMovementHelpers
 		EntityLocation closeLocation = new EntityLocation(1.95f, 1.2f, 0.0f);
 		EntityLocation closeEast = closeLocation.getRelative(0.05f, 0.0f, 0.0f);
 		PathLocation pathCloseEast = PathLocation.forEntityBase(closeEast);
-		next = CreatureMovementHelpers.moveToNextLocation(waterFetcher, closeLocation, velocity, COW, pathCloseEast, null, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		params = CreatureMovementHelpers.inferNextAction(waterFetcher, COW.volume(), closeLocation, velocity, List.of(pathCloseEast));
+		action = CreatureMovementHelpers.synthesizeAction(waterFetcher, COW, closeLocation, velocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		next = action.action();
 		diagonal = CreatureMovementHelpers.moveAlongDiagonalPath(waterFetcher, closeLocation, COW, closeEast, 100L, EntityActionSimpleMove.Intensity.WALKING);
 		Assert.assertEquals("SimpleMove(WALKING), by 0.10, 0.00, Sub: null", next.toString());
 		Assert.assertEquals(next.toString(), diagonal.toString());
@@ -675,7 +699,14 @@ public class TestCreatureMovementHelpers
 		PathLocation slabStartLocation = PathLocation.forEntityBase(slabStart);
 		PathLocation slabUpLocation = slabStartLocation.getRelative(0, 0, 1);
 		PathLocation slabOverLocation = slabStartLocation.getRelative(-1, 0, 1);
-		EntityActionSimpleMove<MutableCreature> slabMove = CreatureMovementHelpers.moveToNextLocation(fetcher, slabStart, velocity, player, slabUpLocation, slabOverLocation, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		
+		byte yaw = 0;
+		byte pitch = 0;
+		long timeLimitMillis= 100L;
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(fetcher, player.volume(), slabStart, velocity, List.of(slabUpLocation, slabOverLocation));
+		CreatureMovementHelpers.ActionToTake action = CreatureMovementHelpers.synthesizeAction(fetcher, player, slabStart, velocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		EntityActionSimpleMove<MutableCreature> slabMove = action.action();
+		Assert.assertTrue(action.didStepUp());
 		Assert.assertEquals("SimpleMove(WALKING), by -0.40, 0.00, Sub: Step-up", slabMove.toString());
 		
 		float offset = player.volume().width() + 0.01f;
@@ -683,7 +714,10 @@ public class TestCreatureMovementHelpers
 		PathLocation stairStartLocation = PathLocation.forEntityBase(stairStart);
 		PathLocation stairUpLocation = stairStartLocation.getRelative(0, 0, 1);
 		PathLocation stairOverLocation = stairStartLocation.getRelative(1, 0, 1);
-		EntityActionSimpleMove<MutableCreature> stairMove = CreatureMovementHelpers.moveToNextLocation(fetcher, stairStart, velocity, player, stairUpLocation, stairOverLocation, 100L, EntityActionSimpleMove.Intensity.WALKING);
+		params = CreatureMovementHelpers.inferNextAction(fetcher, player.volume(), stairStart, velocity, List.of(stairUpLocation, stairOverLocation));
+		action = CreatureMovementHelpers.synthesizeAction(fetcher, player, stairStart, velocity, yaw, pitch, params, timeLimitMillis, EntityActionSimpleMove.Intensity.WALKING);
+		EntityActionSimpleMove<MutableCreature> stairMove = action.action();
+		Assert.assertTrue(action.didStepUp());
 		Assert.assertEquals("SimpleMove(WALKING), by 0.40, 0.00, Sub: Step-up", stairMove.toString());
 	}
 
@@ -1013,6 +1047,34 @@ public class TestCreatureMovementHelpers
 		);
 		Assert.assertEquals(new EntityLocation(2.3f, 4.69f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
+	}
+
+	@Test
+	public void jumpPlanInferences()
+	{
+		// Show that we will plan to move toward the edge of a block before jumping, so we can clear the lip.
+		long timeLimitMillis = 50L;
+		TickProcessingContext context = _buildLayeredContext(timeLimitMillis);
+		TickProcessingContext.IBlockFetcher previousBlockLookUp = context.previousBlockLookUp;
+		
+		EntityLocation farLocation = new EntityLocation(5.5f, 6.6f, 0.0f);
+		EntityLocation nearLocation = new EntityLocation(5.59f, 6.6f, 0.0f);
+		EntityLocation creatureVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityVolume volume = new EntityVolume(1.6f, 0.4f);
+		PathLocation targetBase = PathLocation.forEntityBase(farLocation);
+		PathLocation step0 = targetBase.getRelative(0, 0, 1);
+		PathLocation step1 = targetBase.getRelative(0, 0, 2);
+		PathLocation step2 = targetBase.getRelative(1, 0, 2);
+		
+		// Show that we see the plan to move over if not yet at the edge.
+		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, volume, farLocation, creatureVelocity, List.of(step0, step1, step2));
+		Assert.assertEquals(nearLocation, params.targetLocation());
+		Assert.assertFalse(params.shouldJump());
+		
+		// Show that we see the plan to jump if we are at the edge.
+		params = CreatureMovementHelpers.inferNextAction(previousBlockLookUp, volume, nearLocation, creatureVelocity, List.of(step0, step1, step2));
+		Assert.assertNull(params.targetLocation());
+		Assert.assertTrue(params.shouldJump());
 	}
 
 

@@ -10,7 +10,6 @@ import com.jeffdisher.october.aspects.BlockAspect;
 import com.jeffdisher.october.aspects.Environment;
 import com.jeffdisher.october.logic.EntityMovementHelpers;
 import com.jeffdisher.october.logic.ViscosityReader;
-import com.jeffdisher.october.logic.OrientationHelpers;
 import com.jeffdisher.october.logic.SpatialHelpers;
 import com.jeffdisher.october.pathing.PathFinder;
 import com.jeffdisher.october.pathing.PathLocation;
@@ -53,241 +52,6 @@ public class CreatureMovementHelpers
 	 */
 	public static final int IDLE_ACTION_DENOMINATOR = 30;
 
-
-	/**
-	 * Creates an action to position the creature within its current block such that it can move toward direction in a
-	 * later move.
-	 * Returns null if such a move would collide or if the creature is already in that location.
-	 * 
-	 * @param previousBlockLookUp Looks up previous tick's block types.
-	 * @param creatureBaseLocation The creature's location.
-	 * @param creatureVelocity The creature's velocity.
-	 * @param creatureType The type of creature.
-	 * @param direction The direction we will eventually take (DOWN if it doesn't matter).
-	 * @param millisPerTick The number of milliseconds per tick.
-	 * @param intensity The movement intensity.
-	 * @return The next move toward direction side of the block (null if the creature is already there, would hit an
-	 * obstacle or fall).
-	 */
-	public static EntityActionSimpleMove<MutableCreature> prepareForMove(TickProcessingContext.IBlockFetcher previousBlockLookUp
-		, EntityLocation creatureBaseLocation
-		, EntityLocation creatureVelocity
-		, EntityType creatureType
-		, FacingDirection direction
-		, long millisPerTick
-		, EntityActionSimpleMove.Intensity intensity
-	)
-	{
-		PathLocation pathBase = PathLocation.forEntityBase(creatureBaseLocation);
-		float width = creatureType.volume().width();
-		EntityLocation targetBase;
-		
-		if ((FacingDirection.UP == direction) || (FacingDirection.DOWN == direction))
-		{
-			// In these cases, we just want to make sure that the creature first within the block.
-			// This is somewhat tricky since some creatures can be multiple PathLocations in width and we just want to
-			// make sure that we fit into the base block and spill into as few other PathLocation blocks.
-			float toSubtract = width - PathLocation.PATH_UNIT * (float)Math.floor(width / PathLocation.PATH_UNIT);
-			
-			EntityLocation blockBase = pathBase.getBaseLocation();
-			float maxX = blockBase.x() + PathLocation.PATH_UNIT - FLOAT_THRESHOLD - toSubtract;
-			float maxY = blockBase.y() + PathLocation.PATH_UNIT - FLOAT_THRESHOLD - toSubtract;
-			
-			float x = creatureBaseLocation.x();
-			if (x > maxX)
-			{
-				x = maxX;
-			}
-			float y = creatureBaseLocation.y();
-			if (y > maxY)
-			{
-				y = maxY;
-			}
-			float z = creatureBaseLocation.z();
-			targetBase = new EntityLocation(x, y, z);
-		}
-		else
-		{
-			targetBase = _findStepLocation(creatureBaseLocation
-				, width
-				, pathBase
-				, direction
-			);
-		}
-		
-		// We want to allow the creature to "slip off" the ledge if they are trying to fall down.
-		boolean groundConsistent = (FacingDirection.DOWN != direction);
-		return _moveAlongDiagonalPath(previousBlockLookUp
-			, creatureBaseLocation
-			, creatureVelocity
-			, creatureType
-			, targetBase
-			, millisPerTick
-			, intensity
-			, null
-			, groundConsistent
-		);
-	}
-
-	/**
-	 * Creates the changes required for the given creature to move to targetBlock.
-	 * 
-	 * @param previousBlockLookUp Looks up previous tick's block types.
-	 * @param creatureLocation The creature's location.
-	 * @param creatureVelocity The creature's velocity.
-	 * @param creatureType The type of creature.
-	 * @param targetBlock The target location.
-	 * @param nextTargetBlock The target next after the targetBlock, which could be null.
-	 * @param millisPerTick The number of milliseconds per tick.
-	 * @param intensity The movement intensity.
-	 * @return The next move toward targetBlock (null if there is no useful action at this time - usually just pass
-	 * time).
-	 */
-	public static EntityActionSimpleMove<MutableCreature> moveToNextLocation(TickProcessingContext.IBlockFetcher previousBlockLookUp
-		, EntityLocation creatureLocation
-		, EntityLocation creatureVelocity
-		, EntityType creatureType
-		, PathLocation targetBlock
-		, PathLocation nextTargetBlock
-		, long millisPerTick
-		, EntityActionSimpleMove.Intensity intensity
-	)
-	{
-		EntityVolume volume = creatureType.volume();
-		ViscosityReader supplier = new ViscosityReader(Environment.getShared(), previousBlockLookUp);
-		float viscosityFraction = supplier.getMaxStillViscosityInVolume(creatureLocation, volume);
-		boolean isBlockSwimmable = (viscosityFraction >= BlockAspect.VISOSITY_FLOAT_SWIMMABLE) && (viscosityFraction < BlockAspect.VISOSITY_FLOAT_SOLID);
-		
-		PathLocation starting = PathLocation.forEntityBase(creatureLocation);
-		FacingDirection direction = PathLocation.adjacentDirection(starting, targetBlock);
-		
-		// The complicated cases here are related to the cases where we are moving up into the target block.
-		// This could be a jump, could be swimming, or could be part of a step up into a partial block.
-		boolean isJump = false;
-		boolean isSwim = false;
-		boolean canStepUp = false;
-		if (FacingDirection.UP == direction)
-		{
-			// This is one of these special-cases so determine which one.
-			if (null != nextTargetBlock)
-			{
-				// Check the next step to see if we are actually going up a full block or just stepping up.
-				FacingDirection nextDirection = PathLocation.adjacentDirection(targetBlock, nextTargetBlock);
-				if (FacingDirection.UP == nextDirection)
-				{
-					// This is a jump case (since we are moving 2 steps up).
-					isJump = true;
-				}
-				else if (!isBlockSwimmable)
-				{
-					// This is something else so it is a step.
-					canStepUp = true;
-					direction = nextDirection;
-				}
-			}
-			else
-			{
-				// If there is no other location, just try to jump.
-				isJump = true;
-			}
-			
-			// If we want to jump, make sure that we can.
-			if (isJump && !EntitySubActionJump.canJumpWithReader(supplier, creatureLocation, volume, creatureVelocity))
-			{
-				isJump = false;
-			}
-			
-			// If not jumping or stepping up, see if we can swim.
-			if (!isJump && !canStepUp && isBlockSwimmable && (creatureVelocity.z() <= 0.0f))
-			{
-				isSwim = true;
-			}
-		}
-		
-		EntityActionSimpleMove<MutableCreature> change;
-		if (isJump)
-		{
-			EntityLocation targetBase = targetBlock.getBaseLocation();
-			byte yaw = OrientationHelpers.getYawBetweenPoints(creatureLocation, targetBase);
-			byte pitch = 0;
-			IEntitySubAction<MutableCreature> subAction = new EntitySubActionJump<>();
-			change = new EntityActionSimpleMove<>(0.0f
-				, 0.0f
-				, EntityActionSimpleMove.Intensity.STANDING
-				, yaw
-				, pitch
-				, subAction
-			);
-		}
-		else if (isSwim)
-		{
-			EntityLocation targetBase = targetBlock.getBaseLocation();
-			byte yaw = OrientationHelpers.getYawBetweenPoints(creatureLocation, targetBase);
-			byte pitch = 0;
-			IEntitySubAction<MutableCreature> subAction = new EntitySubActionSwim<>();
-			change = new EntityActionSimpleMove<>(0.0f
-				, 0.0f
-				, EntityActionSimpleMove.Intensity.STANDING
-				, yaw
-				, pitch
-				, subAction
-			);
-		}
-		else if (FacingDirection.DOWN == direction)
-		{
-			// The only thing we need to check here is that we aren't "hanging on the lip" of a neighbouring block.
-			if (supplier.isSolidBlockInVolume(creatureLocation.getRelative(0.0f, 0.0f, -0.1f), new EntityVolume(0.01f, volume.width()), true))
-			{
-				// We will try to move toward the west-south corner.
-				EntityLocation stepLocation = creatureLocation.getBlockLocation().toEntityLocation();
-				ActionToTake actionToTake = _buildStep(previousBlockLookUp
-					, creatureLocation
-					, creatureVelocity
-					, creatureType
-					, stepLocation
-					, millisPerTick
-					, intensity
-					, false
-				);
-				change = (null != actionToTake)
-					? actionToTake.action
-					: null
-				;
-			}
-			else
-			{
-				// We will fall-through and handle this as a normal "do nothing" action.
-				change = null;
-			}
-		}
-		else if (FacingDirection.UP == direction)
-		{
-			// We didn't handle any special "up" action so we must be needing to continue to "coast" so make this "do nothing".
-			change = null;
-		}
-		else
-		{
-			// This is a normal horizontal move.
-			float width = volume.width();
-			PathLocation thisTarget = canStepUp ? nextTargetBlock : targetBlock;
-			EntityLocation stepLocation = _findStepLocation(creatureLocation, width, thisTarget, direction);
-			ActionToTake actionToTake = _buildStep(previousBlockLookUp
-				, creatureLocation
-				, creatureVelocity
-				, creatureType
-				, stepLocation
-				, millisPerTick
-				, intensity
-				, canStepUp
-			);
-			change = (null != actionToTake)
-				? actionToTake.action
-				: null
-			;
-		}
-		
-		return change;
-	}
 
 	/**
 	 * Finds an EntityLocation on the same z-level as the current creatureLocation which is somewhere along the path
@@ -643,6 +407,237 @@ public class CreatureMovementHelpers
 		return _findStepLocation(creatureLocation, width, targetBlock, direction);
 	}
 
+	/**
+	 * This determines what a move must accomplish, based on the creatureLocation, its plannedPath, and the viscosity of
+	 * the environment.  This operation should be considered read-only as it only returns a high-level interpretation of
+	 * these parameters to be converted into a specific move, later on.
+	 * 
+	 * @param previousBlockLookUp Block fetcher.
+	 * @param creatureVolume The creature's volume.
+	 * @param creatureLocation The creature's starting location.
+	 * @param creatureVelocity The creature's starting velocity.
+	 * @param plannedPath The creature's planned path (cannot be empty and cannot include current location).
+	 * @return The parameters of the move which should be taken or null if time should be passed passively.
+	 */
+	public static MoveParameters inferNextAction(TickProcessingContext.IBlockFetcher previousBlockLookUp
+		, EntityVolume creatureVolume
+		, EntityLocation creatureLocation
+		, EntityLocation creatureVelocity
+		, List<PathLocation> plannedPath
+	)
+	{
+		Assert.assertTrue(!plannedPath.isEmpty());
+		Environment env = Environment.getShared();
+		
+		// Find the direction of the first step in the path (can't be where we already are).
+		PathLocation currentInPath = PathLocation.forEntityBase(creatureLocation);
+		PathLocation first = plannedPath.get(0);
+		Assert.assertTrue(!currentInPath.equals(first));
+		FacingDirection firstDirection = PathLocation.adjacentDirection(currentInPath, first);
+		
+		// We want to see if the creature is standing in water.
+		ViscosityReader supplier = new ViscosityReader(env, previousBlockLookUp);
+		float viscosityFraction = supplier.getMaxStillViscosityInVolume(creatureLocation, creatureVolume);
+		boolean isBlockSwimmable = (viscosityFraction >= BlockAspect.VISOSITY_FLOAT_SWIMMABLE) && (viscosityFraction < BlockAspect.VISOSITY_FLOAT_SOLID);
+		boolean isStandingOnSolid = supplier.isSolidBlockInVolume(creatureLocation.getRelative(0.0f, 0.0f, -0.1f), new EntityVolume(0.01f, creatureVolume.width()), true);
+		
+		// We first extract possible interpretations.
+		EntityLocation targetLocation = null;
+		boolean shouldTryJumpOrSwim = false;
+		boolean canAttemptStepUp = false;
+		if (FacingDirection.UP == firstDirection)
+		{
+			// We might be jumping, swimming, or stepping so determine which one.
+			if (plannedPath.size() > 1)
+			{
+				PathLocation second = plannedPath.get(1);
+				FacingDirection secondDirection = PathLocation.adjacentDirection(first, second);
+				
+				if (FacingDirection.UP == secondDirection)
+				{
+					// This is either a jump or a swimming up path.
+					shouldTryJumpOrSwim = true;
+					if (plannedPath.size() > 2)
+					{
+						PathLocation third = plannedPath.get(2);
+						if (0 == PathLocation.adjacentStepsZ(second, third))
+						{
+							FacingDirection thirdDirection = PathLocation.adjacentDirection(second, third);
+							EntityLocation edgeTarget = _findStepLocation(creatureLocation, creatureVolume.width(), currentInPath, thirdDirection);
+							if ((creatureLocation.x() != edgeTarget.x()) || (creatureLocation.y() != edgeTarget.y()))
+							{
+								targetLocation = new EntityLocation(edgeTarget.x(), edgeTarget.y(), creatureLocation.z());
+								shouldTryJumpOrSwim = false;
+							}
+						}
+					}
+				}
+				else
+				{
+					// This is either stepping up or swimming around.
+					// We only care about the step case (swimming would be handled a step later).
+					if (isStandingOnSolid)
+					{
+						// The step case.
+						// Note that we use secondDirection just for simplicity since one step won't get us there.
+						targetLocation = _findStepLocation(creatureLocation, creatureVolume.width(), second, secondDirection);
+						canAttemptStepUp = true;
+					}
+					else
+					{
+						shouldTryJumpOrSwim = true;
+					}
+				}
+			}
+			else
+			{
+				// We only end with "up" if we are swimming.
+				// (we can't assert that this is true since the block may have changed since the plan was made).
+				// TODO:  Determine if we should fail out at this point if !isBlockSwimmable.
+				shouldTryJumpOrSwim = true;
+			}
+		}
+		else if (FacingDirection.DOWN == firstDirection)
+		{
+			// We are falling, so figure out which side of the block to lean against.
+			// We will default to the base of the location, since that will fit us with lots of space, if nothing else.
+			targetLocation = currentInPath.getBaseLocation();
+			if (plannedPath.size() > 1)
+			{
+				PathLocation second = plannedPath.get(1);
+				FacingDirection secondDirection = PathLocation.adjacentDirection(first, second);
+				targetLocation = _findStepLocation(creatureLocation, creatureVolume.width(), currentInPath, secondDirection);
+			}
+		}
+		else
+		{
+			// This is normal walking so just determine where to walk to enter this next path block.
+			// Note that we use firstDirection just for simplicity since one step won't get us there.
+			targetLocation = _findStepLocation(creatureLocation, creatureVolume.width(), first, firstDirection);
+		}
+		
+		// Drop the target if it is where we already are.
+		if (creatureLocation.equals(targetLocation))
+		{
+			targetLocation = null;
+		}
+		
+		// Now, convert those possible interpretations into a parameter object.
+		MoveParameters activeMove = null;
+		if (shouldTryJumpOrSwim)
+		{
+			if (isStandingOnSolid)
+			{
+				// We always start swimming with a jump off of the ground.
+				activeMove = new MoveParameters(null
+					, false
+					, true
+					, false
+				);
+			}
+			else if (isBlockSwimmable && (creatureVelocity.z() <= 0.0f))
+			{
+				// If we are falling, we want to swim.
+				activeMove = new MoveParameters(null
+					, false
+					, false
+					, true
+				);
+			}
+			else
+			{
+				// In this case, we are already rising off the ground so just do nothing and drift upward.
+			}
+		}
+		else if (null != targetLocation)
+		{
+			// We are just walking so check the destination and see if we can try to step up.
+			activeMove = new MoveParameters(targetLocation
+				, canAttemptStepUp
+				, false
+				, false
+			);
+		}
+		
+		return activeMove;
+	}
+
+	/**
+	 * Synthesizes the expected action to take based on the current state of the world/creature and the MoveParameters.
+	 * Can return null if the action would fail due to collision, for example.
+	 * 
+	 * @param previousBlockLookUp Block fetcher.
+	 * @param creatureType The creature's type.
+	 * @param creatureLocation The creature's starting location.
+	 * @param creatureVelocity The creature's starting velocity.
+	 * @param yaw The creature's starting yaw.
+	 * @param pitch The creature's starting pitch.
+	 * @param parameters The parameters of what kind of action should be generated.
+	 * @param millisPerTick The number of milliseconds in a single game tick.
+	 * @param intensity The intensity of the movement, if horizontal movement is required.
+	 * @return The action to take (null if this would fail).
+	 */
+	public static ActionToTake synthesizeAction(TickProcessingContext.IBlockFetcher previousBlockLookUp
+		, EntityType creatureType
+		, EntityLocation creatureLocation
+		, EntityLocation creatureVelocity
+		, byte yaw
+		, byte pitch
+		, MoveParameters parameters
+		, long millisPerTick
+		, EntityActionSimpleMove.Intensity intensity
+	)
+	{
+		ActionToTake result = null;
+		
+		// We check the 3 possible permutations of this.
+		if (null != parameters.targetLocation)
+		{
+			// This is the common case of needing to walk, optionally with a step up.
+			result = _buildStep(previousBlockLookUp
+				, creatureLocation
+				, creatureVelocity
+				, creatureType
+				, parameters.targetLocation
+				, millisPerTick
+				, intensity
+				, parameters.canStepUp
+			);
+		}
+		else if (parameters.shouldJump)
+		{
+			// Just try a jump with a standing action.
+			IEntitySubAction<MutableCreature> subAction = new EntitySubActionJump<>();
+			EntityActionSimpleMove<MutableCreature> action = new EntityActionSimpleMove<>(0.0f
+				, 0.0f
+				, EntityActionSimpleMove.Intensity.STANDING
+				, yaw
+				, pitch
+				, subAction
+			);
+			result = new ActionToTake(action, false);
+		}
+		else if (parameters.shouldSwim)
+		{
+			// Much like jump, but swimming.
+			IEntitySubAction<MutableCreature> subAction = new EntitySubActionSwim<>();
+			EntityActionSimpleMove<MutableCreature> action = new EntityActionSimpleMove<>(0.0f
+				, 0.0f
+				, EntityActionSimpleMove.Intensity.STANDING
+				, yaw
+				, pitch
+				, subAction
+			);
+			result = new ActionToTake(action, false);
+		}
+		else
+		{
+			// This is an unimplemented case.
+			throw Assert.unreachable();
+		}
+		return result;
+	}
+
 
 	private static ActionToTake _buildStep(TickProcessingContext.IBlockFetcher previousBlockLookUp
 		, EntityLocation creatureBaseLocation
@@ -898,6 +893,19 @@ public class CreatureMovementHelpers
 		return result;
 	}
 
+
+	/**
+	 * Input parameters describing what kind of move is expected, based on the plan used to construct it.
+	 */
+	public static record MoveParameters(EntityLocation targetLocation
+		, boolean canStepUp
+		, boolean shouldJump
+		, boolean shouldSwim
+	) {}
+
+	/**
+	 * The type of action synthesized to take based on MoveParameters so that the caller knows how to update its state.
+	 */
 	public static record ActionToTake(EntityActionSimpleMove<MutableCreature> action
 		, boolean didStepUp
 	) {}
