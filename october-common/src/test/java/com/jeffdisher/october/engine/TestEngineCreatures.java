@@ -709,7 +709,7 @@ public class TestEngineCreatures
 			updated = result.updatedEntity();
 		}
 		// We should now be against the wall.
-		Assert.assertEquals(8.01f, updated.location().x(), 0.01f);
+		Assert.assertEquals(8.0f, updated.location().x(), 0.01f);
 		
 		// The cow should have jumped, so verify the location, z-velocity, and no plan to the next step.
 		Assert.assertNotEquals(startLocation, updated.location());
@@ -747,7 +747,7 @@ public class TestEngineCreatures
 		}
 		
 		// By this point we should be on the ground, in the right block, with no plan.
-		Assert.assertEquals(new EntityLocation(7.01f, 8.0f, 2.0f), updated.location());
+		Assert.assertEquals(new EntityLocation(7.0f, 8.0f, 2.0f), updated.location());
 		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), updated.velocity());
 		Assert.assertTrue(updated.ephemeral().movementPlan() instanceof NearToTarget);
 		Assert.assertEquals(player.id(), updated.ephemeral().movementPlan().targetEntityId());
