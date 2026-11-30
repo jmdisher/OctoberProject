@@ -443,6 +443,7 @@ public class CreatureMovementHelpers
 		
 		// We first extract possible interpretations.
 		EntityLocation targetLocation = null;
+		EntityLocation fallbackLocation = null;
 		boolean shouldTryJumpOrSwim = false;
 		boolean canAttemptStepUp = false;
 		if (FacingDirection.UP == firstDirection)
@@ -514,6 +515,8 @@ public class CreatureMovementHelpers
 			// This is normal walking so just determine where to walk to enter this next path block.
 			// Note that we use firstDirection just for simplicity since one step won't get us there.
 			targetLocation = _findStepLocation(creatureLocation, creatureVolume.width(), first, firstDirection);
+			// In the case where we are moving horizontally, we want a fallback to centring in the starting block in case we are over-hanging it.
+			fallbackLocation = _findStepLocation(creatureLocation, creatureVolume.width(), currentInPath, firstDirection);
 		}
 		
 		// Drop the target if it is where we already are.
@@ -533,6 +536,7 @@ public class CreatureMovementHelpers
 					, false
 					, true
 					, false
+					, null
 				);
 			}
 			else if (isBlockSwimmable && (creatureVelocity.z() <= 0.0f))
@@ -542,6 +546,7 @@ public class CreatureMovementHelpers
 					, false
 					, false
 					, true
+					, null
 				);
 			}
 			else
@@ -556,6 +561,7 @@ public class CreatureMovementHelpers
 				, canAttemptStepUp
 				, false
 				, false
+				, fallbackLocation
 			);
 		}
 		
@@ -603,6 +609,23 @@ public class CreatureMovementHelpers
 				, intensity
 				, parameters.canStepUp
 			);
+			
+			if (null == result)
+			{
+				// If we fail to take a step with a direct target location, see if we can make progress with a fallback location.
+				// This can only fail when there is a fallback.
+				Assert.assertTrue(null != parameters.fallbackLocation);
+				// NOTE:  We should keep an eye on this to see if there are cases where we can get stuck in a loop here.
+				result = _buildStep(previousBlockLookUp
+					, creatureLocation
+					, creatureVelocity
+					, creatureType
+					, parameters.fallbackLocation
+					, millisPerTick
+					, intensity
+					, parameters.canStepUp
+				);
+			}
 		}
 		else if (parameters.shouldJump)
 		{
@@ -919,6 +942,7 @@ public class CreatureMovementHelpers
 		, boolean canStepUp
 		, boolean shouldJump
 		, boolean shouldSwim
+		, EntityLocation fallbackLocation
 	) {}
 
 	/**

@@ -23,6 +23,7 @@ import com.jeffdisher.october.logic.EntityCollection;
 import com.jeffdisher.october.pathing.PathLocation;
 import com.jeffdisher.october.types.AbsoluteLocation;
 import com.jeffdisher.october.types.Block;
+import com.jeffdisher.october.types.BlockAddress;
 import com.jeffdisher.october.types.ContextBuilder;
 import com.jeffdisher.october.types.CreatureEntity;
 import com.jeffdisher.october.types.CuboidAddress;
@@ -1881,6 +1882,61 @@ public class TestCreatureLogic
 			, 50L
 		);
 		Assert.assertEquals("SimpleMove(WALKING), by -0.09, 0.05, Sub: null", action.toString());
+	}
+
+	@Test
+	public void walkAoundCorner()
+	{
+		// Show how we walk around the corner when we overhang the block.
+		CuboidAddress cuboidAddress = CuboidAddress.fromInt(0, 0, 0);
+		CuboidData input = CuboidGenerator.createFilledCuboid(cuboidAddress, ENV.special.AIR);
+		_setLayer(input, (byte)0, "op.stone");
+		input.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(11, 11, 1), ENV.items.getItemById("op.stone").number());
+		
+		float inset = VILLAGER.volume().width() + 0.01f;
+		EntityLocation startLocation = new EntityLocation(11.0f - inset, 10.99f, 1.0f);
+		CreatureEntity villager = CreatureEntity.create(-1, VILLAGER, startLocation, 0L);
+		MutableCreature mutable = MutableCreature.existing(villager);
+		PathLocation pathStart = PathLocation.forEntityBase(startLocation);
+		PathLocation pathStep = pathStart.getRelative(1, 0, 0);
+		mutable.movementPlan = new PlanNoTarget(List.of(pathStart, pathStep)
+			, EntityActionSimpleMove.Intensity.WALKING
+		);
+		
+		TickProcessingContext context = ContextBuilder.build()
+			.lookups(ContextBuilder.buildSingleFetcher(input), null, null)
+			.fixedRandom(1)
+			.finish()
+		;
+		
+		// We will take special action due to handling the late-bound profession.
+		EntityCollection entityCollection = EntityCollection.emptyCollection();
+		CreatureLogic.createOrUpdatePathFinding(context, entityCollection, mutable);
+		boolean didTakeAction = CreatureLogic.didTakeSpecialActions(context, entityCollection, mutable);
+		Assert.assertTrue(didTakeAction);
+		Assert.assertEquals(1, ((PlanNoTarget)mutable.movementPlan).test_getFullPlan().size());
+		
+		// We should move South to get around the barrier before walking east to complete the path.
+		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable, context.millisPerTick);
+		Assert.assertEquals("SimpleMove(WALKING), by 0.00, -0.20, Sub: null", change.toString());
+		Assert.assertEquals(1, ((PlanNoTarget)mutable.movementPlan).test_getFullPlan().size());
+		
+		// Apply this change and see the next one.
+		Assert.assertTrue(change.applyChange(context, mutable));
+		Assert.assertEquals(new EntityLocation(10.59f, 10.79f, 1.0f), mutable.newLocation);
+		change = CreatureLogic.planNextAction(context, mutable, context.millisPerTick);
+		Assert.assertEquals("SimpleMove(WALKING), by 0.00, -0.20, Sub: null", change.toString());
+		Assert.assertEquals(1, ((PlanNoTarget)mutable.movementPlan).test_getFullPlan().size());
+		
+		// We should now be correctly orientated to head East.
+		Assert.assertTrue(change.applyChange(context, mutable));
+		Assert.assertEquals(new EntityLocation(10.59f, 10.59f, 1.0f), mutable.newLocation);
+		change = CreatureLogic.planNextAction(context, mutable, context.millisPerTick);
+		Assert.assertEquals("SimpleMove(WALKING), by 0.20, 0.00, Sub: null", change.toString());
+		Assert.assertEquals(1, ((PlanNoTarget)mutable.movementPlan).test_getFullPlan().size());
+		
+		Assert.assertTrue(change.applyChange(context, mutable));
+		Assert.assertEquals(new EntityLocation(10.79f, 10.59f, 1.0f), mutable.newLocation);
 	}
 
 
