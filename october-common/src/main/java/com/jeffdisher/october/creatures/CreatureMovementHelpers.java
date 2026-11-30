@@ -727,19 +727,23 @@ public class CreatureMovementHelpers
 	)
 	{
 		// Note that we will align our X/Y location with the direction we want to exit the block on the matching axis
-		// but the step base or existing location, depending on if this is turnnig a corner, or not.
+		// but the step base or existing location, depending on if this is turning a corner, or not.
 		EntityLocation targetBase = targetBlock.getBaseLocation();
-		PathLocation creatureStep = PathLocation.forEntityBase(creatureLocation);
-		int xDelta = PathLocation.adjacentStepsX(creatureStep, targetBlock);
-		int yDelta = PathLocation.adjacentStepsY(creatureStep, targetBlock);
+		float positiveEdgeSubtract = width - PathLocation.PATH_UNIT * (float)Math.floor(width / PathLocation.PATH_UNIT);
+		float edgeX = targetBase.x() + PathLocation.PATH_UNIT - positiveEdgeSubtract - FLOAT_THRESHOLD;
+		float edgeY = targetBase.y() + PathLocation.PATH_UNIT - positiveEdgeSubtract - FLOAT_THRESHOLD;
 		
 		float stepX;
 		float stepY;
 		if (FacingDirection.EAST == direction)
 		{
-			float toSubtract = width - PathLocation.PATH_UNIT * (float)Math.floor(width / PathLocation.PATH_UNIT);
-			stepX = Math.max(creatureLocation.x(), targetBase.x() + PathLocation.PATH_UNIT - FLOAT_THRESHOLD - toSubtract);
-			if (0 != yDelta)
+			// Facing East, we want to be right against the East wall and determine where in the Y axis based on the current location.
+			stepX = edgeX;
+			if (creatureLocation.y() > edgeY)
+			{
+				stepY = edgeY;
+			}
+			else if (creatureLocation.y() < targetBase.y())
 			{
 				stepY = targetBase.y();
 			}
@@ -750,8 +754,13 @@ public class CreatureMovementHelpers
 		}
 		else if (FacingDirection.WEST == direction)
 		{
-			stepX = Math.min(creatureLocation.x(), targetBase.x() + FLOAT_THRESHOLD);
-			if (0 != yDelta)
+			// Facing West, we want to be right against the West wall and determine where in the Y axis based on the current location.
+			stepX = targetBase.x();
+			if (creatureLocation.y() > edgeY)
+			{
+				stepY = edgeY;
+			}
+			else if (creatureLocation.y() < targetBase.y())
 			{
 				stepY = targetBase.y();
 			}
@@ -762,7 +771,12 @@ public class CreatureMovementHelpers
 		}
 		else if (FacingDirection.NORTH == direction)
 		{
-			if (0 != xDelta)
+			// Facing North, we want to be right against the North wall and determine where in the X axis based on the current location.
+			if (creatureLocation.x() > edgeX)
+			{
+				stepX = edgeX;
+			}
+			else if (creatureLocation.x() < targetBase.x())
 			{
 				stepX = targetBase.x();
 			}
@@ -770,12 +784,16 @@ public class CreatureMovementHelpers
 			{
 				stepX = creatureLocation.x();
 			}
-			float toSubtract = width - PathLocation.PATH_UNIT * (float)Math.floor(width / PathLocation.PATH_UNIT);
-			stepY = Math.max(creatureLocation.y(), targetBase.y() + PathLocation.PATH_UNIT - FLOAT_THRESHOLD - toSubtract);
+			stepY = edgeY;
 		}
 		else if (FacingDirection.SOUTH == direction)
 		{
-			if (0 != xDelta)
+			// Facing South, we want to be right against the South wall and determine where in the X axis based on the current location.
+			if (creatureLocation.x() > edgeX)
+			{
+				stepX = edgeX;
+			}
+			else if (creatureLocation.x() < targetBase.x())
 			{
 				stepX = targetBase.x();
 			}
@@ -783,7 +801,7 @@ public class CreatureMovementHelpers
 			{
 				stepX = creatureLocation.x();
 			}
-			stepY = Math.min(creatureLocation.y(), targetBase.y() + FLOAT_THRESHOLD);
+			stepY = targetBase.y();
 		}
 		else
 		{

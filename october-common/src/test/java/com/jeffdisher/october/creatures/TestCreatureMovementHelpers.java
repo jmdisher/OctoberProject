@@ -859,7 +859,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(1.51f, 4.55f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(1.5f, 4.55f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		direction = FacingDirection.EAST;
@@ -868,7 +868,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(2.3f, 4.55f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(1.89f, 4.55f, 1.0f), result);
 		
 		direction = FacingDirection.SOUTH;
 		result = CreatureMovementHelpers.findStepLocation(creatureLocation
@@ -876,7 +876,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(1.5f, 4.51f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(1.89f, 4.5f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		direction = FacingDirection.NORTH;
@@ -885,7 +885,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(1.5f, 4.89f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(1.89f, 4.89f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		width = 1.8f;
@@ -895,7 +895,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(1.51f, 4.55f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(1.5f, 4.55f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		direction = FacingDirection.EAST;
@@ -904,7 +904,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(2.3f, 4.55f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(1.69f, 4.55f, 1.0f), result);
 		
 		direction = FacingDirection.SOUTH;
 		result = CreatureMovementHelpers.findStepLocation(creatureLocation
@@ -912,7 +912,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(1.5f, 4.51f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(1.69f, 4.5f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		direction = FacingDirection.NORTH;
@@ -921,50 +921,8 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(1.5f, 4.69f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(1.69f, 4.69f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
-	}
-
-	@Test
-	public void noRedundantStepLocations()
-	{
-		// Show that findStepLocation doesn't change the location of the creature if is already in the correct direction from the target block.
-		EntityLocation centreLocation = new EntityLocation(2.3f, 4.55f, 1.0f);
-		EntityLocation westLocation = centreLocation.getRelative(-2.0f, 0.0f, 0.0f);
-		EntityLocation eastLocation = centreLocation.getRelative(2.0f, 0.0f, 0.0f);
-		EntityLocation southLocation = centreLocation.getRelative(0.0f, -2.0f, 0.0f);
-		EntityLocation northLocation = centreLocation.getRelative(0.0f, 2.0f, 0.0f);
-		
-		float width = 0.6f;
-		PathLocation centreBlock = PathLocation.forEntityBase(centreLocation);
-		
-		EntityLocation result = CreatureMovementHelpers.findStepLocation(westLocation
-			, width
-			, centreBlock
-			, FacingDirection.WEST
-		);
-		Assert.assertEquals(westLocation, result);
-		
-		result = CreatureMovementHelpers.findStepLocation(eastLocation
-			, width
-			, centreBlock
-			, FacingDirection.EAST
-		);
-		Assert.assertEquals(eastLocation, result);
-		
-		result = CreatureMovementHelpers.findStepLocation(southLocation
-			, width
-			, centreBlock
-			, FacingDirection.SOUTH
-		);
-		Assert.assertEquals(southLocation, result);
-		
-		result = CreatureMovementHelpers.findStepLocation(northLocation
-			, width
-			, centreBlock
-			, FacingDirection.NORTH
-		);
-		Assert.assertEquals(northLocation, result);
 	}
 
 	@Test
@@ -981,7 +939,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(2.01f, 4.55f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(2.0f, 4.55f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		direction = FacingDirection.EAST;
@@ -999,7 +957,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(2.3f, 4.51f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(2.3f, 4.5f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		direction = FacingDirection.NORTH;
@@ -1018,7 +976,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(2.01f, 4.55f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(2.0f, 4.55f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		direction = FacingDirection.EAST;
@@ -1027,7 +985,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(2.3f, 4.55f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(2.19f, 4.55f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		direction = FacingDirection.SOUTH;
@@ -1036,7 +994,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(2.3f, 4.51f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(2.19f, 4.5f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 		
 		direction = FacingDirection.NORTH;
@@ -1045,7 +1003,7 @@ public class TestCreatureMovementHelpers
 			, targetBlock
 			, direction
 		);
-		Assert.assertEquals(new EntityLocation(2.3f, 4.69f, 1.0f), result);
+		Assert.assertEquals(new EntityLocation(2.19f, 4.69f, 1.0f), result);
 		Assert.assertEquals(targetBlock, PathLocation.forEntityBase(result));
 	}
 
@@ -1058,7 +1016,7 @@ public class TestCreatureMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = context.previousBlockLookUp;
 		
 		EntityLocation farLocation = new EntityLocation(5.5f, 6.6f, 0.0f);
-		EntityLocation nearLocation = new EntityLocation(5.59f, 6.6f, 0.0f);
+		EntityLocation nearLocation = new EntityLocation(5.59f, 6.59f, 0.0f);
 		EntityLocation creatureVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
 		EntityVolume volume = new EntityVolume(1.6f, 0.4f);
 		PathLocation targetBase = PathLocation.forEntityBase(farLocation);
