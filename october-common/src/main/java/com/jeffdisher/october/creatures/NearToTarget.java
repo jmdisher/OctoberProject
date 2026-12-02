@@ -42,7 +42,6 @@ public class NearToTarget implements CreatureEntity.IMovementPlan
 	@Override
 	public EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
 		, MutableCreature mutable
-		, long timeLimitMillis
 	)
 	{
 		// In this implementation, we are already close enough so we don't move.

@@ -53,7 +53,6 @@ public class PlanWithTarget implements CreatureEntity.IMovementPlan
 	@Override
 	public EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
 		, MutableCreature mutable
-		, long timeLimitMillis
 	)
 	{
 		CreatureMovementHelpers.MoveParameters params = CreatureMovementHelpers.inferNextAction(context.previousBlockLookUp
@@ -73,7 +72,7 @@ public class PlanWithTarget implements CreatureEntity.IMovementPlan
 				, mutable.newYaw
 				, mutable.newPitch
 				, params
-				, timeLimitMillis
+				, context.millisPerTick
 				, intensity
 			);
 			if (null != action)

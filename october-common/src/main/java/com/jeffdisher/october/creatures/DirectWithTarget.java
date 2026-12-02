@@ -42,7 +42,6 @@ public class DirectWithTarget implements CreatureEntity.IMovementPlan
 	@Override
 	public EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
 		, MutableCreature mutable
-		, long timeLimitMillis
 	)
 	{
 		// NOTE:  In this implementation, we always assume that we are walking directly toward the target.
@@ -56,7 +55,7 @@ public class DirectWithTarget implements CreatureEntity.IMovementPlan
 			, currentLocation
 			, type
 			, directLocation
-			, timeLimitMillis
+			, context.millisPerTick
 			, intensity
 		);
 		

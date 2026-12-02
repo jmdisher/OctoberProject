@@ -51,7 +51,6 @@ public class PlanThroughDoor implements CreatureEntity.IMovementPlan
 	@Override
 	public EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
 		, MutableCreature mutable
-		, long timeLimitMillis
 	)
 	{
 		// We assume that the current state is valid since updateMovementPlan would have cleared us if wrong.
@@ -80,7 +79,7 @@ public class PlanThroughDoor implements CreatureEntity.IMovementPlan
 					, currentLocation
 					, mutable.newType
 					, _targetLocation
-					, timeLimitMillis
+					, context.millisPerTick
 					, EntityActionSimpleMove.Intensity.WALKING
 				);
 				

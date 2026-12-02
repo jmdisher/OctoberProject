@@ -40,7 +40,6 @@ public class DirectNoTarget implements CreatureEntity.IMovementPlan
 	@Override
 	public EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
 		, MutableCreature mutable
-		, long timeLimitMillis
 	)
 	{
 		EntityType type = mutable.getType();
@@ -50,7 +49,7 @@ public class DirectNoTarget implements CreatureEntity.IMovementPlan
 			, currentLocation
 			, type
 			, _directLocation
-			, timeLimitMillis
+			, context.millisPerTick
 			, _intensity
 		);
 		
