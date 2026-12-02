@@ -1161,9 +1161,9 @@ public class TestTickRunner_slow
 		_checkBlock(phase1, notGate.getRelative(1, 0, 0), itemGate, null, true);
 		
 		// Run phase2 - we flip the switches and should see OR and NOT change.
-		runner.enqueueEntityChange(1, _wrapSubAction(entity1, new EntitySubActionSetBlockLogicState(andGate.getRelative(0, -1, 0), true)), 2L);
-		runner.enqueueEntityChange(2, _wrapSubAction(entity2, new EntitySubActionSetBlockLogicState(orGate.getRelative(0, -1, 0), true)), 2L);
-		runner.enqueueEntityChange(3, _wrapSubAction(entity3, new EntitySubActionSetBlockLogicState(notGate.getRelative(-1, 0, 0), true)), 2L);
+		runner.enqueueEntityChange(1, _wrapSubAction(entity1, new EntitySubActionSetBlockLogicState<IMutablePlayerEntity>(andGate.getRelative(0, -1, 0), true)), 2L);
+		runner.enqueueEntityChange(2, _wrapSubAction(entity2, new EntitySubActionSetBlockLogicState<IMutablePlayerEntity>(orGate.getRelative(0, -1, 0), true)), 2L);
+		runner.enqueueEntityChange(3, _wrapSubAction(entity3, new EntitySubActionSetBlockLogicState<IMutablePlayerEntity>(notGate.getRelative(-1, 0, 0), true)), 2L);
 		
 		// Run enough ticks to observe the output from the or gate.
 		// 1) EntityChangeSetBlockLogicState
@@ -1201,8 +1201,8 @@ public class TestTickRunner_slow
 		_checkBlock(phase2, notGate.getRelative(1, 0, 0), itemGate, null, false);
 		
 		// Run phase3 - we flip the switches and should see AND change.
-		runner.enqueueEntityChange(1, _wrapSubAction(entity1, new EntitySubActionSetBlockLogicState(andGate.getRelative(0, 1, 0), true)), 3L);
-		runner.enqueueEntityChange(2, _wrapSubAction(entity2, new EntitySubActionSetBlockLogicState(orGate.getRelative(0, 1, 0), true)), 3L);
+		runner.enqueueEntityChange(1, _wrapSubAction(entity1, new EntitySubActionSetBlockLogicState<IMutablePlayerEntity>(andGate.getRelative(0, 1, 0), true)), 3L);
+		runner.enqueueEntityChange(2, _wrapSubAction(entity2, new EntitySubActionSetBlockLogicState<IMutablePlayerEntity>(orGate.getRelative(0, 1, 0), true)), 3L);
 		
 		// Run enough ticks to observe the output from the or gate.
 		// 1) EntityChangeSetBlockLogicState

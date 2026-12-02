@@ -1120,7 +1120,7 @@ public class TestTickRunner
 		runner.waitForPreviousTick();
 		
 		// Enqueue the mutation to change the state of the switch.
-		EntitySubActionSetBlockLogicState setSwitch = new EntitySubActionSetBlockLogicState(switchLocation, true);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> setSwitch = new EntitySubActionSetBlockLogicState<>(switchLocation, true);
 		runner.enqueueEntityChange(entityId, _wrapSubAction(entity, setSwitch), 1L);
 		runner.startNextTick();
 		
@@ -1200,7 +1200,7 @@ public class TestTickRunner
 		runner.waitForPreviousTick();
 		
 		// Enqueue the mutation to change the state of the switch.
-		EntitySubActionSetBlockLogicState setSwitch = new EntitySubActionSetBlockLogicState(switchLocation, true);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> setSwitch = new EntitySubActionSetBlockLogicState<>(switchLocation, true);
 		runner.enqueueEntityChange(entityId, _wrapSubAction(entity, setSwitch), 1L);
 		runner.startNextTick();
 		
@@ -1838,7 +1838,7 @@ public class TestTickRunner
 		runner.enqueueEntityChange(5, _wrapSubAction(entity5, new EntitySubActionPlaceSelectedBlockGeneric(diodeActiveDirect.getRelative(0, 1, 0), null)), 1L);
 		runner.enqueueEntityChange(6, _wrapSubAction(entity6, new EntitySubActionPlaceSelectedBlockGeneric(diodeActiveIndirect.getRelative(0, 2, 0), null)), 1L);
 		// This will switch "on".
-		runner.enqueueEntityChange(7, _wrapSubAction(entity7, new EntitySubActionSetBlockLogicState(switchIndirect, true)), 1L);
+		runner.enqueueEntityChange(7, _wrapSubAction(entity7, new EntitySubActionSetBlockLogicState<IMutablePlayerEntity>(switchIndirect, true)), 1L);
 		
 		// Now, run enough ticks that this first batch is complete (this is how many ticks it takes for the long arrangement to complete).
 		// 1) Run entity change (enqueue block mutation).
@@ -1893,7 +1893,7 @@ public class TestTickRunner
 		runner.enqueueEntityChange(5, _wrapSubAction(entity5, new EntitySubActionPlaceSelectedBlockGeneric(diodeActiveDirect.getRelative(1, 0, 0), null)), 2L);
 		runner.enqueueEntityChange(6, _wrapSubAction(entity6, new EntitySubActionPlaceSelectedBlockGeneric(diodeActiveIndirect.getRelative(2, 0, 0), null)), 2L);
 		// This will switch "off".
-		runner.enqueueEntityChange(7, _wrapSubAction(entity7, new EntitySubActionSetBlockLogicState(switchIndirect, false)), 2L);
+		runner.enqueueEntityChange(7, _wrapSubAction(entity7, new EntitySubActionSetBlockLogicState<IMutablePlayerEntity>(switchIndirect, false)), 2L);
 		
 		// Now, run enough ticks that this second batch to complete.
 		// 1) Run entity change (enqueue block mutation).
@@ -2151,7 +2151,7 @@ public class TestTickRunner
 			, EntityActionSimpleMove.Intensity.STANDING
 			, (byte)5
 			, (byte)6
-			, new EntitySubActionSetBlockLogicState(target, true)
+			, new EntitySubActionSetBlockLogicState<IMutablePlayerEntity>(target, true)
 		);
 		runner.enqueueEntityChange(1, action, 1L);
 		runner.startNextTick();
@@ -2778,7 +2778,7 @@ public class TestTickRunner
 		runner.waitForPreviousTick();
 		
 		// Enqueue the mutation to change the state of the switch.
-		EntitySubActionSetBlockLogicState setSwitch = new EntitySubActionSetBlockLogicState(switchLocation, true);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> setSwitch = new EntitySubActionSetBlockLogicState<>(switchLocation, true);
 		runner.enqueueEntityChange(entityId, _wrapSubAction(entity, setSwitch), 1L);
 		runner.startNextTick();
 		
@@ -2822,7 +2822,7 @@ public class TestTickRunner
 		Assert.assertEquals(STONE_ITEM.number(), snapshot.cuboids().get(address).completed().getData15(AspectRegistry.BLOCK, outsideLocation.getBlockAddress()));
 		
 		// Now, change the switch and see it pull one block back.
-		setSwitch = new EntitySubActionSetBlockLogicState(switchLocation, false);
+		setSwitch = new EntitySubActionSetBlockLogicState<>(switchLocation, false);
 		runner.enqueueEntityChange(entityId, _wrapSubAction(entity, setSwitch), 1L);
 		// Run a tick to apply the change and another to apply it to the block.
 		runner.startNextTick();
@@ -2901,7 +2901,7 @@ public class TestTickRunner
 		runner.waitForPreviousTick();
 		
 		// Enqueue the mutation to change the state of the switch.
-		EntitySubActionSetBlockLogicState setSwitch = new EntitySubActionSetBlockLogicState(switchLocation, true);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> setSwitch = new EntitySubActionSetBlockLogicState<>(switchLocation, true);
 		runner.enqueueEntityChange(entityId, _wrapSubAction(entity, setSwitch), 1L);
 		runner.startNextTick();
 		
@@ -2945,7 +2945,7 @@ public class TestTickRunner
 		Assert.assertEquals(sand.number(), snapshot.cuboids().get(address).completed().getData15(AspectRegistry.BLOCK, outsideLocation.getBlockAddress()));
 		
 		// Now, change the switch and see it pull one block back.
-		setSwitch = new EntitySubActionSetBlockLogicState(switchLocation, false);
+		setSwitch = new EntitySubActionSetBlockLogicState<>(switchLocation, false);
 		runner.enqueueEntityChange(entityId, _wrapSubAction(entity, setSwitch), 1L);
 		// Run a tick to apply the change and another to apply it to the block.
 		runner.startNextTick();

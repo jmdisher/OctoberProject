@@ -944,7 +944,7 @@ public class TestServerRunner
 		Assert.assertEquals(COW, cow.type());
 		
 		// Activate the loader.
-		EntitySubActionSetBlockLogicState setLogic = new EntitySubActionSetBlockLogicState(new AbsoluteLocation(0, 1, 1), true);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> setLogic = new EntitySubActionSetBlockLogicState<>(new AbsoluteLocation(0, 1, 1), true);
 		network.receiveFromClient(clientId1, _wrapSubAction(setLogic), 1L);
 		Object mutation = network.waitForUpdate(clientId1, 0);
 		Assert.assertTrue(mutation instanceof MutationBlockSetBlock);

@@ -15,7 +15,7 @@ import com.jeffdisher.october.types.AbsoluteLocation;
 import com.jeffdisher.october.types.Block;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.IEntitySubAction;
-import com.jeffdisher.october.types.IMutablePlayerEntity;
+import com.jeffdisher.october.types.IMutableMinimalEntity;
 import com.jeffdisher.october.types.TickProcessingContext;
 import com.jeffdisher.october.utils.Assert;
 
@@ -25,16 +25,16 @@ import com.jeffdisher.october.utils.Assert;
  * This calls MutationBlockSetLogicState to change the logic state of the underlying block.
  * This is typically used for things like setting a door to the open or closed state.
  */
-public class EntitySubActionSetBlockLogicState implements IEntitySubAction<IMutablePlayerEntity>
+public class EntitySubActionSetBlockLogicState<T extends IMutableMinimalEntity> implements IEntitySubAction<T>
 {
 	public static final EntitySubActionType TYPE = EntitySubActionType.SET_BLOCK_LOGIC_STATE;
 
-	public static EntitySubActionSetBlockLogicState deserializeFromContext(DeserializationContext context)
+	public static <T extends IMutableMinimalEntity> EntitySubActionSetBlockLogicState<T> deserializeFromContext(DeserializationContext context)
 	{
 		ByteBuffer buffer = context.buffer();
 		AbsoluteLocation target = CodecHelpers.readAbsoluteLocation(buffer);
 		boolean setHigh = CodecHelpers.readBoolean(buffer);
-		return new EntitySubActionSetBlockLogicState(target, setHigh);
+		return new EntitySubActionSetBlockLogicState<>(target, setHigh);
 	}
 
 	public static boolean canChangeBlockLogicState(Block block)
@@ -66,7 +66,7 @@ public class EntitySubActionSetBlockLogicState implements IEntitySubAction<IMuta
 	}
 
 	@Override
-	public boolean applyChange(TickProcessingContext context, IMutablePlayerEntity newEntity)
+	public boolean applyChange(TickProcessingContext context, T newEntity)
 	{
 		// Make sure that this is in range.
 		EntityLocation sourceEyeLocation = SpatialHelpers.getEntityEye(newEntity);

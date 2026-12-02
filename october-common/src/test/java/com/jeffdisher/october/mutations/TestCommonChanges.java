@@ -1504,7 +1504,7 @@ public class TestCommonChanges
 		
 		// Open the door.
 		holder = new _ContextHolder(cuboid, true, true);
-		EntitySubActionSetBlockLogicState open = new EntitySubActionSetBlockLogicState(target, true);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> open = new EntitySubActionSetBlockLogicState<>(target, true);
 		Assert.assertTrue(open.applyChange(holder.context, newEntity));
 		proxy = new MutableBlockProxy(holder.mutation.getAbsoluteLocation(), cuboid);
 		holder.mutation.applyMutation(holder.context, proxy);
@@ -1514,7 +1514,7 @@ public class TestCommonChanges
 		holder.mutation = null;
 		
 		// Close the door.
-		EntitySubActionSetBlockLogicState close = new EntitySubActionSetBlockLogicState(target, false);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> close = new EntitySubActionSetBlockLogicState<>(target, false);
 		Assert.assertTrue(close.applyChange(holder.context, newEntity));
 		proxy = new MutableBlockProxy(holder.mutation.getAbsoluteLocation(), cuboid);
 		holder.mutation.applyMutation(holder.context, proxy);
@@ -1657,7 +1657,7 @@ public class TestCommonChanges
 		_ContextHolder holder = new _ContextHolder(cuboid, true, true);
 		
 		// Activate the switch - requires that we invoke the PropagationHelpers to trigger the logic update event.
-		EntitySubActionSetBlockLogicState open = new EntitySubActionSetBlockLogicState(switchLocation, true);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> open = new EntitySubActionSetBlockLogicState<>(switchLocation, true);
 		Assert.assertTrue(open.applyChange(holder.context, newEntity));
 		_runMutationWithLogicUpdate(holder, cuboid, switchLocation, doorLocation, switc, FlagsAspect.FLAG_ACTIVE);
 		_runMutationInContext(cuboid, holder, gate, (byte)0x0);
@@ -1665,7 +1665,7 @@ public class TestCommonChanges
 		Assert.assertNull(holder.mutation);
 		
 		// Deactivate the switch - requires running the 3 follow-up mutations.
-		EntitySubActionSetBlockLogicState close = new EntitySubActionSetBlockLogicState(switchLocation, false);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> close = new EntitySubActionSetBlockLogicState<>(switchLocation, false);
 		Assert.assertTrue(close.applyChange(holder.context, newEntity));
 		_runMutationWithLogicUpdate(holder, cuboid, switchLocation, doorLocation, switc, (byte)0x0);
 		_runMutationInContext(cuboid, holder, gate, FlagsAspect.FLAG_ACTIVE);
@@ -2311,7 +2311,7 @@ public class TestCommonChanges
 		futureMutations.clear();
 		
 		// Open the door - we should see 4 mutations to the blocks.
-		EntitySubActionSetBlockLogicState open = new EntitySubActionSetBlockLogicState(target, true);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> open = new EntitySubActionSetBlockLogicState<>(target, true);
 		Assert.assertTrue(open.applyChange(context, newEntity));
 		Assert.assertEquals(4, mutations.size());
 		for (IMutationBlock mutation : mutations)
@@ -2333,7 +2333,7 @@ public class TestCommonChanges
 		Assert.assertEquals(FlagsAspect.FLAG_ACTIVE, cuboid.getData7(AspectRegistry.FLAGS, target.getRelative(0, 0, 1).getBlockAddress()));
 		
 		// Close the door - we should see 4 mutations to the blocks.
-		EntitySubActionSetBlockLogicState close = new EntitySubActionSetBlockLogicState(target, false);
+		EntitySubActionSetBlockLogicState<IMutablePlayerEntity> close = new EntitySubActionSetBlockLogicState<>(target, false);
 		Assert.assertTrue(close.applyChange(context, newEntity));
 		Assert.assertEquals(4, mutations.size());
 		for (IMutationBlock mutation : mutations)
