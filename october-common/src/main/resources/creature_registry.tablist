@@ -68,3 +68,21 @@ op.villager_baby	Young Villager
 	action_cooldown_millis	1000
 	drops	100	op.coin
 	extension	livestock_baby	op.villager
+op.chicken	Chicken
+	volume	0.4	0.3
+	blocks_per_second	0.8
+	max_health	20
+	view_distance	6.0
+	action_distance	1.0
+	action_cooldown_millis	1000
+	drops	100	op.chicken_raw	100	op.feather	100	op.feather	50	op.feather
+	extension	livestock	op.wheat_seed
+op.chicken_baby	Chick
+	volume	0.2	0.2
+	blocks_per_second	0.6
+	max_health	10
+	view_distance	4.0
+	action_distance	1.0
+	action_cooldown_millis	1000
+	drops	10	op.feather
+	extension	livestock_baby	op.chicken
