@@ -7,3 +7,5 @@ op.beef	30
 op.steak	50
 op.carrot_item	15
 op.apple	10
+op.chicken_raw	10
+op.chicken_cooked	60

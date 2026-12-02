@@ -304,6 +304,10 @@ op.f007	FUELLED_FURNACE
 	input	op.sand
 	output	op.glass
 	millis	2000
+op.f008	FUELLED_FURNACE
+	input	op.chicken_raw
+	output	op.chicken_cooked
+	millis	2000
 
 # Grinding crafting (referenced in station_registry for use in querns):
 op.g000	GRINDING
