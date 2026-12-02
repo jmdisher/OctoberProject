@@ -151,4 +151,10 @@ public class ExtensionHostileMelee implements EntityType.IExtension
 		// Note that we will assume that a change in the instance means an actual change, since these should be copy-on-write.
 		return extendedData1 == extendedData2;
 	}
+
+	@Override
+	public CreatureEntity.IMovementPlan chainMovementPlan(TickProcessingContext context, MutableCreature creature)
+	{
+		return null;
+	}
 }

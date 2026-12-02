@@ -144,6 +144,16 @@ public record EntityType(byte number
 		 * @return True if these 2 instances should be considered to have equivalent persistent representations.
 		 */
 		public boolean isEquivalentPersistentExtendedData(Object extendedData1, Object extendedData2);
+		/**
+		 * Called when a movement plan is completed so that the extension can chain a new plan on, immediately.  Returns
+		 * null if no such special action should be taken (in which case the normal deliberate target approach will be
+		 * restarted after timeout).
+		 * 
+		 * @param context The current tick context.
+		 * @param creature The MutableCreature instance.
+		 * @return The new movement plan or null if there is no special chained plan.
+		 */
+		public CreatureEntity.IMovementPlan chainMovementPlan(TickProcessingContext context, MutableCreature creature);
 	}
 
 	/**

@@ -3,6 +3,7 @@ package com.jeffdisher.october.creatures;
 import java.nio.ByteBuffer;
 
 import com.jeffdisher.october.logic.EntityCollection;
+import com.jeffdisher.october.types.CreatureEntity;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.EntityType;
 import com.jeffdisher.october.types.IMutableMinimalEntity;
@@ -94,5 +95,11 @@ public class ExtensionPlayer implements EntityType.IExtension
 	{
 		// Note that we will assume that a change in the instance means an actual change, since these should be copy-on-write.
 		return extendedData1 == extendedData2;
+	}
+
+	@Override
+	public CreatureEntity.IMovementPlan chainMovementPlan(TickProcessingContext context, MutableCreature creature)
+	{
+		return null;
 	}
 }

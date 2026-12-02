@@ -131,6 +131,12 @@ public class CreatureLogic
 				start = mutable.movementPlan;
 				mutable.movementPlan.updateMovementPlan(context, entityCollection, mutable);
 			}
+			
+			if (null == mutable.movementPlan)
+			{
+				// The plan become null through movement so see if we have any action to take for the end of plan.
+				mutable.movementPlan = mutable.newType.extension().chainMovementPlan(context, mutable);
+			}
 		}
 		
 		// If we have no plan, try to create a new one.

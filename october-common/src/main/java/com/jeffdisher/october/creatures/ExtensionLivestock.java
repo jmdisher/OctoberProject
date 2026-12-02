@@ -217,6 +217,12 @@ public class ExtensionLivestock implements EntityType.IExtension
 		return extendedData1 == extendedData2;
 	}
 
+	@Override
+	public CreatureEntity.IMovementPlan chainMovementPlan(TickProcessingContext context, MutableCreature creature)
+	{
+		return null;
+	}
+
 
 	private Object _buildDefault()
 	{
