@@ -777,7 +777,7 @@ public class TestVillagerActions
 		
 		EntityType.TargetEntity dayTarget = VILLAGER.extension().findDeliberateTarget(mutable, context, entityCollection);
 		Assert.assertEquals(CreatureEntity.NO_TARGET_ENTITY_ID, dayTarget.optionalId());
-		Assert.assertEquals(doorLocation.getRelative(-1, 0, 0).toEntityLocation(), dayTarget.location());
+		Assert.assertEquals(doorLocation.getRelative(1, 0, 0).toEntityLocation(), dayTarget.location());
 		ExtensionVillager.Data data = (ExtensionVillager.Data) mutable.newExtendedData;
 		Assert.assertFalse(data.hasHandledChangeToDay());
 		Assert.assertEquals(doorLocation, data.homeDoorLocation());
@@ -801,13 +801,25 @@ public class TestVillagerActions
 		mutable.newExtendedData = ExtensionVillager.DataBuilder.existing((ExtensionVillager.Data)mutable.newExtendedData).handledDay(true).finish();
 		nightTarget = VILLAGER.extension().findDeliberateTarget(mutable, context, entityCollection);
 		Assert.assertEquals(CreatureEntity.NO_TARGET_ENTITY_ID, nightTarget.optionalId());
-		Assert.assertEquals(doorLocation.getRelative(1, 0, 0).toEntityLocation(), nightTarget.location());
+		Assert.assertEquals(doorLocation.getRelative(-1, 0, 0).toEntityLocation(), nightTarget.location());
 		data = (ExtensionVillager.Data) mutable.newExtendedData;
 		Assert.assertTrue(data.hasHandledChangeToDay());
 		Assert.assertEquals(doorLocation, data.homeDoorLocation());
 		
-		// Move them to this target location to show that it means that they handled the night and are ready for the day.
+		// Move them to this target location to show that this would trigger the chain.
 		mutable.newLocation = nightTarget.location();
+		CreatureEntity.IMovementPlan chained = VILLAGER.extension().chainMovementPlan(context, mutable);
+		Assert.assertNotNull(chained);
+		
+		// Move them to the other side of the door and shoe that this clears the movement plan and won't chain.
+		mutable.movementPlan = chained;
+		mutable.newLocation = dayTarget.location();
+		mutable.movementPlan.updateMovementPlan(context, entityCollection, mutable);
+		Assert.assertTrue(null == mutable.movementPlan);
+		mutable.movementPlan = VILLAGER.extension().chainMovementPlan(context, mutable);
+		Assert.assertTrue(null == mutable.movementPlan);
+		
+		// (note that this clears the flag that we handled the day so we will stay indoors).
 		EntityType.TargetEntity noTarget = VILLAGER.extension().findDeliberateTarget(mutable, context, entityCollection);
 		Assert.assertNull(noTarget);
 		data = (ExtensionVillager.Data) mutable.newExtendedData;
@@ -827,7 +839,7 @@ public class TestVillagerActions
 		;
 		dayTarget = VILLAGER.extension().findDeliberateTarget(mutable, context, entityCollection);
 		Assert.assertEquals(CreatureEntity.NO_TARGET_ENTITY_ID, dayTarget.optionalId());
-		Assert.assertEquals(doorLocation.getRelative(-1, 0, 0).toEntityLocation(), dayTarget.location());
+		Assert.assertEquals(doorLocation.getRelative(1, 0, 0).toEntityLocation(), dayTarget.location());
 		data = (ExtensionVillager.Data) mutable.newExtendedData;
 		Assert.assertFalse(data.hasHandledChangeToDay());
 		Assert.assertEquals(doorLocation, data.homeDoorLocation());
