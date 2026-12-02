@@ -331,6 +331,12 @@ public class ExtensionVillager implements EntityType.IExtension
 		return isEquivalent;
 	}
 
+	@Override
+	public CreatureEntity.IMovementPlan chainMovementPlan(TickProcessingContext context, MutableCreature creature)
+	{
+		return null;
+	}
+
 	/**
 	 * The number of coins a villager should return when it buys itemSlotForVillagerToBuy, 0 if it didn't buy it.
 	 * NOTE:  This call modifies villager.
