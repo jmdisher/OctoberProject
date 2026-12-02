@@ -1869,19 +1869,19 @@ public class TestCreatureLogic
 		boolean didAct = CreatureLogic.didTakeSpecialActions(context, entityCollection, mutableVillager);
 		Assert.assertTrue(didAct);
 		ExtensionVillager.Data data = (ExtensionVillager.Data) mutableVillager.newExtendedData;
-		DirectNoTarget plan = (DirectNoTarget)mutableVillager.movementPlan;
+		PlanNoTarget plan = (PlanNoTarget)mutableVillager.movementPlan;
 		Assert.assertEquals(ENV.trading.getProfessionById("op.baker"), data.profession());
 		Assert.assertFalse(data.hasHandledChangeToDay());
 		Assert.assertEquals(doorLocation, data.homeDoorLocation());
 		Assert.assertEquals(CreatureEntity.NO_TARGET_ENTITY_ID, plan.targetEntityId());
-		Assert.assertEquals(doorLocation.getRelative(0, -1, 0).toEntityLocation(), plan.test_getDirectLocation());
+		Assert.assertEquals(doorLocation.getRelative(0, 1, 0).toEntityLocation(), plan.test_getFullPlan().get(plan.test_getFullPlan().size() - 1).getBaseLocation());
 		
 		// Show that we can correctly make a movement toward this door.
 		EntityActionSimpleMove<MutableCreature> action = CreatureLogic.planNextAction(context
 			, mutableVillager
 			, 50L
 		);
-		Assert.assertEquals("SimpleMove(WALKING), by -0.09, 0.05, Sub: null", action.toString());
+		Assert.assertEquals("SimpleMove(WALKING), by -0.10, 0.00, Sub: null", action.toString());
 	}
 
 	@Test
@@ -1937,6 +1937,75 @@ public class TestCreatureLogic
 		
 		Assert.assertTrue(change.applyChange(context, mutable));
 		Assert.assertEquals(new EntityLocation(10.79f, 10.59f, 1.0f), mutable.newLocation);
+	}
+
+	@Test
+	public void villagerWalkThroughDoor()
+	{
+		// Set up a villager and show that it will create a plan to walk toward a door and then walk through it, using chaining.
+		EntityLocation villagerLocation = new EntityLocation(12.0f, 11.0f, 1.0f);
+		AbsoluteLocation doorLocation = new AbsoluteLocation(10, 10, 1);
+		
+		Block door = ENV.blocks.fromItem(ENV.items.getItemById("op.door"));
+		CuboidAddress cuboidAddress = CuboidAddress.fromInt(0, 0, 0);
+		CuboidData input = CuboidGenerator.createFilledCuboid(cuboidAddress, ENV.special.AIR);
+		_setLayer(input, (byte)0, "op.stone");
+		input.setData15(AspectRegistry.BLOCK, doorLocation.getBlockAddress(), door.item().number());
+		input.setData7(AspectRegistry.ORIENTATION, doorLocation.getBlockAddress(), FacingDirection.directionToByte(FacingDirection.WEST));
+		
+		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(input);
+		long dayTick = 3000L;
+		TickProcessingContext context = ContextBuilder.build()
+			.tick(dayTick)
+			.lookups(previousBlockLookUp, null, null)
+			.fixedRandom(1)
+			.finish()
+		;
+		CreatureEntity villager = CreatureEntity.create(-1, VILLAGER, villagerLocation, 0L);
+		EntityCollection entityCollection = EntityCollection.fromMaps(Map.of(), Map.of(villager.id(), villager));
+		
+		// Make the initial calls so that the profession, home door, and plan are chosen.
+		MutableCreature mutableVillager = MutableCreature.existing(villager);
+		CreatureLogic.createOrUpdatePathFinding(context, entityCollection, mutableVillager);
+		boolean didAct = CreatureLogic.didTakeSpecialActions(context, entityCollection, mutableVillager);
+		Assert.assertTrue(didAct);
+		ExtensionVillager.Data data = (ExtensionVillager.Data) mutableVillager.newExtendedData;
+		DirectNoTarget plan = (DirectNoTarget)mutableVillager.movementPlan;
+		
+		// (we expect to see a baker and a target to walk toward the East side of the door, as that is the inside and we want to walk outside).
+		Assert.assertEquals(ENV.trading.getProfessionById("op.baker"), data.profession());
+		Assert.assertFalse(data.hasHandledChangeToDay());
+		Assert.assertEquals(doorLocation, data.homeDoorLocation());
+		Assert.assertEquals(CreatureEntity.NO_TARGET_ENTITY_ID, plan.targetEntityId());
+		Assert.assertEquals(doorLocation.getRelative(1, 0, 0).toEntityLocation(), plan.test_getDirectLocation());
+		
+		// Show that this is just a basic walking action.
+		Assert.assertEquals("SimpleMove(WALKING), by -0.14, -0.14, Sub: null", CreatureLogic.planNextAction(context, mutableVillager, context.millisPerTick).toString());
+		
+		// Move the entity to this expected location and watch that the plan is changed into the one to move through the door.
+		mutableVillager.newLocation = doorLocation.getRelative(1, 0, 0).toEntityLocation();
+		CreatureLogic.createOrUpdatePathFinding(context, entityCollection, mutableVillager);
+		didAct = CreatureLogic.didTakeSpecialActions(context, entityCollection, mutableVillager);
+		Assert.assertFalse(didAct);
+		data = (ExtensionVillager.Data) mutableVillager.newExtendedData;
+		Assert.assertTrue(mutableVillager.movementPlan instanceof PlanThroughDoor);
+		Assert.assertFalse(data.hasHandledChangeToDay());
+		Assert.assertEquals(doorLocation, data.homeDoorLocation());
+		Assert.assertEquals(CreatureEntity.NO_TARGET_ENTITY_ID, plan.targetEntityId());
+		
+		// Show that this plan will try to open the door.
+		Assert.assertEquals("SimpleMove(STANDING), by 0.00, 0.00, Sub: Set logic state of AbsoluteLocation[x=10, y=10, z=1] to HIGH", CreatureLogic.planNextAction(context, mutableVillager, context.millisPerTick).toString());
+		
+		// Move us to the expended end-point and show that this plan resolved without chaining and the hasHandledChangeToDay is set.
+		mutableVillager.newLocation = doorLocation.getRelative(-1, 0, 0).toEntityLocation();
+		CreatureLogic.createOrUpdatePathFinding(context, entityCollection, mutableVillager);
+		didAct = CreatureLogic.didTakeSpecialActions(context, entityCollection, mutableVillager);
+		Assert.assertFalse(didAct);
+		data = (ExtensionVillager.Data) mutableVillager.newExtendedData;
+		Assert.assertNull(mutableVillager.movementPlan);
+		Assert.assertTrue(data.hasHandledChangeToDay());
+		Assert.assertEquals(doorLocation, data.homeDoorLocation());
+		Assert.assertEquals(CreatureEntity.NO_TARGET_ENTITY_ID, plan.targetEntityId());
 	}
 
 

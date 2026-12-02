@@ -334,7 +334,63 @@ public class ExtensionVillager implements EntityType.IExtension
 	@Override
 	public CreatureEntity.IMovementPlan chainMovementPlan(TickProcessingContext context, MutableCreature creature)
 	{
-		return null;
+		// The villager uses the chain feature to pass through their door when they get home for the night or want to leave in the morning.
+		// First, we need to check if we are currently on either side of the home door (as reaching the door is the only case we care about).
+		// Second, we need to check the time of day and determine if we should be going home of leaving home.
+		// (note that we don't use the same thresholds we do to trigger the mode switch, just 0.5).
+		CreatureEntity.IMovementPlan newPlan = null;
+		
+		// We require a valid door.
+		Data data = _validateDoorLocation(creature, context, (Data)creature.newExtendedData);
+		if (null != data.homeDoorLocation)
+		{
+			// Check if we are on either side of the door.
+			AbsoluteLocation currentLocation = creature.newLocation.getBlockLocation();
+			AbsoluteLocation outside = _findOutsideLocation(context, data);
+			AbsoluteLocation inside = _findInsideLocation(context, data);
+			float skyLight = PropagationHelpers.skyLightMultiplier(context.currentTick, context.config.ticksPerDay, context.config.dayStartTick);
+			
+			if (currentLocation.equals(outside))
+			{
+				// We are outside, so check if we should be heading home.
+				// This requires that we haven't yet cleared hasHandledChangeToDay and that it is still night.
+				if (data.hasHandledChangeToDay && (skyLight <= 0.5f))
+				{
+					// We should go through the door.
+					Environment env = Environment.getShared();
+					Block doorBlock = env.blocks.fromItem(env.items.getItemById("op.door"));
+					// (we will just use the base of the block since that will always clear the door block)
+					EntityLocation insideBase = inside.toEntityLocation();
+					newPlan = new PlanThroughDoor(insideBase, data.homeDoorLocation, doorBlock);
+				}
+				else if (!data.hasHandledChangeToDay)
+				{
+					// We can now say that we handled the change to day by walking outside.
+					creature.newExtendedData = DataBuilder.existing(data).handledDay(true).finish();
+				}
+			}
+			else if (currentLocation.equals(inside))
+			{
+				// We are inside, so check if we should be leaving for the day.
+				// This requires that we haven't yet set hasHandledChangeToDay and that it is still day.
+				if (!data.hasHandledChangeToDay && (skyLight >= 0.5f))
+				{
+					// We should go through the door.
+					Environment env = Environment.getShared();
+					Block doorBlock = env.blocks.fromItem(env.items.getItemById("op.door"));
+					// (we will just use the base of the block since that will always clear the door block)
+					EntityLocation outsideBase = outside.toEntityLocation();
+					newPlan = new PlanThroughDoor(outsideBase, data.homeDoorLocation, doorBlock);
+				}
+				else if (data.hasHandledChangeToDay)
+				{
+					// We can now say that we handled the change to night by walking inside.
+					creature.newExtendedData = DataBuilder.existing(data).handledDay(false).finish();
+				}
+			}
+		}
+		
+		return newPlan;
 	}
 
 	/**
@@ -944,28 +1000,18 @@ public class ExtensionVillager implements EntityType.IExtension
 		{
 			data = _validateDoorLocation(creature, context, data);
 			
-			// It has changed to day so pick a target on the outside of home door (the direction it is facing).
-			AbsoluteLocation outside = null;
+			// It has changed to day so pick a target on the inside of home door (the direction it is facing).  We will walk through in a chained move.
+			AbsoluteLocation inside = _findInsideLocation(context, data);
+			
 			if (null != data.homeDoorLocation)
 			{
-				FacingDirection facing = context.previousBlockLookUp.readBlock(data.homeDoorLocation).getOrientation();
-				outside = facing.getOutputBlockLocation(data.homeDoorLocation);
-			}
-			
-			if (creature.newLocation.getBlockLocation().equals(outside))
-			{
-				// We have entered the block so say we handled this.
-				data = DataBuilder.existing(data).handledDay(isDay).finish();
-			}
-			else if (null != data.homeDoorLocation)
-			{
-				// Make sure that the outside block is air before choosing it.
-				BlockProxy outsideProxy = context.previousBlockLookUp.readBlock(outside);
-				if ((null != outsideProxy) && (Environment.getShared().special.AIR == outsideProxy.getBlock()))
+				// Make sure that the inside block is air before choosing it.
+				BlockProxy insideProxy = context.previousBlockLookUp.readBlock(inside);
+				if ((null != insideProxy) && (Environment.getShared().special.AIR == insideProxy.getBlock()))
 				{
-					targetLocation = outside.toEntityLocation();
+					targetLocation = inside.toEntityLocation();
 					
-					// We will need to write back that we handled the day when we enter the block.
+					// We will need to write back that we handled the day when we finished the chained action.
 				}
 				else
 				{
@@ -983,29 +1029,18 @@ public class ExtensionVillager implements EntityType.IExtension
 		{
 			data = _validateDoorLocation(creature, context, data);
 			
-			// It has changed to night so pick a target on the inside of home door (the opposite of the facing direction).
-			AbsoluteLocation inside = null;
+			// It has changed to night so pick a target on the outside of home door (the opposite of the facing direction).  We will walk through in a chained move.
+			AbsoluteLocation outside = _findOutsideLocation(context, data);
+			
 			if (null != data.homeDoorLocation)
 			{
-				FacingDirection outFacing = context.previousBlockLookUp.readBlock(data.homeDoorLocation).getOrientation();
-				FacingDirection inFacing = outFacing.rotateOrientation(FacingDirection.SOUTH);
-				inside = inFacing.getOutputBlockLocation(data.homeDoorLocation);
-			}
-			
-			if (creature.newLocation.getBlockLocation().equals(inside))
-			{
-				// We have entered the block so say we handled this.
-				data = DataBuilder.existing(data).handledDay(isDay).finish();
-			}
-			else if (null != data.homeDoorLocation)
-			{
 				// Make sure that the outside block is air before choosing it.
-				BlockProxy insideProxy = context.previousBlockLookUp.readBlock(inside);
-				if ((null != insideProxy) && (Environment.getShared().special.AIR == insideProxy.getBlock()))
+				BlockProxy outsideProxy = context.previousBlockLookUp.readBlock(outside);
+				if ((null != outsideProxy) && (Environment.getShared().special.AIR == outsideProxy.getBlock()))
 				{
-					targetLocation = inside.toEntityLocation();
+					targetLocation = outside.toEntityLocation();
 					
-					// We will need to write back that we handled the day when we enter the block.
+					// We will need to write back that we unhandled the day when we finished the chained action.
 				}
 				else
 				{
@@ -1049,6 +1084,29 @@ public class ExtensionVillager implements EntityType.IExtension
 			}
 		}
 		return data;
+	}
+
+	private static AbsoluteLocation _findInsideLocation(TickProcessingContext context, Data data)
+	{
+		AbsoluteLocation inside = null;
+		if (null != data.homeDoorLocation)
+		{
+			FacingDirection outFacing = context.previousBlockLookUp.readBlock(data.homeDoorLocation).getOrientation();
+			FacingDirection inFacing = outFacing.rotateOrientation(FacingDirection.SOUTH);
+			inside = inFacing.getOutputBlockLocation(data.homeDoorLocation);
+		}
+		return inside;
+	}
+
+	private static AbsoluteLocation _findOutsideLocation(TickProcessingContext context, Data data)
+	{
+		AbsoluteLocation outside = null;
+		if (null != data.homeDoorLocation)
+		{
+			FacingDirection facing = context.previousBlockLookUp.readBlock(data.homeDoorLocation).getOrientation();
+			outside = facing.getOutputBlockLocation(data.homeDoorLocation);
+		}
+		return outside;
 	}
 
 
