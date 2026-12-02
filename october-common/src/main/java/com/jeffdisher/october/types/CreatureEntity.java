@@ -90,12 +90,10 @@ public record CreatureEntity(int id
 		 * 
 		 * @param context The context of the current tick.
 		 * @param mutable The mutable creature object currently being evaluated.
-		 * @param timeLimitMillis The number of milliseconds left in the tick.
 		 * @return The next action to take (null if there is nothing to do).
 		 */
 		public EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
 			, MutableCreature mutable
-			, long timeLimitMillis
 		);
 		/**
 		 * Called at the beginning of each tick, after some common validity checks, to allow the implementation to

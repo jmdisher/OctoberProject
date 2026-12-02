@@ -49,16 +49,14 @@ public class CreatureLogic
 	 * 
 	 * @param context The context of the current tick.
 	 * @param mutable The mutable creature object currently being evaluated.
-	 * @param timeLimitMillis The number of milliseconds left in the tick.
 	 * @return The next action to take (null if there is nothing to do).
 	 */
 	public static EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
-			, MutableCreature mutable
-			, long timeLimitMillis
+		, MutableCreature mutable
 	)
 	{
 		return (null != mutable.movementPlan)
-			? mutable.movementPlan.planNextAction(context, mutable, timeLimitMillis)
+			? mutable.movementPlan.planNextAction(context, mutable)
 			: null
 		;
 	}

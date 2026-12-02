@@ -49,7 +49,6 @@ public class DirectWithDistantTarget implements CreatureEntity.IMovementPlan
 	@Override
 	public EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
 		, MutableCreature mutable
-		, long timeLimitMillis
 	)
 	{
 		EntityActionSimpleMove.Intensity intensity = EntityActionSimpleMove.Intensity .WALKING;
@@ -61,7 +60,7 @@ public class DirectWithDistantTarget implements CreatureEntity.IMovementPlan
 			, currentLocation
 			, type
 			, _directLocation
-			, timeLimitMillis
+			, context.millisPerTick
 			, intensity
 		);
 		

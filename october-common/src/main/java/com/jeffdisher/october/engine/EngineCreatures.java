@@ -76,7 +76,7 @@ public class EngineCreatures
 		else
 		{
 			// If we didn't perform a special action, we can proceed with movement.
-			_runInternalChanges(context, mutable, context.millisPerTick);
+			_runInternalChanges(context, mutable);
 		}
 		
 		// Perform our usual "end of tick" concerns.
@@ -115,11 +115,10 @@ public class EngineCreatures
 
 	private static void _runInternalChanges(TickProcessingContext context
 		, MutableCreature mutable
-		, long millisAtEndOfTick
 	)
 	{
 		// Note that this may still return a null list of next steps if there is nothing to do.
-		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable, millisAtEndOfTick);
+		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
 		if (null == change)
 		{
 			// In this case, we just want to synthesize a "do nothing" standing action so that we fall, etc.
