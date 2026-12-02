@@ -11,11 +11,13 @@ import org.junit.Test;
 
 import com.jeffdisher.october.aspects.AspectRegistry;
 import com.jeffdisher.october.aspects.Environment;
+import com.jeffdisher.october.aspects.FlagsAspect;
 import com.jeffdisher.october.aspects.TradingRegistry;
 import com.jeffdisher.october.creatures.CommonBreedingLogic;
 import com.jeffdisher.october.creatures.DirectWithTarget;
 import com.jeffdisher.october.creatures.ExtensionVillager;
 import com.jeffdisher.october.creatures.NearToTarget;
+import com.jeffdisher.october.creatures.PlanThroughDoor;
 import com.jeffdisher.october.data.CuboidData;
 import com.jeffdisher.october.logic.CommonChangeSink;
 import com.jeffdisher.october.logic.EntityCollection;
@@ -831,6 +833,79 @@ public class TestVillagerActions
 		Assert.assertEquals(doorLocation, data.homeDoorLocation());
 	}
 
+	@Test
+	public void basicPlanThroughDoor()
+	{
+		// Show the basic functionality of PlanThroughDoor, as that is a complex component of villager activity.
+		Block stone = ENV.blocks.fromItem(ENV.items.getItemById("op.stone"));
+		Block door = ENV.blocks.fromItem(ENV.items.getItemById("op.door"));
+		AbsoluteLocation doorLocation = new AbsoluteLocation(10, 10, 1);
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		CuboidGenerator.fillPlane(cuboid, (byte)0, stone);
+		cuboid.setData15(AspectRegistry.BLOCK, doorLocation.getBlockAddress(), door.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		// Show how we start by trying to open the door.
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, VILLAGER, new EntityLocation(10.0f, 11.0f, 1.0f), 1000L));
+		mutable.movementPlan = new PlanThroughDoor(new EntityLocation(10.0f, 9.0f, 1.0f), doorLocation, door);
+		CreatureEntity.IMovementPlan original = mutable.movementPlan;
+		mutable.movementPlan.updateMovementPlan(context, null, mutable);
+		Assert.assertTrue(mutable.movementPlan == original);
+		EntityActionSimpleMove<MutableCreature> action = mutable.movementPlan.planNextAction(context, mutable, context.millisPerTick);
+		Assert.assertEquals("SimpleMove(STANDING), by 0.00, 0.00, Sub: Set logic state of AbsoluteLocation[x=10, y=10, z=1] to HIGH", action.toString());
+		
+		// Show what happens when the door is open.
+		cuboid.setData7(AspectRegistry.FLAGS, doorLocation.getBlockAddress(), FlagsAspect.FLAG_ACTIVE);
+		context = _contextForCuboid(cuboid);
+		mutable.movementPlan.updateMovementPlan(context, null, mutable);
+		Assert.assertTrue(mutable.movementPlan == original);
+		action = mutable.movementPlan.planNextAction(context, mutable, context.millisPerTick);
+		Assert.assertEquals("SimpleMove(WALKING), by 0.00, -0.20, Sub: null", action.toString());
+		
+		// Show what happens when we move them to their destination but the door is still open.
+		mutable = MutableCreature.existing(CreatureEntity.create(-1, VILLAGER, new EntityLocation(10.0f, 9.0f, 1.0f), 1000L));
+		mutable.movementPlan = original;
+		mutable.movementPlan.updateMovementPlan(context, null, mutable);
+		Assert.assertTrue(mutable.movementPlan == original);
+		action = mutable.movementPlan.planNextAction(context, mutable, context.millisPerTick);
+		Assert.assertEquals("SimpleMove(STANDING), by 0.00, 0.00, Sub: Set logic state of AbsoluteLocation[x=10, y=10, z=1] to LOW", action.toString());
+		
+		// Close the door and show that this is done.
+		cuboid.setData7(AspectRegistry.FLAGS, doorLocation.getBlockAddress(), (byte)0x0);
+		context = _contextForCuboid(cuboid);
+		mutable.movementPlan.updateMovementPlan(context, null, mutable);
+		Assert.assertNull(mutable.movementPlan);
+		
+		// Failure case - Out of range.
+		context = _contextForCuboid(cuboid);
+		mutable = MutableCreature.existing(CreatureEntity.create(-1, VILLAGER, new EntityLocation(10.0f, 15.0f, 1.0f), 1000L));
+		mutable.movementPlan = original;
+		mutable.movementPlan.updateMovementPlan(context, null, mutable);
+		Assert.assertNull(mutable.movementPlan);
+		
+		// Failure case - destination is a block.
+		cuboid.setData15(AspectRegistry.BLOCK, new AbsoluteLocation(10, 9, 1).getBlockAddress(), stone.item().number());
+		context = _contextForCuboid(cuboid);
+		mutable = MutableCreature.existing(CreatureEntity.create(-1, VILLAGER, new EntityLocation(10.0f, 11.0f, 1.0f), 1000L));
+		mutable.movementPlan = original;
+		mutable.movementPlan.updateMovementPlan(context, null, mutable);
+		Assert.assertNull(mutable.movementPlan);
+		
+		// Failure case - not loaded.
+		context = _contextForCuboid(CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(1, 1, 1), ENV.special.AIR));
+		mutable = MutableCreature.existing(CreatureEntity.create(-1, VILLAGER, new EntityLocation(10.0f, 11.0f, 1.0f), 1000L));
+		mutable.movementPlan = original;
+		mutable.movementPlan.updateMovementPlan(context, null, mutable);
+		Assert.assertNull(mutable.movementPlan);
+		
+		// Failure case - Not a door.
+		context = _contextForCuboid(CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR));
+		mutable = MutableCreature.existing(CreatureEntity.create(-1, VILLAGER, new EntityLocation(10.0f, 11.0f, 1.0f), 1000L));
+		mutable.movementPlan = original;
+		mutable.movementPlan.updateMovementPlan(context, null, mutable);
+		Assert.assertNull(mutable.movementPlan);
+	}
+
 
 	private static ExtensionVillager.Data _emptyData(TradingRegistry.Profession profession)
 	{
@@ -847,6 +922,20 @@ public class TestVillagerActions
 			.inventory(inventory)
 			.finish()
 		;
+	}
+
+	private static TickProcessingContext _contextForCuboid(CuboidData cuboid)
+	{
+		TickProcessingContext context = ContextBuilder.build()
+			.lookups(ContextBuilder.buildFunctionFetcher((CuboidAddress address) -> {
+				return address.equals(cuboid.getCuboidAddress())
+					? cuboid
+					: null
+				;
+			}), null, null)
+			.finish()
+		;
+		return context;
 	}
 
 
