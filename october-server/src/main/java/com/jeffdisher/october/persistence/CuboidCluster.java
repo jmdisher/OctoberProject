@@ -71,6 +71,11 @@ public class CuboidCluster
 		{
 			_loadCurrentData(buffer);
 		}
+		else if (StorageVersions.V15 == version)
+		{
+			_loadAndConvertCommon(buffer, version);
+			_writeToBackingStore();
+		}
 		else if (StorageVersions.V14 == version)
 		{
 			_loadAndConvertCommon(buffer, version);

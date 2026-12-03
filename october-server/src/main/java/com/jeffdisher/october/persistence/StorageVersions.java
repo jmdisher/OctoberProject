@@ -63,7 +63,12 @@ public class StorageVersions
 	public static final int V14 = 14;
 
 	/**
+	 * Version 15 was used in v1.15 and earlier, and is supported.
+	 */
+	public static final int V15 = 15;
+
+	/**
 	 * The storage version used in the current development version (and usually the most recent release).
 	 */
-	public static final int CURRENT = 15;
+	public static final int CURRENT = 16;
 }

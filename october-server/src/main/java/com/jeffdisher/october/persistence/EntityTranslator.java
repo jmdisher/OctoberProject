@@ -65,6 +65,7 @@ public class EntityTranslator
 			|| (StorageVersions.V12 == version)
 			|| (StorageVersions.V13 == version)
 			|| (StorageVersions.V14 == version)
+			|| (StorageVersions.V15 == version)
 		)
 		{
 			// Do nothing special - just stops old versions from being broken.
