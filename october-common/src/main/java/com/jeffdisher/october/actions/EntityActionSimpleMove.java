@@ -93,6 +93,7 @@ public class EntityActionSimpleMove<T extends IMutableMinimalEntity> implements 
 	 * @param startingViscosity The viscosity where the entity is currently standing.
 	 * @param targetBase The base location the entity wants to reach.
 	 * @param walkingBlocksPerSecond The speed of the entity, at walking intensity, in blocks per second.
+	 * @param isFloating True if this entity is a floating type, instead of a falling type.
 	 * @param intensity The movement intensity which should be applied.
 	 * @param millisPerTick The number of milliseconds limiting what can be done in a single tick.
 	 * @param subAction An optional sub-action to package inside the action.
@@ -104,6 +105,7 @@ public class EntityActionSimpleMove<T extends IMutableMinimalEntity> implements 
 		, float startingViscosity
 		, EntityLocation targetBase
 		, float walkingBlocksPerSecond
+		, boolean isFloating
 		, Intensity intensity
 		, long millisPerTick
 		, IEntitySubAction<T> subAction
@@ -116,7 +118,7 @@ public class EntityActionSimpleMove<T extends IMutableMinimalEntity> implements 
 		// Account for the effect of our initial velocity and environmental velocity on how to interpret our start.
 		EntityLocation preVelocity = EntityMovementHelpers.saturateVectorAddition(startingVelocity, environmentalVelocity);
 		float seconds = ((float)millisPerTick / 1000.0f);
-		EntityLocation fullyPassiveVelocity = EntityMovementHelpers.adjustVelocityForMovement(preVelocity, 0.0f, 0.0f, walkingBlocksPerSecond, seconds, startingViscosity);
+		EntityLocation fullyPassiveVelocity = EntityMovementHelpers.adjustVelocityForMovement(preVelocity, 0.0f, 0.0f, walkingBlocksPerSecond, seconds, startingViscosity, isFloating);
 		
 		// We will determine how much active movement we need from this.
 		EntityLocation effectiveStart = startLocation.getRelative(seconds * fullyPassiveVelocity.x()
@@ -375,10 +377,12 @@ public class EntityActionSimpleMove<T extends IMutableMinimalEntity> implements 
 				intensityVelocityPerSecond /= 2.0f;
 			}
 			
+			boolean isFloating = false;
 			result = EntityMovementHelpers.commonMovementIdiom(reader
 				, startLocation
 				, preVelocity
 				, volume
+				, isFloating
 				, activeX
 				, activeY
 				, intensityVelocityPerSecond

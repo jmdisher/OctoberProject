@@ -241,6 +241,7 @@ public class TestEntityMovementHelpers
 		EntityLocation startLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
 		EntityLocation startVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
 		EntityVolume volume = new EntityVolume(2.2f, 1.7f);
+		boolean isFloating = false;
 		float activeXMovement = 0.4f;
 		float activeYMovement = 0.0f;
 		float maxVelocityPerSecond = 4.0f;
@@ -251,6 +252,7 @@ public class TestEntityMovementHelpers
 			, startLocation
 			, startVelocity
 			, volume
+			, isFloating
 			, activeXMovement
 			, activeYMovement
 			, maxVelocityPerSecond
@@ -272,6 +274,7 @@ public class TestEntityMovementHelpers
 		EntityLocation startLocation = new EntityLocation(10.0f, 10.0f, 10.0f);
 		EntityLocation startVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
 		EntityVolume volume = new EntityVolume(2.2f, 1.7f);
+		boolean isFloating = false;
 		float activeXMovement = 0.0f;
 		float activeYMovement = 0.0f;
 		float maxVelocityPerSecond = 4.0f;
@@ -282,6 +285,7 @@ public class TestEntityMovementHelpers
 			, startLocation
 			, startVelocity
 			, volume
+			, isFloating
 			, activeXMovement
 			, activeYMovement
 			, maxVelocityPerSecond
@@ -391,6 +395,7 @@ public class TestEntityMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(airCuboid);
 		ViscosityReader reader = new ViscosityReader(ENV, previousBlockLookUp);
 		EntityVolume volume = new EntityVolume(2.2f, 1.7f);
+		boolean isFloating = false;
 		float maxVelocityPerSecond = 4.0f;
 		float seconds = 0.05f;
 		
@@ -401,6 +406,7 @@ public class TestEntityMovementHelpers
 			, location
 			, velocity
 			, volume
+			, isFloating
 			, 0.19f
 			, 0.05f
 			, maxVelocityPerSecond
@@ -416,6 +422,7 @@ public class TestEntityMovementHelpers
 			, location
 			, velocity
 			, volume
+			, isFloating
 			, 0.01f
 			, 0.0f
 			, maxVelocityPerSecond
@@ -483,6 +490,7 @@ public class TestEntityMovementHelpers
 		EntityLocation startLocation = new EntityLocation(1.0f, 1.0f, 0.5f);
 		EntityLocation startVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
 		EntityVolume volume = new EntityVolume(1.9f, 1.4f);
+		boolean isFloating = false;
 		float activeXMovement = 0.4f;
 		float activeYMovement = 0.0f;
 		float maxVelocityPerSecond = 4.0f;
@@ -493,6 +501,7 @@ public class TestEntityMovementHelpers
 			, startLocation
 			, startVelocity
 			, volume
+			, isFloating
 			, activeXMovement
 			, activeYMovement
 			, maxVelocityPerSecond
@@ -522,6 +531,7 @@ public class TestEntityMovementHelpers
 		EntityLocation startLocation = new EntityLocation(0.8f, 0.8f, 1.0f);
 		EntityLocation startVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
 		EntityVolume volume = new EntityVolume(2.2f, 1.7f);
+		boolean isFloating = false;
 		float activeXMovement = -0.4f;
 		float activeYMovement = 0.0f;
 		float maxVelocityPerSecond = 4.0f;
@@ -532,6 +542,7 @@ public class TestEntityMovementHelpers
 			, startLocation
 			, startVelocity
 			, volume
+			, isFloating
 			, activeXMovement
 			, activeYMovement
 			, maxVelocityPerSecond
@@ -553,29 +564,80 @@ public class TestEntityMovementHelpers
 		float maxVelocityPerSecond = 4.0f;
 		float seconds = 0.1f;
 		float startViscosity = 0.0f;
-		Assert.assertEquals(new EntityLocation(1.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity));
+		boolean isFloating = false;
+		Assert.assertEquals(new EntityLocation(1.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity, isFloating));
 		
 		activeXMovement = 1.0f;
-		Assert.assertEquals(new EntityLocation(4.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity));
+		Assert.assertEquals(new EntityLocation(4.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity, isFloating));
 		
 		activeXMovement = 0.1f;
-		Assert.assertEquals(new EntityLocation(2.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity));
+		Assert.assertEquals(new EntityLocation(2.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity, isFloating));
 		
 		activeXMovement = 2.0f;
-		Assert.assertEquals(new EntityLocation(4.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity));
+		Assert.assertEquals(new EntityLocation(4.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity, isFloating));
 		
 		activeXMovement = 1.0f;
 		startViscosity = 0.5f;
-		Assert.assertEquals(new EntityLocation(2.0f, 0.0f, -0.49f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity));
+		Assert.assertEquals(new EntityLocation(2.0f, 0.0f, -0.49f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity, isFloating));
 		
 		inputVelocity = new EntityLocation(10.0f, 0.0f, 0.0f);
 		activeXMovement = 1.0f;
 		startViscosity = 0.0f;
-		Assert.assertEquals(new EntityLocation(10.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity));
+		Assert.assertEquals(new EntityLocation(10.0f, 0.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity, isFloating));
 		
 		inputVelocity = new EntityLocation(10.0f, 0.0f, 0.0f);
 		activeXMovement = 0.0f;
 		activeYMovement = -0.1f;
-		Assert.assertEquals(new EntityLocation(9.95f, -1.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity));
+		Assert.assertEquals(new EntityLocation(9.95f, -1.0f, -0.98f), EntityMovementHelpers.adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity, isFloating));
+	}
+
+	@Test
+	public void terminalVelocity()
+	{
+		// Show how we handle terminal velocity whether floating or falling naturally.
+		CuboidData airCuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(airCuboid);
+		
+		EntityLocation startLocation = new EntityLocation(10.0f, 10.0f, 30.0f);
+		EntityLocation velocityFalling = new EntityLocation(0.0f, 0.0f, -5.0f);
+		EntityLocation velocityFloating = velocityFalling;
+		EntityVolume volume = new EntityVolume(1.7f, 0.4f);
+		float activeXMovement = 0.0f;
+		float activeYMovement = 0.0f;
+		float maxVelocityPerSecond = 4.0f;
+		float seconds = 0.1f;
+		
+		float beforeZ = 0.0f;
+		ViscosityReader reader = new ViscosityReader(ENV, previousBlockLookUp);
+		while (beforeZ != velocityFalling.z())
+		{
+			EntityMovementHelpers.HighLevelMovementResult resultFalling = EntityMovementHelpers.commonMovementIdiom(reader
+				, startLocation
+				, velocityFalling
+				, volume
+				, false
+				, activeXMovement
+				, activeYMovement
+				, maxVelocityPerSecond
+				, seconds
+			);
+			EntityMovementHelpers.HighLevelMovementResult resultFloating = EntityMovementHelpers.commonMovementIdiom(reader
+				, startLocation
+				, velocityFloating
+				, volume
+				, true
+				, activeXMovement
+				, activeYMovement
+				, maxVelocityPerSecond
+				, seconds
+			);
+			
+			beforeZ = velocityFalling.z();
+			velocityFalling = resultFalling.velocity();
+			velocityFloating = resultFloating.velocity();
+		}
+		
+		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, -EntityMovementHelpers.AIR_TERMINAL_VELOCITY_PER_SECOND), velocityFalling);
+		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, -EntityMovementHelpers.FLOATING_AIR_TERMINAL_VELOCITY_PER_SECOND), velocityFloating);
 	}
 }
