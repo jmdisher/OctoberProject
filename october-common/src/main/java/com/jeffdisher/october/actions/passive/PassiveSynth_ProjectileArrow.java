@@ -131,6 +131,7 @@ public class PassiveSynth_ProjectileArrow
 					, startLocation
 					, startVelocity
 					, volume
+					, false
 					, 0.0f
 					, 0.0f
 					, 0.0f

@@ -75,6 +75,7 @@ public class PassiveSynth_ItemSlot
 				, startLocation
 				, preVelocity
 				, volume
+				, false
 				, 0.0f
 				, 0.0f
 				, 0.0f

@@ -95,6 +95,7 @@ public class PassiveSynth_FallingBlock
 			, startLocation
 			, startVelocity
 			, volume
+			, false
 			, 0.0f
 			, 0.0f
 			, 0.0f

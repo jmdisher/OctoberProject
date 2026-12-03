@@ -42,6 +42,11 @@ public class EntityMovementHelpers
 	 */
 	public static final float AIR_TERMINAL_VELOCITY_PER_SECOND = 40.0f;
 	/**
+	 * The terminal velocity of a "floating" entity falling through the air (ie: chickens).
+	 * Note that this should be smaller than TickUtils.DECELERATION_DAMAGE_THRESHOLD.
+	 */
+	public static final float FLOATING_AIR_TERMINAL_VELOCITY_PER_SECOND = 7.0f;
+	/**
 	 * The terminal velocity when falling through air.
 	 * (40 m/s seems to be a common free-fall velocity for sky-divers)
 	 */
@@ -108,6 +113,7 @@ public class EntityMovementHelpers
 	 * @param startLocation The starting base location of the entity.
 	 * @param startVelocity The starting velocity of the entity.
 	 * @param volume The volume of the entity.
+	 * @param isFloating True if this entity is a floating type, instead of a falling type.
 	 * @param activeXMovement Absolute active movement in the X direction (in total blocks travelled in seconds).
 	 * @param activeYMovement Absolute active movement in the Y direction (in total blocks travelled in seconds).
 	 * @param maxVelocityPerSecond The maximum velocity of the entity, accounting for how intensely it is moving.
@@ -118,6 +124,7 @@ public class EntityMovementHelpers
 		, EntityLocation startLocation
 		, EntityLocation startVelocity
 		, EntityVolume volume
+		, boolean isFloating
 		, float activeXMovement
 		, float activeYMovement
 		, float maxVelocityPerSecond
@@ -125,7 +132,7 @@ public class EntityMovementHelpers
 	)
 	{
 		float startViscosity = reader.getMaxStillViscosityInVolume(startLocation, volume);
-		EntityLocation effectiveVelocity = _adjustVelocityForMovement(startVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity);
+		EntityLocation effectiveVelocity = _adjustVelocityForMovement(startVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity, isFloating);
 		
 		// Derive the effective movement vector for this action.
 		EntityLocation effectiveMovement = new EntityLocation(seconds * effectiveVelocity.x()
@@ -336,11 +343,19 @@ public class EntityMovementHelpers
 	 * @param maxVelocityPerSecond The maximum active velocity of the entity in blocks per second.
 	 * @param seconds The number of seconds allotted to apply the active movement.
 	 * @param startViscosity The viscosity where the entity started moving.
+	 * @param isFloating True if this entity is a floating type, instead of a falling type.
 	 * @return The effective total velocity acting on the entity.
 	 */
-	public static EntityLocation adjustVelocityForMovement(EntityLocation inputVelocity, float activeXMovement, float activeYMovement, float maxVelocityPerSecond, float seconds, float startViscosity)
+	public static EntityLocation adjustVelocityForMovement(EntityLocation inputVelocity
+		, float activeXMovement
+		, float activeYMovement
+		, float maxVelocityPerSecond
+		, float seconds
+		, float startViscosity
+		, boolean isFloating
+	)
 	{
-		return _adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity);
+		return _adjustVelocityForMovement(inputVelocity, activeXMovement, activeYMovement, maxVelocityPerSecond, seconds, startViscosity, isFloating);
 	}
 
 
@@ -508,12 +523,12 @@ public class EntityMovementHelpers
 		}
 	}
 
-	private static float _clampByAirTerminal(float v)
+	private static float _clampByAirTerminal(float v, float clamp)
 	{
 		float out;
-		if (Math.abs(v) > EntityMovementHelpers.AIR_TERMINAL_VELOCITY_PER_SECOND)
+		if (Math.abs(v) > clamp)
 		{
-			out = Math.signum(v) * EntityMovementHelpers.AIR_TERMINAL_VELOCITY_PER_SECOND;
+			out = Math.signum(v) * clamp;
 		}
 		else
 		{
@@ -522,7 +537,14 @@ public class EntityMovementHelpers
 		return out;
 	}
 
-	private static EntityLocation _adjustVelocityForMovement(EntityLocation inputVelocity, float activeXMovement, float activeYMovement, float maxVelocityPerSecond, float seconds, float startViscosity)
+	private static EntityLocation _adjustVelocityForMovement(EntityLocation inputVelocity
+		, float activeXMovement
+		, float activeYMovement
+		, float maxVelocityPerSecond
+		, float seconds
+		, float startViscosity
+		, boolean isFloating
+	)
 	{
 		// We calculate the effective velocity at the start of the action (which will be applied and further refined later):
 		// 1) Convert XY movement, and gravity, into velocity per second.
@@ -560,9 +582,13 @@ public class EntityMovementHelpers
 		float sumVZ = passiveZ + activeVZ;
 		
 		// We now clamp everything by air terminal velocity.
-		float airX = _clampByAirTerminal(sumVX);
-		float airY = _clampByAirTerminal(sumVY);
-		float airZ = _clampByAirTerminal(sumVZ);
+		float terminal = isFloating
+			? EntityMovementHelpers.FLOATING_AIR_TERMINAL_VELOCITY_PER_SECOND
+			: EntityMovementHelpers.AIR_TERMINAL_VELOCITY_PER_SECOND
+		;
+		float airX = _clampByAirTerminal(sumVX, terminal);
+		float airY = _clampByAirTerminal(sumVY, terminal);
+		float airZ = _clampByAirTerminal(sumVZ, terminal);
 		
 		// Finally, multiply these clamped values by the inverse viscosity of the starting block.
 		// TODO:  We probably need to rework this approach to drag, in the future.
