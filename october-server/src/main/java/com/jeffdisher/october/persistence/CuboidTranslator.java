@@ -92,7 +92,35 @@ public class CuboidTranslator
 		);
 		
 		PackagedCuboid packaged;
-		if ((StorageVersions.V13 == version)
+		if (false
+			|| (StorageVersions.V15 == version)
+		)
+		{
+			// Version 15 just added some new items and creatures so this is currently just to stop reading future data in old versions.
+			CuboidData cuboid = _readCuboidPre16(address, context);
+			
+			// Load any creatures associated with the cuboid.
+			List<CreatureEntity> creatures = CuboidCodec.readCreatures(context, creatureIdAssigner);
+			
+			// Now, load any suspended mutations.
+			List<ScheduledMutation> pendingMutations = CuboidCodec.readMutations(context);
+			// ... and any periodic mutations.
+			Map<BlockAddress, Long> periodicMutations = CuboidCodec.readPeriodic(inBuffer);
+			
+			// Passives are stored much like creatures.
+			List<PassiveEntity> passives = CuboidCodec.readPassives(context, passiveIdAssigner);
+			
+			// This should be fully read (might remove this check if buffer usage changes).
+			Assert.assertTrue(!inBuffer.hasRemaining());
+			
+			packaged = new PackagedCuboid(cuboid
+				, creatures
+				, pendingMutations
+				, periodicMutations
+				, passives
+			);
+		}
+		else if ((StorageVersions.V13 == version)
 			|| (StorageVersions.V14 == version))
 		{
 			// Version 13 is the same as version 14, but some new data was added.
@@ -241,6 +269,17 @@ public class CuboidTranslator
 		}
 		
 		return packaged;
+	}
+
+	private static CuboidData _readCuboidPre16(CuboidAddress address, DeserializationContext context)
+	{
+		// Version 16 doesn't actually change the encoding of the core data structures.  The version is just because new items and creatures were added.
+		// TODO:  If we change plant growth stages and/or liquid flow distances, we should reset those here.
+		int aspectCount = AspectRegistry.ALL_ASPECTS.length;
+		
+		CuboidData cuboid = CuboidData.createEmpty(address);
+		cuboid.deserializeSomeAspectsFully(context, aspectCount);
+		return cuboid;
 	}
 
 	private static CuboidData _readCuboidPre15(CuboidAddress address, DeserializationContext context)

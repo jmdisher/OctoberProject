@@ -44,6 +44,7 @@ import com.jeffdisher.october.types.CuboidAddress;
 import com.jeffdisher.october.types.Difficulty;
 import com.jeffdisher.october.types.Entity;
 import com.jeffdisher.october.types.EntityLocation;
+import com.jeffdisher.october.types.EntityType;
 import com.jeffdisher.october.types.FacingDirection;
 import com.jeffdisher.october.types.IMutablePlayerEntity;
 import com.jeffdisher.october.types.Item;
@@ -1350,6 +1351,136 @@ public class TestResourceLoader
 		Assert.assertEquals(waterSource.number(), cuboid.getData15(AspectRegistry.BLOCK, waterSourceLocation));
 		Assert.assertEquals((short)0, cuboid.getData15(AspectRegistry.BLOCK, waterStrongLocation));
 		Assert.assertEquals((short)0, cuboid.getData15(AspectRegistry.BLOCK, waterWeakLocation));
+	}
+
+	@Test
+	public void readDataV15() throws Throwable
+	{
+		// Verify that we can read V15 cuboid data (mostly just verifying that we take the correct paths but we may reinterpret plant growth and liquid distance).
+		File worldDirectory = DIRECTORY.newFolder();
+		
+		CuboidAddress address = CuboidAddress.fromInt(0, 0, 0);
+		BlockAddress wheatSeedlingLocation = BlockAddress.fromInt(1, 1, 1);
+		BlockAddress wheatYoungLocation = BlockAddress.fromInt(1, 2, 1);
+		BlockAddress wheatMatureLocation = BlockAddress.fromInt(1, 3, 1);
+		BlockAddress waterSourceLocation = BlockAddress.fromInt(2, 2, 0);
+		BlockAddress waterStrongLocation = waterSourceLocation.getRelativeInt(1, 0, 0);
+		BlockAddress waterWeakLocation = waterSourceLocation.getRelativeInt(2, 0, 0);
+		
+		Block wheatYoungBlock = ENV.blocks.fromItem(ENV.items.getItemById("op.wheat_young"));
+		Block wheatMatureBlock = ENV.blocks.fromItem(ENV.items.getItemById("op.wheat_mature"));
+		Block waterSourceBlock = ENV.blocks.fromItem(ENV.items.getItemById("op.water_source"));
+		
+		EntityType cowType = ENV.creatures.getTypeById("op.cow");
+		EntityLocation cowLocation = new EntityLocation(10.0f, 10.0f, 0.0f);
+		
+		File clusterFile = new File(new File(new File(worldDirectory, "cuboids"), "region_0_0_0.cd8"), "cluster_0_0_0.c4");
+		clusterFile.getParentFile().mkdirs();
+		
+		/* ----- This code was used to generate the serialized buffer in the V15 shape (kept here for reference)
+		Block tilledSoilBlock = ENV.blocks.fromItem(ENV.items.getItemById("op.tilled_soil"));
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(address, ENV.special.AIR);
+		cuboid.setData15(AspectRegistry.BLOCK, wheatSeedlingLocation, wheatYoungBlock.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, wheatYoungLocation, wheatYoungBlock.item().number());
+		cuboid.setData7(AspectRegistry.BLOCK_DEFINED_BYTE, wheatYoungLocation, (byte)1);
+		cuboid.setData15(AspectRegistry.BLOCK, wheatMatureLocation, wheatMatureBlock.item().number());
+		
+		cuboid.setData15(AspectRegistry.BLOCK, wheatSeedlingLocation.getRelativeInt(0, 0, -1), tilledSoilBlock.item().number());
+		cuboid.setData7(AspectRegistry.BLOCK_DEFINED_BYTE, wheatSeedlingLocation.getRelativeInt(0, 0, -1), PlantHelpers.BLOCK_HYDRATED_BYTE);
+		cuboid.setData15(AspectRegistry.BLOCK, wheatYoungLocation.getRelativeInt(0, 0, -1), tilledSoilBlock.item().number());
+		cuboid.setData7(AspectRegistry.BLOCK_DEFINED_BYTE, wheatYoungLocation.getRelativeInt(0, 0, -1), PlantHelpers.BLOCK_HYDRATED_BYTE);
+		cuboid.setData15(AspectRegistry.BLOCK, wheatMatureLocation.getRelativeInt(0, 0, -1), tilledSoilBlock.item().number());
+		cuboid.setData7(AspectRegistry.BLOCK_DEFINED_BYTE, wheatMatureLocation.getRelativeInt(0, 0, -1), PlantHelpers.BLOCK_HYDRATED_BYTE);
+		
+		cuboid.setData15(AspectRegistry.BLOCK, waterSourceLocation, waterSourceBlock.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, waterStrongLocation, waterSourceBlock.item().number());
+		cuboid.setData7(AspectRegistry.BLOCK_DEFINED_BYTE, waterStrongLocation, (byte)1);
+		cuboid.setData15(AspectRegistry.BLOCK, waterWeakLocation, waterSourceBlock.item().number());
+		cuboid.setData7(AspectRegistry.BLOCK_DEFINED_BYTE, waterWeakLocation, (byte)2);
+		
+		byte cowHealth = (byte)50;
+		CreatureEntity cow = CreatureEntity.create(-10, cowType, cowLocation, cowHealth);
+		
+		// Package the cuboid.
+		PackagedCuboid packaged = new PackagedCuboid(cuboid
+			, List.of(cow)
+			, List.of()
+			, Map.of(wheatSeedlingLocation, 1L
+				, wheatYoungLocation, 2L
+				, wheatSeedlingLocation.getRelativeInt(0, 0, -1), 3L
+				, wheatYoungLocation.getRelativeInt(0, 0, -1), 4L
+				, wheatMatureLocation.getRelativeInt(0, 0, -1), 5L
+			)
+			, List.of()
+		);
+		
+		// Serialize the cuboid.
+		ByteBuffer buffer = ByteBuffer.allocate(1024);
+		CuboidCodec.serializeCuboidWithoutVersionHeader(buffer, packaged, 0L);
+		buffer.flip();
+		byte[] serializedCuboid = new byte[buffer.remaining()];
+		buffer.get(serializedCuboid);
+		buffer.clear();
+		
+		// Create the cluster structure.
+		buffer.putInt(StorageVersions.V15);
+		buffer.putInt(serializedCuboid.length);
+		for (int i = 1; i < 64; ++i)
+		{
+			buffer.putInt(0);
+		}
+		buffer.put(serializedCuboid);
+		buffer.flip();
+		byte[] serializedCluster = new byte[buffer.remaining()];
+		buffer.get(serializedCluster);
+		Files.write(clusterFile.toPath(), serializedCluster, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
+		
+		System.out.println(Arrays.toString(Files.readAllBytes(clusterFile.toPath())));
+		*/
+		// Write the pre-serialized data.
+		byte[] capturedCuboidData = new byte[] {0, 0, 0, 15, 0, 0, 1, -84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 122, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 0, 21, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 0, 21, 0, 75, 0, 22, 0, 0, 0, 0, 0, 0, -1, 0, 11, 0, 0, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, -1, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 3, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 65, 32, 0, 0, 65, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 100, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0};
+		Files.write(clusterFile.toPath(), capturedCuboidData, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
+		
+		// Now, read this and make sure it contains what we serialized.
+		ResourceLoader loader = new ResourceLoader(worldDirectory, new PreloadedWorldGenerator(), new WorldConfig());
+		List<SuspendedCuboid<CuboidData>> cuboidResults = new ArrayList<>();
+		List<SuspendedEntity> entityResults = new ArrayList<>();
+		loader.getResultsAndRequestBackgroundLoad(cuboidResults, entityResults, List.of(address), List.of(), 0L);
+		for (int i = 0; (i < 10) && (cuboidResults.isEmpty() || entityResults.isEmpty()); ++i)
+		{
+			Thread.sleep(10L);
+			loader.getResultsAndRequestBackgroundLoad(cuboidResults, entityResults, List.of(), List.of(), 0L);
+		}
+		Assert.assertEquals(1, cuboidResults.size());
+		Assert.assertEquals(0, entityResults.size());
+		
+		// Verify the state of the cuboid:
+		// -check the plants
+		// -check the water
+		// -check the periodic map
+		// -check the cow
+		SuspendedCuboid<CuboidData> cuboidData = cuboidResults.get(0);
+		CuboidData cuboid = cuboidData.cuboid();
+		Assert.assertEquals(wheatYoungBlock.item().number(), cuboid.getData15(AspectRegistry.BLOCK, wheatSeedlingLocation));
+		Assert.assertEquals((byte)0, cuboid.getData7(AspectRegistry.BLOCK_DEFINED_BYTE, wheatSeedlingLocation));
+		Assert.assertEquals(wheatYoungBlock.item().number(), cuboid.getData15(AspectRegistry.BLOCK, wheatYoungLocation));
+		Assert.assertEquals((byte)1, cuboid.getData7(AspectRegistry.BLOCK_DEFINED_BYTE, wheatYoungLocation));
+		Assert.assertEquals(wheatMatureBlock.item().number(), cuboid.getData15(AspectRegistry.BLOCK, wheatMatureLocation));
+		Assert.assertEquals((byte)0, cuboid.getData7(AspectRegistry.BLOCK_DEFINED_BYTE, wheatMatureLocation));
+		
+		Assert.assertEquals(waterSourceBlock.item().number(), cuboid.getData15(AspectRegistry.BLOCK, waterSourceLocation));
+		Assert.assertEquals((byte)0, cuboid.getData7(AspectRegistry.BLOCK_DEFINED_BYTE, waterSourceLocation));
+		Assert.assertEquals(waterSourceBlock.item().number(), cuboid.getData15(AspectRegistry.BLOCK, waterStrongLocation));
+		Assert.assertEquals((byte)1, cuboid.getData7(AspectRegistry.BLOCK_DEFINED_BYTE, waterStrongLocation));
+		Assert.assertEquals(waterSourceBlock.item().number(), cuboid.getData15(AspectRegistry.BLOCK, waterWeakLocation));
+		Assert.assertEquals((byte)2, cuboid.getData7(AspectRegistry.BLOCK_DEFINED_BYTE, waterWeakLocation));
+		
+		Assert.assertEquals(5, cuboidData.periodicMutationMillis().size());
+		
+		Assert.assertEquals(1, cuboidData.creatures().size());
+		CreatureEntity cow = cuboidData.creatures().get(0);
+		Assert.assertEquals(cowType, cow.type());
+		Assert.assertEquals(cowLocation, cow.location());
 	}
 
 
