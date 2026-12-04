@@ -377,7 +377,7 @@ public class EntityActionSimpleMove<T extends IMutableMinimalEntity> implements 
 				intensityVelocityPerSecond /= 2.0f;
 			}
 			
-			boolean isFloating = false;
+			boolean isFloating = newEntity.getType().isFloating();
 			result = EntityMovementHelpers.commonMovementIdiom(reader
 				, startLocation
 				, preVelocity

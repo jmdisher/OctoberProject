@@ -309,7 +309,7 @@ public class TestEntityActionSimpleMove
 		float startingViscosity = 0.0f;
 		EntityLocation targetBase = new EntityLocation(2.0f, 2.0f, 1.0f);
 		float walkingBlocksPerSecond = COW.blocksPerSecond();
-		boolean isFloating = false;
+		boolean isFloating = COW.isFloating();
 		EntityActionSimpleMove.Intensity intensity = EntityActionSimpleMove.Intensity.WALKING;
 		long millisPerTick = 100L;
 		EntityActionSimpleMove<MutableCreature> move = EntityActionSimpleMove.moveTowardTarget(start
@@ -487,7 +487,7 @@ public class TestEntityActionSimpleMove
 		float startingViscosity = 0.0f;
 		EntityLocation targetBase = new EntityLocation(2.0f, 2.0f, 1.0f);
 		float walkingBlocksPerSecond = COW.blocksPerSecond();
-		boolean isFloating = false;
+		boolean isFloating = COW.isFloating();
 		EntityActionSimpleMove.Intensity intensity = EntityActionSimpleMove.Intensity.WALKING;
 		long millisPerTick = 100L;
 		EntityActionSimpleMove<MutableCreature> move = EntityActionSimpleMove.moveTowardTarget(start
@@ -526,7 +526,7 @@ public class TestEntityActionSimpleMove
 		EntityLocation startingVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
 		EntityLocation environmentalVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
 		float walkingBlocksPerSecond = COW.blocksPerSecond();
-		boolean isFloating = false;
+		boolean isFloating = COW.isFloating();
 		EntityActionSimpleMove.Intensity intensity = EntityActionSimpleMove.Intensity.WALKING;
 		long millisPerTick = 100L;
 		
@@ -623,7 +623,7 @@ public class TestEntityActionSimpleMove
 		
 		// Show that stepping south will fail unless we include a step-up sub-action.
 		float walkingBlocksPerSecond = ENV.creatures.PLAYER.blocksPerSecond();
-		boolean isFloating = false;
+		boolean isFloating = ENV.creatures.PLAYER.isFloating();
 		
 		EntityActionSimpleMove<IMutablePlayerEntity> walkOnly = EntityActionSimpleMove.moveTowardTarget(oldLocation
 			, new EntityLocation(0.0f, 0.0f, 0.0f)

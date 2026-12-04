@@ -36,7 +36,11 @@ public class CreatureRegistry
 	private static final String SUB_ACTION_DISTANCE = "action_distance";
 	private static final String SUB_ACTION_COOLDOWN_MILLIS = "action_cooldown_millis";
 	private static final String SUB_DROPS = "drops";
+	private static final String SUB_SPECIAL_FLAGS = "special_flags";
 	private static final String SUB_EXTENSION = "extension";
+
+	// These are valid values for SUB_SPECIAL_FLAGS.
+	private static final String FLAG_FLOATS = "floats";
 
 	// These are the valid values for SUB_EXTENSION.
 	private static final String EXTENSION_NAME_LIVESTOCK = "livestock";
@@ -78,6 +82,7 @@ public class CreatureRegistry
 			private float _actionDistance = -1.0f;
 			private int _actionCooldownMillis = 0;
 			private DropChance[] _drops = null;
+			private boolean _isFloating = false;
 			private EntityType.IExtension _extension = null;
 			private boolean _canSpawnDynamically = false;
 			private boolean _isBreedable = false;
@@ -117,16 +122,17 @@ public class CreatureRegistry
 				byte number = (byte)(creatures.size() + 2);
 				
 				EntityType type = new EntityType(number
-						, _id
-						, _name
-						, _volume
-						, _blocksPerSecond
-						, _maxHealth
-						, _viewDistance
-						, _actionDistance
-						, _actionCooldownMillis
-						, _drops
-						, _extension
+					, _id
+					, _name
+					, _volume
+					, _blocksPerSecond
+					, _isFloating
+					, _maxHealth
+					, _viewDistance
+					, _actionDistance
+					, _actionCooldownMillis
+					, _drops
+					, _extension
 				);
 				typesById.put(_id, type);
 				if (_isBreedable)
@@ -231,6 +237,20 @@ public class CreatureRegistry
 						drops[i] = new DropChance(item, probability);
 					}
 					_drops = drops;
+				}
+				else if (SUB_SPECIAL_FLAGS.equals(name))
+				{
+					for (String flag : parameters)
+					{
+						if (FLAG_FLOATS.equals(flag))
+						{
+							_isFloating = true;
+						}
+						else
+						{
+							throw new TabListReader.TabListException(_id + ": Unknown flag \"" + flag + "\"");
+						}
+					}
 				}
 				else if (SUB_EXTENSION.equals(name))
 				{
@@ -392,16 +412,17 @@ public class CreatureRegistry
 	)
 	{
 		this.PLAYER = new EntityType((byte)1
-				, FAKE_PLAYER_ID
-				, "PLAYER"
-				, new EntityVolume(1.7f, 0.4f)
-				, 4.0f
-				, (byte)100
-				, 0.0f
-				, 0.0f
-				, 0
-				, null
-				, new ExtensionPlayer()
+			, FAKE_PLAYER_ID
+			, "PLAYER"
+			, new EntityVolume(1.7f, 0.4f)
+			, 4.0f
+			, false
+			, (byte)100
+			, 0.0f
+			, 0.0f
+			, 0
+			, null
+			, new ExtensionPlayer()
 		);
 		ENTITY_BY_NUMBER = new EntityType[creatures.size() + 2];
 		ENTITY_BY_NUMBER[1] = this.PLAYER;

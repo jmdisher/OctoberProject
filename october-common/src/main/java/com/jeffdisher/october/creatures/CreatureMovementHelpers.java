@@ -690,7 +690,7 @@ public class CreatureMovementHelpers
 		float viscosityFraction = supplier.getMaxStillViscosityInVolume(creatureBaseLocation, volume);
 		EntityLocation environmentalVelocity = EntityMovementHelpers.getEnvironmentalVector(env, previousBlockLookUp, creatureBaseLocation, volume);
 		float walkingBlocksPerSecond = creatureType.blocksPerSecond();
-		boolean isFloating = false;
+		boolean isFloating = creatureType.isFloating();
 		
 		// Whether or not we can step up, we will start with a normal movement.
 		EntityActionSimpleMove<MutableCreature> change = EntityActionSimpleMove.moveTowardTarget(creatureBaseLocation
@@ -879,7 +879,7 @@ public class CreatureMovementHelpers
 			
 			EntityLocation environmentalVelocity = EntityMovementHelpers.getEnvironmentalVector(env, previousBlockLookUp, creatureBaseLocation, volume);
 			float walkingBlocksPerSecond = creatureType.blocksPerSecond();
-			boolean isFloating = false;
+			boolean isFloating = creatureType.isFloating();
 			change = EntityActionSimpleMove.moveTowardTarget(creatureBaseLocation
 				, creatureVelocity
 				, environmentalVelocity

@@ -13,6 +13,7 @@ public record EntityType(byte number
 	, String name
 	, EntityVolume volume
 	, float blocksPerSecond
+	, boolean isFloating
 	, byte maxHealth
 	, float viewDistance
 	, float actionDistance
