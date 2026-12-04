@@ -303,11 +303,17 @@ public class TestBasicWorldGenerator
 		int seed = 42;
 		BasicWorldGenerator generator = _worldGeneratorWithSeed(seed);
 		// We know that this cuboid has a gully in a meadow biome so it will contain carrots.
-		SuspendedCuboid<CuboidData> suspended = generator.generateCuboid(null, CuboidAddress.fromInt(-9, -5, 0), 0L);
+		CreatureIdAssigner creatureIdAssigner = new CreatureIdAssigner();
+		SuspendedCuboid<CuboidData> suspended = generator.generateCuboid(creatureIdAssigner, CuboidAddress.fromInt(-9, -5, 0), 0L);
 		CuboidData cuboid = suspended.cuboid();
 		// This is a small field (3 in gully + 3).
 		int soilBlocks = 6;
 		_checkBlockTypes(cuboid, 8990, 93, 46, 0, 0, Encoding.CUBOID_EDGE_SIZE * Encoding.CUBOID_EDGE_SIZE - soilBlocks, 0, soilBlocks, 0, 0, 0, 3 + 3, 0);
+		
+		// Also, because it has a carrot meadow, we expect to see chickens spawning.
+		List<CreatureEntity> creatures = suspended.creatures();
+		Assert.assertEquals(5, creatures.size());
+		Assert.assertEquals("op.chicken", creatures.get(0).type().id());
 	}
 
 	@Test

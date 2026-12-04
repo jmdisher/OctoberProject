@@ -18,6 +18,7 @@ import com.jeffdisher.october.utils.Assert;
 public class CreatureBindings
 {
 	public final EntityType cow;
+	public final EntityType chicken;
 
 	public CreatureBindings(Environment env) throws IOException
 	{
@@ -47,6 +48,7 @@ public class CreatureBindings
 		
 		// We will require that all of these be found.
 		this.cow = _requiredCreature(mapping, "cow");
+		this.chicken = _requiredCreature(mapping, "chicken");
 	}
 
 
