@@ -40,6 +40,7 @@ public class TestEngineSpawner
 	private static Block STONE;
 	private static EntityType ORC;
 	private static EntityType SKELETON;
+	private static EntityType SPIDER;
 	@BeforeClass
 	public static void setup() throws Throwable
 	{
@@ -48,6 +49,7 @@ public class TestEngineSpawner
 		STONE = ENV.blocks.fromItem(ENV.items.getItemById("op.stone"));
 		ORC = ENV.creatures.getTypeById("op.orc");
 		SKELETON = ENV.creatures.getTypeById("op.skeleton");
+		SPIDER = ENV.creatures.getTypeById("op.spider");
 	}
 	@AfterClass
 	public static void tearDown()
@@ -58,7 +60,7 @@ public class TestEngineSpawner
 	@Test
 	public void singleCuboid()
 	{
-		// Create a cuboid of air with a single stone block located such that our random generator will find it and show that a single skeleton is spawned on the block.
+		// Create a cuboid of air with a single stone block located such that our random generator will find it and show that a single spider is spawned on the block.
 		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), AIR);
 		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(5, 5, 1), STONE.item().number());
 		CuboidHeightMap heightMap = HeightMapHelpers.buildHeightMap(cuboid);
@@ -73,7 +75,7 @@ public class TestEngineSpawner
 				, Map.of()
 		);
 		
-		Assert.assertEquals(SKELETON, out[0].type());
+		Assert.assertEquals(SPIDER, out[0].type());
 		Assert.assertEquals(2.0f, out[0].location().z(), 0.01f);
 		Assert.assertEquals(900_000L + CreatureEntity.MILLIS_UNTIL_NO_ACTION_DESPAWN, out[0].ephemeral().despawnMillis());
 	}
@@ -265,8 +267,8 @@ public class TestEngineSpawner
 			.spawner(spawner)
 		;
 		
-		// With a mod random of 4, we expect to see the orc spawn in 0,0.
-		TickProcessingContext context = builder.modRandom(4).finish();
+		// With a mod random of 36, we expect to see the orc spawn in 0,0.
+		TickProcessingContext context = builder.modRandom(36).finish();
 		EngineSpawner.trySpawnCreature(context
 			, EntityCollection.emptyCollection()
 			, completedCuboids
@@ -277,8 +279,8 @@ public class TestEngineSpawner
 		Assert.assertEquals(new EntityLocation(4.0f, 4.0f, 4.0f), out[0].location());
 		out[0] = null;
 		
-		// With a mod random of 5, we should see nothing spawn since the skeleton is too tall.
-		context = builder.modRandom(5).finish();
+		// With a mod random of 37, we should see nothing spawn since the skeleton is too tall.
+		context = builder.modRandom(37).finish();
 		EngineSpawner.trySpawnCreature(context
 			, EntityCollection.emptyCollection()
 			, completedCuboids
@@ -301,6 +303,62 @@ public class TestEngineSpawner
 		);
 		Assert.assertEquals(SKELETON, out[0].type());
 		Assert.assertEquals(new EntityLocation(5.0f, 5.0f, 5.0f), out[0].location());
+	}
+
+	@Test
+	public void singleCuboidSpiderGaps()
+	{
+		// Create a solid cuboid of stone with a specific air gap where a spider can spawn to show that it spawns unless one of those is made solid.
+		CuboidData targetCuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), STONE);
+		targetCuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(4, 4, 4), AIR.item().number());
+		targetCuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(4, 5, 4), AIR.item().number());
+		targetCuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(5, 4, 4), AIR.item().number());
+		targetCuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(5, 5, 4), AIR.item().number());
+		CuboidHeightMap targetHeightMap = HeightMapHelpers.buildHeightMap(targetCuboid);
+		Map<CuboidAddress, IReadOnlyCuboidData> completedCuboids = Map.of(targetCuboid.getCuboidAddress(), targetCuboid
+		);
+		Map<CuboidColumnAddress, ColumnHeightMap> completedHeightMaps = HeightMapHelpers.buildColumnMaps(Map.of(targetCuboid.getCuboidAddress(), targetHeightMap
+		));
+		
+		CreatureIdAssigner idAssigner = new CreatureIdAssigner();
+		CreatureEntity[] out = new CreatureEntity[1];
+		TickProcessingContext.ICreatureSpawner spawner = (EntityType type, EntityLocation location) -> {
+			Assert.assertNull(out[0]);
+			out[0] = CreatureEntity.create(idAssigner.next(), type, location, 0L);
+		};
+		ContextBuilder builder = ContextBuilder.build()
+			.tick(1L)
+			.lookups(ContextBuilder.buildFunctionFetcher((CuboidAddress address) -> completedCuboids.get(address)), null, null)
+			.spawner(spawner)
+		;
+		
+		// With a mod random of 68, we expect to see the spider spawn.
+		TickProcessingContext context = builder.modRandom(68).finish();
+		EngineSpawner.trySpawnCreature(context
+			, EntityCollection.emptyCollection()
+			, completedCuboids
+			, completedHeightMaps
+			, Map.of()
+		);
+		Assert.assertEquals(SPIDER, out[0].type());
+		Assert.assertEquals(new EntityLocation(4.0f, 4.0f, 4.0f), out[0].location());
+		out[0] = null;
+		
+		// Show that this fails if there isn't enough space (rebuild the context with a new fetcher - it has a cache).
+		targetCuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(5, 5, 4), STONE.item().number());
+		builder = ContextBuilder.build()
+			.tick(1L)
+			.lookups(ContextBuilder.buildFunctionFetcher((CuboidAddress address) -> completedCuboids.get(address)), null, null)
+			.spawner(spawner)
+		;
+		context = builder.modRandom(68).finish();
+		EngineSpawner.trySpawnCreature(context
+			, EntityCollection.emptyCollection()
+			, completedCuboids
+			, completedHeightMaps
+			, Map.of()
+		);
+		Assert.assertNull(out[0]);
 	}
 
 

@@ -90,3 +90,12 @@ op.chicken_baby	Chick
 	drops	10	op.feather
 	special_flags	floats
 	extension	livestock_baby	op.chicken
+op.spider	Spider
+	volume	0.4	1.2
+	blocks_per_second	1.0
+	max_health	10
+	view_distance	8.0
+	action_distance	1.0
+	action_cooldown_millis	1000
+	drops	50	op.string
+	extension	hostile_melee	3
