@@ -5,3 +5,4 @@
 # They are all in the form: "VAR<TAB>creature_id"
 
 cow	op.cow
+chicken	op.chicken

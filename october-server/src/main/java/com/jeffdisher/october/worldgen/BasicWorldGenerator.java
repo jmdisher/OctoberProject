@@ -108,6 +108,7 @@ public class BasicWorldGenerator implements IWorldGenerator
 	private final Block _blockBasalt;
 	private final Block _blockLavaSource;
 	private final EntityType _cow;
+	private final EntityType _chicken;
 	private final Structure _coalNode;
 	private final Structure _copperNode;
 	private final Structure _ironNode;
@@ -140,6 +141,7 @@ public class BasicWorldGenerator implements IWorldGenerator
 		_blockLavaSource = worldGenConfig.terrainBindings.lavaSourceBlock;
 		
 		_cow = worldGenConfig.creatureBindings.cow;
+		_chicken = worldGenConfig.creatureBindings.chicken;
 		
 		_coalNode = worldGenConfig.commonStructures.coalNode;
 		_copperNode = worldGenConfig.commonStructures.copperNode;
@@ -855,10 +857,20 @@ public class BasicWorldGenerator implements IWorldGenerator
 		int columnSeed = subField.get(0, 0);
 		Biomes.Biome biome = Biomes.chooseBiomeFromSeeds5x5(subField);
 		int herdSizeToSpawn = _generateFlora(data, cuboidBase, columnSeed, heightMap, biome);
-		EntityType faunaType = (Biomes.FIELD_CODE == biome.code())
-				? _cow
-				: null
-		;
+		
+		// We only set herdSizeToSpawn if we are in a field or meadow so leave cows in the field but add chickens to meadows (no solid reason for this so it can change, later).
+		EntityType faunaType;
+		switch (biome.code())
+		{
+		case Biomes.FIELD_CODE:
+			faunaType = _cow;
+			break;
+		case Biomes.MEADOW_CODE:
+			faunaType = _chicken;
+			break;
+			default:
+				faunaType = null;
+		}
 		
 		// Spawn any creatures associated with this cuboid.
 		List<CreatureEntity> entities = new ArrayList<>();
