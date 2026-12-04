@@ -7,10 +7,12 @@
 # <TAB>action_distance<TAB>float
 # <TAB>action_cooldown_millis<TAB>int
 # <TAB>drops<TAB>[probability item]*
+# [<TAB>special_flags(<TAB>flag)+]
 # <TAB>extension<TAB>extension_name[<TAB>parameter]*
 #
 # Note that all entries listed here will be numbered in order, starting at 2 (as 1 is hard-coded as "PLAYER" and 0 is a
 # reserved error value.
+# "special_flags" is optional and references flags defined in CreatureRegistry.
 # "extension" must reference an IExtension implementation by name listed in CreatureRegistry.  Its parameters depend on
 # its type.
 
