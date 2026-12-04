@@ -1160,6 +1160,57 @@ public class TestEngineCreatures
 		Assert.assertEquals(firstContextMillis + MiscConstants.DAMAGE_TAKEN_TIMEOUT_MILLIS, unchanged.ephemeral().nextTakeDamageMillis());
 	}
 
+	@Test
+	public void floatingFallDamage()
+	{
+		// Show that a creature who is floating doesn't take fall damage and takes longer than another creature to fall.
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		CuboidGenerator.fillPlane(cuboid, (byte)0, STONE);
+		
+		// We will use an orc and a chicken to show this difference.
+		EntityType chickenType = ENV.creatures.getTypeById("op.chicken");
+		CreatureEntity orc = CreatureEntity.create(-1, ORC, new EntityLocation(5.0f, 5.0f, 10.0f), 0L);
+		MutableCreature mutableOrc = MutableCreature.existing(orc);
+		mutableOrc.newHealth = (byte)100;
+		orc = mutableOrc.freeze();
+		CreatureEntity chicken = CreatureEntity.create(-2, chickenType, new EntityLocation(20.0f, 20.0f, 10.0f), 0L);
+		MutableCreature mutableChicken = MutableCreature.existing(chicken);
+		mutableChicken.newHealth = (byte)100;
+		chicken = mutableChicken.freeze();
+		
+		_Events events = new _Events();
+		TickProcessingContext context = ContextBuilder.build()
+			.lookups(ContextBuilder.buildSingleFetcher(cuboid), null, null)
+			.eventSink(events)
+			.finish()
+		;
+		events.expected(new EventRecord(EventRecord.Type.ENTITY_HURT, EventRecord.Cause.FALL, new AbsoluteLocation(5, 5, 1), orc.id(), 0));
+		
+		while (chicken.location().z() > 1.0f)
+		{
+			EngineCreatures.SingleCreatureResult orcResult = EngineCreatures.processOneCreature(context
+				, EntityCollection.emptyCollection()
+				, orc
+				, List.of()
+			);
+			EngineCreatures.SingleCreatureResult chickenResult = EngineCreatures.processOneCreature(context
+				, EntityCollection.emptyCollection()
+				, chicken
+				, List.of()
+			);
+			
+			orc = orcResult.updatedEntity();
+			chicken = chickenResult.updatedEntity();
+		}
+		
+		Assert.assertEquals(new EntityLocation(5.0f, 5.0f, 1.0f), orc.location());
+		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), orc.velocity());
+		Assert.assertEquals((byte)82, orc.health());
+		Assert.assertEquals(new EntityLocation(20.0f, 20.0f, 1.0f), chicken.location());
+		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), chicken.velocity());
+		Assert.assertEquals((byte)100, chicken.health());
+	}
+
 
 	private static TickProcessingContext _createContext()
 	{
