@@ -78,6 +78,7 @@ op.chicken	Chicken
 	action_distance	1.0
 	action_cooldown_millis	1000
 	drops	100	op.chicken_raw	100	op.feather	100	op.feather	50	op.feather
+	special_flags	floats
 	extension	livestock	op.wheat_seed
 op.chicken_baby	Chick
 	volume	0.2	0.2
@@ -87,4 +88,5 @@ op.chicken_baby	Chick
 	action_distance	1.0
 	action_cooldown_millis	1000
 	drops	10	op.feather
+	special_flags	floats
 	extension	livestock_baby	op.chicken
