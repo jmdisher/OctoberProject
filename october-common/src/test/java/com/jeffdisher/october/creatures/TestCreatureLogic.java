@@ -2005,6 +2005,68 @@ public class TestCreatureLogic
 		Assert.assertEquals(CreatureEntity.NO_TARGET_ENTITY_ID, plan.targetEntityId());
 	}
 
+	@Test
+	public void chickenTargetSeeds()
+	{
+		// Show that a chicken will target a player whether they are holding either type of seed.
+		Item wheatSeed = ENV.items.getItemById("op.wheat_seed");
+		Item carrotSeed = ENV.items.getItemById("op.carrot_seed");
+		EntityType chickenType = ENV.creatures.getTypeById("op.chicken");
+		CuboidAddress cuboidAddress = CuboidAddress.fromInt(0, 0, 0);
+		CuboidData input = CuboidGenerator.createFilledCuboid(cuboidAddress, ENV.special.AIR);
+		_setLayer(input, (byte)0, "op.stone");
+		
+		MutableEntity mutablePlayer = MutableEntity.createForTest(1);
+		mutablePlayer.newLocation = new EntityLocation(10.0f, 10.0f, 1.0f);
+		mutablePlayer.newInventory.addAllItems(wheatSeed, 1);
+		mutablePlayer.slotManager.setSelectedKey(1);
+		Entity player1 = mutablePlayer.freeze();
+		
+		mutablePlayer = MutableEntity.createForTest(2);
+		mutablePlayer.newLocation = new EntityLocation(20.0f, 10.0f, 1.0f);
+		mutablePlayer.newInventory.addAllItems(carrotSeed, 1);
+		mutablePlayer.slotManager.setSelectedKey(1);
+		Entity player2 = mutablePlayer.freeze();
+		
+		CreatureEntity chicken = CreatureEntity.create(-1, chickenType, new EntityLocation(15.0f, 10.0f, 1.0f), 0L);
+		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(input);
+		Map<Integer, MinimalEntity> entities = new HashMap<>();
+		_MinimalEntityIndex previousEntityLookUp = new _MinimalEntityIndex(entities);
+		TickProcessingContext context = ContextBuilder.build()
+			.tick(1000L)
+			.lookups(previousBlockLookUp, previousEntityLookUp, null)
+			.fixedRandom(1)
+			.finish()
+		;
+		
+		// Find the wheat target.
+		entities.put(player1.id(), MinimalEntity.fromEntity(player1));
+		entities.put(chicken.id(), MinimalEntity.fromCreature(chicken));
+		EntityCollection entityCollection = EntityCollection.fromMaps(Map.of(player1.id(), player1), Map.of(chicken.id(), chicken));
+		MutableCreature mutableChicken = MutableCreature.existing(chicken);
+		CreatureLogic.createOrUpdatePathFinding(context, entityCollection, mutableChicken);
+		boolean didTakeAction = CreatureLogic.didTakeSpecialActions(context, entityCollection, mutableChicken);
+		Assert.assertFalse(didTakeAction);
+		DirectWithDistantTarget plan1 = (DirectWithDistantTarget) mutableChicken.movementPlan;
+		Assert.assertEquals(player1.id(), mutableChicken.movementPlan.targetEntityId());
+		Assert.assertEquals(player1.location(), plan1.test_getTargetPreviousLocation());
+		Assert.assertEquals(player1.location(), plan1.test_getDirectLocation());
+		
+		// Find the carrot target.
+		entities.clear();
+		entities.put(player2.id(), MinimalEntity.fromEntity(player2));
+		entities.put(chicken.id(), MinimalEntity.fromCreature(chicken));
+		entityCollection = EntityCollection.fromMaps(Map.of(player2.id(), player2), Map.of(chicken.id(), chicken));
+		mutableChicken = MutableCreature.existing(chicken);
+		CreatureLogic.createOrUpdatePathFinding(context, entityCollection, mutableChicken);
+		didTakeAction = CreatureLogic.didTakeSpecialActions(context, entityCollection, mutableChicken);
+		Assert.assertFalse(didTakeAction);
+		DirectWithDistantTarget plan2 = (DirectWithDistantTarget) mutableChicken.movementPlan;
+		Assert.assertEquals(player2.id(), mutableChicken.movementPlan.targetEntityId());
+		Assert.assertEquals(player2.location(), plan2.test_getTargetPreviousLocation());
+		Assert.assertEquals(player2.location(), plan2.test_getDirectLocation());
+	}
+
 
 	private void _setLayer(CuboidData input, byte z, String name)
 	{

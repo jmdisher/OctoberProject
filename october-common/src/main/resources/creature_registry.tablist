@@ -79,7 +79,7 @@ op.chicken	Chicken
 	action_cooldown_millis	1000
 	drops	100	op.chicken_raw	100	op.feather	100	op.feather	50	op.feather
 	special_flags	floats
-	extension	livestock	op.wheat_seed
+	extension	livestock	op.wheat_seed	op.carrot_seed
 op.chicken_baby	Chick
 	volume	0.2	0.2
 	blocks_per_second	0.6

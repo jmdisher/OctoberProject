@@ -262,12 +262,21 @@ public class CreatureRegistry
 					String extensionName = parameters[0];
 					if (extensionName.equals(EXTENSION_NAME_LIVESTOCK))
 					{
-						if (2 != parameters.length)
+						if (1 == parameters.length)
 						{
-							throw new TabListReader.TabListException(_id + ": livestock extension requires breeding item, only");
+							throw new TabListReader.TabListException(_id + ": livestock extension requires at least 1 breeding item");
 						}
-						Item breedingItem = _getItem(parameters[1]);
-						_extension = new ExtensionLivestock(breedingItem);
+						Set<Item> breedingItems = new HashSet<>();
+						for (int i = 1; i < parameters.length; ++i)
+						{
+							Item breedingItem = _getItem(parameters[i]);
+							boolean didAdd = breedingItems.add(breedingItem);
+							if (!didAdd)
+							{
+								throw new TabListReader.TabListException(_id + ": redundant breeding item \"" + breedingItem.id() + "\"");
+							}
+						}
+						_extension = new ExtensionLivestock(breedingItems);
 						_isBreedable = true;
 					}
 					else if (extensionName.equals(EXTENSION_NAME_LIVESTOCK_BABY))

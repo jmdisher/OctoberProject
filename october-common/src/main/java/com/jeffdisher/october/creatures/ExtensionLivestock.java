@@ -1,6 +1,8 @@
 package com.jeffdisher.october.creatures;
 
 import java.nio.ByteBuffer;
+import java.util.Collections;
+import java.util.Set;
 
 import com.jeffdisher.october.logic.EntityCollection;
 import com.jeffdisher.october.logic.SpatialHelpers;
@@ -21,15 +23,18 @@ import com.jeffdisher.october.utils.Assert;
 public class ExtensionLivestock implements EntityType.IExtension
 {
 	private final CommonBreedingLogic _breeding;
-	private final Item _breedingItem;
+	private final Set<Item> _breedingItems;
 
-	public ExtensionLivestock(Item breedingItem)
+	public ExtensionLivestock(Set<Item> breedingItems)
 	{
+		// We need at least 1 breeding item.
+		Assert.assertTrue(!breedingItems.isEmpty());
+		
 		_breeding = new CommonBreedingLogic((Object embeddedData) -> {
 			LivestockData data = (LivestockData)embeddedData;
 			return data.breeding;
 		});
-		_breedingItem = breedingItem;
+		_breedingItems = Collections.unmodifiableSet(breedingItems);
 	}
 
 	@Override
@@ -85,7 +90,7 @@ public class ExtensionLivestock implements EntityType.IExtension
 		else
 		{
 			// We will keep this simple:  Find the closest player holding our breeding item, up to our limit.
-			newTarget = entityCollection.findClosestPlayerInViewDistance(creature, (Entity player) -> (_breedingItem == _itemInPlayerHand(player)));
+			newTarget = entityCollection.findClosestPlayerInViewDistance(creature, (Entity player) -> _breedingItems.contains(_itemInPlayerHand(player)));
 		}
 		return newTarget;
 	}
@@ -124,7 +129,7 @@ public class ExtensionLivestock implements EntityType.IExtension
 				float distance = SpatialHelpers.distanceFromLocationToRegion(sourceEye, FixedRegion.fromEntity(player));
 				if (distance <= creatureType.viewDistance())
 				{
-					isValid = (_breedingItem == _itemInPlayerHand(player));
+					isValid = _breedingItems.contains(_itemInPlayerHand(player));
 				}
 			}
 		}
@@ -177,7 +182,7 @@ public class ExtensionLivestock implements EntityType.IExtension
 	{
 		boolean canUse = false;
 		// Currently, the only use for this mutation is to feed animals to put them into a love mode.
-		if (_breedingItem == itemType)
+		if (_breedingItems.contains(itemType))
 		{
 			// This is the correct item but we need to see if the entity can be put into love mode.
 			canUse = _breeding.canEnterLoveMode(creature, gameTimeMillis);
@@ -190,7 +195,7 @@ public class ExtensionLivestock implements EntityType.IExtension
 	{
 		boolean didApply = false;
 		// The only item application case which currently exists is breeding items so make sure that is the case.
-		if (_breedingItem == itemType)
+		if (_breedingItems.contains(itemType))
 		{
 			// If this has a breeding item, it must be livestock.
 			CommonBreedingLogic.Data dataIfChanged = _breeding.enterLoveMode(creature, gameTimeMillis);
