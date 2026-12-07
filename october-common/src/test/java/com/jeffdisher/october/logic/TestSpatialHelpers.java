@@ -392,6 +392,43 @@ public class TestSpatialHelpers
 		Assert.assertFalse(SpatialHelpers.canExistInLocation(reader, playerStuck, VOLUME));
 	}
 
+	@Test
+	public void isAgainstSolidFace()
+	{
+		// Shows that door collision still works correctly when facing south (verifies a bug was fixed).
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		short stoneNumber = STONE.item().number();
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(0, 2, 3), stoneNumber);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(1, 1, 3), stoneNumber);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(1, 2, 2), stoneNumber);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(3, 3, 4), stoneNumber);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(2, 4, 4), stoneNumber);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(2, 3, 5), stoneNumber);
+		EntityVolume volume = new EntityVolume(1.8f, 1.2f);
+		EntityLocation base = new EntityLocation(1.0f, 2.0f, 3.0f);
+		EntityLocation edge = new EntityLocation(1.79f, 2.79f, 3.19f);
+		
+		TickProcessingContext.IBlockFetcher blockTypeReader = ContextBuilder.buildSingleFetcher(cuboid);
+		ViscosityReader reader = new ViscosityReader(ENV, blockTypeReader);
+		
+		Assert.assertTrue(SpatialHelpers.canExistInLocation(reader, base, volume));
+		Assert.assertTrue(SpatialHelpers.canExistInLocation(reader, edge, volume));
+		
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, base, volume, FacingDirection.WEST));
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, base, volume, FacingDirection.SOUTH));
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, base, volume, FacingDirection.DOWN));
+		Assert.assertFalse(SpatialHelpers.isAgainstSolidFace(reader, edge, volume, FacingDirection.WEST));
+		Assert.assertFalse(SpatialHelpers.isAgainstSolidFace(reader, edge, volume, FacingDirection.SOUTH));
+		Assert.assertFalse(SpatialHelpers.isAgainstSolidFace(reader, edge, volume, FacingDirection.DOWN));
+		
+		Assert.assertFalse(SpatialHelpers.isAgainstSolidFace(reader, edge, volume, FacingDirection.WEST));
+		Assert.assertFalse(SpatialHelpers.isAgainstSolidFace(reader, edge, volume, FacingDirection.SOUTH));
+		Assert.assertFalse(SpatialHelpers.isAgainstSolidFace(reader, edge, volume, FacingDirection.DOWN));
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, edge, volume, FacingDirection.EAST));
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, edge, volume, FacingDirection.NORTH));
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, edge, volume, FacingDirection.UP));
+	}
+
 
 	private static class _EndpointHelper implements EntityMovementHelpers.IInteractiveHelper
 	{

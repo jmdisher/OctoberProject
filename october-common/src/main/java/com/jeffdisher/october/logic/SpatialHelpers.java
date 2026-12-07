@@ -3,8 +3,10 @@ package com.jeffdisher.october.logic;
 import com.jeffdisher.october.types.AbsoluteLocation;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.EntityVolume;
+import com.jeffdisher.october.types.FacingDirection;
 import com.jeffdisher.october.types.FixedRegion;
 import com.jeffdisher.october.types.IMutableMinimalEntity;
+import com.jeffdisher.october.utils.Assert;
 
 
 /**
@@ -44,7 +46,8 @@ public class SpatialHelpers
 	 */
 	public static boolean isStandingOnGround(ViscosityReader reader, EntityLocation location, EntityVolume volume)
 	{
-		return _isStandingOnGround(reader, location, volume);
+		EntityLocation vector = new EntityLocation(0.0f, 0.0f, -EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR);
+		return _isStationaryWhenMoved(reader, location, volume, vector);
 	}
 
 	/**
@@ -210,12 +213,52 @@ public class SpatialHelpers
 		return result;
 	}
 
+	/**
+	 * Returns true if a volume based in the given location is blocked from moving in faceDirection by a solid object.
+	 * Note that this will also return true if the volume is stuck _inside_ a block.
+	 * 
+	 * @param reader Used to check viscosity of blocks in the world.
+	 * @param location The location where the entity is based.
+	 * @param volume The volume of the entity.
+	 * @param faceDirection The direction to check for a solid barrier.
+	 * @return True if the entity is blocked in faceDirection by a solid block.
+	 */
+	public static boolean isAgainstSolidFace(ViscosityReader reader, EntityLocation location, EntityVolume volume, FacingDirection faceDirection)
+	{
+		EntityLocation vector;
+		switch (faceDirection)
+		{
+		case WEST:
+			vector = new EntityLocation(-EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR, 0.0f, 0.0f);
+			break;
+		case EAST:
+			vector = new EntityLocation(EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR, 0.0f, 0.0f);
+			break;
+		case SOUTH:
+			vector = new EntityLocation(0.0f, -EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR, 0.0f);
+			break;
+		case NORTH:
+			vector = new EntityLocation(0.0f, EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR, 0.0f);
+			break;
+		case DOWN:
+			vector = new EntityLocation(0.0f, 0.0f, -EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR);
+			break;
+		case UP:
+			vector = new EntityLocation(0.0f, 0.0f, EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR);
+			break;
+		default:
+			// Only the main directions make sense here.
+			throw Assert.unreachable();
+		}
+		return _isStationaryWhenMoved(reader, location, volume, vector);
+	}
 
-	private static boolean _isStandingOnGround(ViscosityReader reader, EntityLocation location, EntityVolume volume)
+
+	private static boolean _isStationaryWhenMoved(ViscosityReader reader, EntityLocation location, EntityVolume volume, EntityLocation vector)
 	{
 		// We will just use the EntityMovementHelpers for this, showing what happens with a fall.
 		_CollisionHelper helper = new _CollisionHelper(reader);
-		EntityMovementHelpers.interactiveEntityMove(location, volume, new EntityLocation(0.0f, 0.0f, -1.0f), helper);
+		EntityMovementHelpers.interactiveEntityMove(location, volume, vector, helper);
 		// If we are still in the same place, we must be on the ground.
 		return location.equals(helper.finalLocation);
 	}
