@@ -36,10 +36,6 @@ import com.jeffdisher.october.utils.Assert;
 public class CreatureMovementHelpers
 {
 	/**
-	 * We use this as a "reasonably close" threshold since we can't reasonably compare against 0.0f in floats.
-	 */
-	public static final float FLOAT_THRESHOLD = 0.01f;
-	/**
 	 * How far a creature will look for a target location when performing a random idle movement.
 	 */
 	public static final float RANDOM_MOVEMENT_DISTANCE = 3.5f;
@@ -756,8 +752,8 @@ public class CreatureMovementHelpers
 		// but the step base or existing location, depending on if this is turning a corner, or not.
 		EntityLocation targetBase = targetBlock.getBaseLocation();
 		float positiveEdgeSubtract = width - PathLocation.PATH_UNIT * (float)Math.floor(width / PathLocation.PATH_UNIT);
-		float edgeX = targetBase.x() + PathLocation.PATH_UNIT - positiveEdgeSubtract - FLOAT_THRESHOLD;
-		float edgeY = targetBase.y() + PathLocation.PATH_UNIT - positiveEdgeSubtract - FLOAT_THRESHOLD;
+		float edgeX = targetBase.x() + PathLocation.PATH_UNIT - positiveEdgeSubtract - EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR;
+		float edgeY = targetBase.y() + PathLocation.PATH_UNIT - positiveEdgeSubtract - EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR;
 		
 		float stepX;
 		float stepY;
