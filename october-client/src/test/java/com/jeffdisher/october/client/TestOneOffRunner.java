@@ -205,13 +205,13 @@ public class TestOneOffRunner
 		PartialPassive near = new PartialPassive(1
 			, PassiveType.ITEM_SLOT
 			, mutable.newLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 		);
 		PartialPassive far = new PartialPassive(2
 			, PassiveType.ITEM_SLOT
 			, new EntityLocation(3.0f, 0.0f, 2.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 		);
 		

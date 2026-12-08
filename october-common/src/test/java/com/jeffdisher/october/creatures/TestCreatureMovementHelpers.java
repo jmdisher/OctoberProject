@@ -272,7 +272,7 @@ public class TestCreatureMovementHelpers
 		TickProcessingContext context = _buildLayeredContext(timeLimitMillis);
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = context.previousBlockLookUp;
 		
-		EntityLocation creatureLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation creatureLocation = EntityLocation.zero();
 		PathLocation target = PathLocation.forEntityBase(creatureLocation).getRelative(1, 0, 0);
 		MutableCreature mutable = MutableCreature.existing(_createCow(creatureLocation));
 		
@@ -287,7 +287,7 @@ public class TestCreatureMovementHelpers
 		boolean didApply = change.applyChange(context, mutable);
 		Assert.assertTrue(didApply);
 		Assert.assertEquals(new EntityLocation(0.03f, 0.0f, 0.0f), mutable.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 	}
 
 	@Test
@@ -314,7 +314,7 @@ public class TestCreatureMovementHelpers
 		boolean didApply = change.applyChange(context, mutable);
 		Assert.assertTrue(didApply);
 		Assert.assertEquals(new EntityLocation(143.11f, -106.93f, 0.0f), mutable.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 	}
 
 	@Test
@@ -325,7 +325,7 @@ public class TestCreatureMovementHelpers
 		TickProcessingContext context = _buildLayeredContext(timeLimitMillis);
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = context.previousBlockLookUp;
 		
-		EntityLocation creatureLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation creatureLocation = EntityLocation.zero();
 		PathLocation target = PathLocation.forEntityBase(creatureLocation).getRelative(1, 0, 0);
 		MutableCreature mutable = MutableCreature.existing(_createCow(creatureLocation));
 		mutable.newVelocity = new EntityLocation(5.0f, 0.0f, 0.0f);
@@ -341,7 +341,7 @@ public class TestCreatureMovementHelpers
 		boolean didApply = change.applyChange(context, mutable);
 		Assert.assertTrue(didApply);
 		Assert.assertEquals(new EntityLocation(0.25f, 0.0f, 0.0f), mutable.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 	}
 
 	@Test
@@ -371,7 +371,7 @@ public class TestCreatureMovementHelpers
 		boolean didApply = change.applyChange(context, mutable);
 		Assert.assertTrue(didApply);
 		Assert.assertEquals(new EntityLocation(1.49f, 0.0f, 0.0f), mutable.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 	}
 
 	@Test
@@ -563,7 +563,7 @@ public class TestCreatureMovementHelpers
 		boolean didApply = change.applyChange(context, mutable);
 		Assert.assertTrue(didApply);
 		Assert.assertEquals(end, mutable.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 	}
 
 	@Test
@@ -595,7 +595,7 @@ public class TestCreatureMovementHelpers
 		boolean didApply = change.applyChange(context, mutable);
 		Assert.assertTrue(didApply);
 		Assert.assertEquals(new EntityLocation(0.96f, 1.23f, 1.0f), mutable.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 	}
 
 	@Test
@@ -621,7 +621,7 @@ public class TestCreatureMovementHelpers
 	{
 		// Compare moveToNextLocation and moveAlongDiagonalPath.
 		EntityLocation location = new EntityLocation(1.2f, 1.2f, 0.0f);
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		TickProcessingContext.IBlockFetcher airFetcher = _buildSplitFetcher(ENV.special.AIR, STONE);
 		TickProcessingContext.IBlockFetcher waterFetcher = _buildSplitFetcher(WATER_SOURCE, STONE);
 		EntityLocation east = location.getRelative(2.5f, 0.0f, 0.0f);
@@ -693,7 +693,7 @@ public class TestCreatureMovementHelpers
 		TickProcessingContext.IBlockFetcher fetcher = ContextBuilder.buildSingleFetcher(cuboid);
 		
 		EntityType player = ENV.creatures.PLAYER;
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		
 		EntityLocation slabStart = centre.toEntityLocation();
 		PathLocation slabStartLocation = PathLocation.forEntityBase(slabStart);
@@ -1017,7 +1017,7 @@ public class TestCreatureMovementHelpers
 		
 		EntityLocation farLocation = new EntityLocation(5.5f, 6.6f, 0.0f);
 		EntityLocation nearLocation = new EntityLocation(5.59f, 6.59f, 0.0f);
-		EntityLocation creatureVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation creatureVelocity = EntityLocation.zero();
 		EntityVolume volume = new EntityVolume(1.6f, 0.4f);
 		PathLocation targetBase = PathLocation.forEntityBase(farLocation);
 		PathLocation step0 = targetBase.getRelative(0, 0, 1);

@@ -136,7 +136,7 @@ public class TestEntityMovementHelpers
 	@Test
 	public void emptyFalling()
 	{
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		EntityVolume volume = new EntityVolume(0.8f, 1.7f);
 		EntityLocation velocity = new EntityLocation(-1.0f, 2.0f, -3.0f);
 		EntityMovementHelpers.interactiveEntityMove(location, volume, velocity, new EntityMovementHelpers.IInteractiveHelper() {
@@ -159,7 +159,7 @@ public class TestEntityMovementHelpers
 	@Test
 	public void stuckInBlock()
 	{
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		EntityVolume volume = new EntityVolume(0.8f, 1.7f);
 		EntityLocation velocity = new EntityLocation(-1.0f, 2.0f, -3.0f);
 		EntityMovementHelpers.interactiveEntityMove(location, volume, velocity, new EntityMovementHelpers.IInteractiveHelper() {
@@ -216,7 +216,7 @@ public class TestEntityMovementHelpers
 		};
 		
 		EntityVolume volume = new EntityVolume(2.2f, 1.7f);
-		EntityLocation airLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation airLocation = EntityLocation.zero();
 		EntityLocation ladderAirLocation = new EntityLocation(5.0f, 3.5f, 4.5f);
 		EntityLocation ladderStoneLocation = new EntityLocation(5.0f, 5.0f, 4.5f);
 		
@@ -238,8 +238,8 @@ public class TestEntityMovementHelpers
 			;
 		});
 		
-		EntityLocation startLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
-		EntityLocation startVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation startLocation = EntityLocation.zero();
+		EntityLocation startVelocity = EntityLocation.zero();
 		EntityVolume volume = new EntityVolume(2.2f, 1.7f);
 		boolean isFloating = false;
 		float activeXMovement = 0.4f;
@@ -260,7 +260,7 @@ public class TestEntityMovementHelpers
 		);
 		
 		Assert.assertEquals(new EntityLocation(0.4f, 0.0f, 0.0f), result.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), result.velocity());
+		Assert.assertEquals(EntityLocation.zero(), result.velocity());
 		Assert.assertTrue(result.isOnGround());
 	}
 
@@ -272,7 +272,7 @@ public class TestEntityMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(airCuboid);
 		
 		EntityLocation startLocation = new EntityLocation(10.0f, 10.0f, 10.0f);
-		EntityLocation startVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation startVelocity = EntityLocation.zero();
 		EntityVolume volume = new EntityVolume(2.2f, 1.7f);
 		boolean isFloating = false;
 		float activeXMovement = 0.0f;
@@ -300,7 +300,7 @@ public class TestEntityMovementHelpers
 	@Test
 	public void bigStuckInBlock()
 	{
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		EntityVolume volume = new EntityVolume(2.1f, 2.2f);
 		EntityLocation velocity = new EntityLocation(0.0f, 2.0f, 0.0f);
 		AbsoluteLocation block = new AbsoluteLocation(1, 3, 1);
@@ -400,7 +400,7 @@ public class TestEntityMovementHelpers
 		float seconds = 0.05f;
 		
 		EntityLocation location = new EntityLocation(10.0f, 10.0f, 10.0f);
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		
 		EntityMovementHelpers.HighLevelMovementResult result = EntityMovementHelpers.commonMovementIdiom(reader
 			, location
@@ -450,19 +450,19 @@ public class TestEntityMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(cuboid);
 		EntityVolume volume = new EntityVolume(2.2f, 1.7f);
 		
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), EntityMovementHelpers.getEnvironmentalVector(ENV, previousBlockLookUp, new EntityLocation(1.6f, 2.1f, 3.0f), volume));
-		Assert.assertEquals(new EntityLocation(0.5f, 0.5f, -0.5f), EntityMovementHelpers.getEnvironmentalVector(ENV, previousBlockLookUp, new EntityLocation(0.0f, 0.0f, 0.0f), volume));
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), EntityMovementHelpers.getEnvironmentalVector(ENV, previousBlockLookUp, new EntityLocation(0.0f, 0.0f, 1.0f), volume));
+		Assert.assertEquals(EntityLocation.zero(), EntityMovementHelpers.getEnvironmentalVector(ENV, previousBlockLookUp, new EntityLocation(1.6f, 2.1f, 3.0f), volume));
+		Assert.assertEquals(new EntityLocation(0.5f, 0.5f, -0.5f), EntityMovementHelpers.getEnvironmentalVector(ENV, previousBlockLookUp, EntityLocation.zero(), volume));
+		Assert.assertEquals(EntityLocation.zero(), EntityMovementHelpers.getEnvironmentalVector(ENV, previousBlockLookUp, new EntityLocation(0.0f, 0.0f, 1.0f), volume));
 		Assert.assertEquals(new EntityLocation(0.5f, 0.0f, 0.0f), EntityMovementHelpers.getEnvironmentalVector(ENV, previousBlockLookUp, new EntityLocation(1.0f, 0.0f, 0.0f), volume));
 	}
 
 	@Test
 	public void saturatingAddition()
 	{
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), EntityMovementHelpers.saturateVectorAddition(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(0.0f, 0.0f, 0.0f)));
-		Assert.assertEquals(new EntityLocation(1.0f, -2.0f, 3.0f), EntityMovementHelpers.saturateVectorAddition(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(1.0f, -2.0f, 3.0f)));
+		Assert.assertEquals(EntityLocation.zero(), EntityMovementHelpers.saturateVectorAddition(EntityLocation.zero(), EntityLocation.zero()));
+		Assert.assertEquals(new EntityLocation(1.0f, -2.0f, 3.0f), EntityMovementHelpers.saturateVectorAddition(EntityLocation.zero(), new EntityLocation(1.0f, -2.0f, 3.0f)));
 		Assert.assertEquals(new EntityLocation(1.0f, -2.0f, 3.0f), EntityMovementHelpers.saturateVectorAddition(new EntityLocation(1.0f, -2.0f, 3.0f), new EntityLocation(1.0f, -2.0f, 3.0f)));
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), EntityMovementHelpers.saturateVectorAddition(new EntityLocation(-1.0f, 2.0f, -3.0f), new EntityLocation(1.0f, -2.0f, 3.0f)));
+		Assert.assertEquals(EntityLocation.zero(), EntityMovementHelpers.saturateVectorAddition(new EntityLocation(-1.0f, 2.0f, -3.0f), new EntityLocation(1.0f, -2.0f, 3.0f)));
 	}
 
 	@Test
@@ -488,7 +488,7 @@ public class TestEntityMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(cuboid);
 		
 		EntityLocation startLocation = new EntityLocation(1.0f, 1.0f, 0.5f);
-		EntityLocation startVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation startVelocity = EntityLocation.zero();
 		EntityVolume volume = new EntityVolume(1.9f, 1.4f);
 		boolean isFloating = false;
 		float activeXMovement = 0.4f;
@@ -509,7 +509,7 @@ public class TestEntityMovementHelpers
 		);
 		
 		Assert.assertEquals(new EntityLocation(1.4f, 1.0f, 0.5f), result.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), result.velocity());
+		Assert.assertEquals(EntityLocation.zero(), result.velocity());
 		Assert.assertTrue(result.isOnGround());
 	}
 
@@ -529,7 +529,7 @@ public class TestEntityMovementHelpers
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(cuboid);
 		
 		EntityLocation startLocation = new EntityLocation(0.8f, 0.8f, 1.0f);
-		EntityLocation startVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation startVelocity = EntityLocation.zero();
 		EntityVolume volume = new EntityVolume(2.2f, 1.7f);
 		boolean isFloating = false;
 		float activeXMovement = -0.4f;
@@ -550,7 +550,7 @@ public class TestEntityMovementHelpers
 		);
 		
 		Assert.assertEquals(new EntityLocation(0.5f, 0.8f, 1.0f), result.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), result.velocity());
+		Assert.assertEquals(EntityLocation.zero(), result.velocity());
 		Assert.assertTrue(result.isOnGround());
 	}
 

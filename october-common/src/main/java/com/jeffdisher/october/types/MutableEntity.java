@@ -12,7 +12,7 @@ import com.jeffdisher.october.utils.Assert;
  */
 public class MutableEntity implements IMutablePlayerEntity
 {
-	public static final EntityLocation TESTING_LOCATION = new EntityLocation(0.0f, 0.0f, 0.0f);
+	public static final EntityLocation TESTING_LOCATION = EntityLocation.zero();
 
 	/**
 	 * Create a mutable entity from the elements of an existing entity.
@@ -61,7 +61,7 @@ public class MutableEntity implements IMutablePlayerEntity
 			, type
 			, false
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, inventory
@@ -199,7 +199,7 @@ public class MutableEntity implements IMutablePlayerEntity
 		for (Integer key : this.newInventory.freeze().sortedKeys())
 		{
 			ItemSlot slot = this.newInventory.getSlotForKey(key);
-			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, entityCentre, new EntityLocation(0.0f, 0.0f, 0.0f), slot);
+			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, entityCentre, EntityLocation.zero(), slot);
 		}
 		
 		// Respawn them.

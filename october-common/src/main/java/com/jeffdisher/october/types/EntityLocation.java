@@ -10,6 +10,16 @@ package com.jeffdisher.october.types;
  */
 public final record EntityLocation(float x, float y, float z)
 {
+	/**
+	 * Creates a location with 0.0f as each field.
+	 * 
+	 * @return A zero-magnitude instance.
+	 */
+	public static EntityLocation zero()
+	{
+		return new EntityLocation(0.0f, 0.0f, 0.0f);
+	}
+
 	public EntityLocation(float x, float y, float z)
 	{
 		this.x = _roundToHundredths(x);
@@ -86,6 +96,16 @@ public final record EntityLocation(float x, float y, float z)
 	public final EntityLocation getRelativeForLocation(EntityLocation r)
 	{
 		return new EntityLocation(this.x + r.x, this.y + r.y, this.z + r.z);
+	}
+
+	/**
+	 * Checks if the internal magnitude of the receiver is 0.0f.
+	 * 
+	 * @return True if all fields are 0.0f.
+	 */
+	public final boolean isZero()
+	{
+		return (0.0f == this.x) && (0.0f == this.y) && (0.0f == this.z);
 	}
 
 

@@ -42,7 +42,7 @@ public class TestEntityCollection
 	public void checkEmpty()
 	{
 		EntityCollection collection = EntityCollection.emptyCollection();
-		EntityLocation centre = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation centre = EntityLocation.zero();
 		MutableCreature searcher = _buildMutableCow(-1, centre);
 		int count = collection.countPlayersInRangeOfBase(centre, 1.0f);
 		Assert.assertEquals(0, count);
@@ -58,7 +58,7 @@ public class TestEntityCollection
 		Map<Integer, Entity> players = Map.of(1, _buildPlayer(1, new EntityLocation(10.0f, 1.0f, 1.0f)));
 		Map<Integer, CreatureEntity> creatures = Map.of(-1, _buildCreature(-1, new EntityLocation(-10.0f, -1.0f, 1.0f)));
 		EntityCollection collection = EntityCollection.fromMaps(players, creatures);
-		EntityLocation centre = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation centre = EntityLocation.zero();
 		MutableCreature searcher = _buildMutableCow(-1, centre);
 		int count = collection.countPlayersInRangeOfBase(centre, 1.0f);
 		Assert.assertEquals(0, count);
@@ -80,7 +80,7 @@ public class TestEntityCollection
 				, -3, _buildCreature(-3, new EntityLocation(-10.0f, 1.0f, 1.0f))
 		);
 		EntityCollection collection = EntityCollection.fromMaps(players, creatures);
-		EntityLocation centre = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation centre = EntityLocation.zero();
 		MutableCreature searcher = _buildMutableCow(-4, centre);
 		int count = collection.countPlayersInRangeOfBase(centre, COW.viewDistance());
 		Assert.assertEquals(2, count);
@@ -205,8 +205,8 @@ public class TestEntityCollection
 		// Contain all.
 		counts[0] = 0;
 		counts[1] = 0;
-		collection.walkAlignedEntityIntersections(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(10.0f, 10.0f, 10.0f), entityConsumer);
-		collection.walkAlignedCreatureIntersections(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(10.0f, 10.0f, 10.0f), creatureConsumer);
+		collection.walkAlignedEntityIntersections(EntityLocation.zero(), new EntityLocation(10.0f, 10.0f, 10.0f), entityConsumer);
+		collection.walkAlignedCreatureIntersections(EntityLocation.zero(), new EntityLocation(10.0f, 10.0f, 10.0f), creatureConsumer);
 		Assert.assertArrayEquals(new int[] {2, 2}, counts);
 		
 		// Inside only.
@@ -339,7 +339,7 @@ public class TestEntityCollection
 			, ENV.creatures.PLAYER
 			, false
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, null

@@ -326,7 +326,7 @@ public class CommonBlockMutationHelpers
 	private static void _dropAsPassive(TickProcessingContext context, AbsoluteLocation location, ItemSlot slot)
 	{
 		EntityLocation passiveLocation = location.toEntityLocation();
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, passiveLocation, velocity, slot);
 	}
 }

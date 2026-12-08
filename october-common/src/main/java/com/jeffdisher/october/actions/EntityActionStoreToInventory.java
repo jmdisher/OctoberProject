@@ -105,7 +105,7 @@ public class EntityActionStoreToInventory implements IEntityAction<IMutablePlaye
 			{
 				slot = ItemSlot.fromNonStack(_nonStack);
 			}
-			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, newEntity.getLocation(), new EntityLocation(0.0f, 0.0f, 0.0f), slot);
+			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, newEntity.getLocation(), EntityLocation.zero(), slot);
 		}
 		
 		// Since we did _something_, this is always true.

@@ -441,8 +441,8 @@ public class TestCodecHelpers
 		EntityType cowType = ENV.creatures.getTypeById("op.cow");
 		CreatureEntity cow = new CreatureEntity(-1
 			, cowType
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, (byte)50

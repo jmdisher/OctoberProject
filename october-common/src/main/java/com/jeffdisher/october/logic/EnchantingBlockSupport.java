@@ -191,7 +191,7 @@ public class EnchantingBlockSupport
 							NonStackableItem enchanted = _applyEnchantment(target.nonStackable, toApply);
 							context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT
 								, blockLocation.getRelative(0, 0, 1).toEntityLocation()
-								, new EntityLocation(0.0f, 0.0f, 0.0f)
+								, EntityLocation.zero()
 								, ItemSlot.fromNonStack(enchanted)
 							);
 							proxy.setEnchantingOperation(null);
@@ -226,7 +226,7 @@ public class EnchantingBlockSupport
 						}
 						context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT
 							, blockLocation.getRelative(0, 0, 1).toEntityLocation()
-							, new EntityLocation(0.0f, 0.0f, 0.0f)
+							, EntityLocation.zero()
 							, slot
 						);
 						
@@ -270,7 +270,7 @@ public class EnchantingBlockSupport
 		{
 			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT
 				, blockLocation.getRelative(0, 0, 1).toEntityLocation()
-				, new EntityLocation(0.0f, 0.0f, 0.0f)
+				, EntityLocation.zero()
 				, input
 			);
 		}
@@ -350,7 +350,7 @@ public class EnchantingBlockSupport
 		{
 			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT
 				, blockLocation.getRelative(0, 0, 1).toEntityLocation()
-				, new EntityLocation(0.0f, 0.0f, 0.0f)
+				, EntityLocation.zero()
 				, slot
 			);
 		}

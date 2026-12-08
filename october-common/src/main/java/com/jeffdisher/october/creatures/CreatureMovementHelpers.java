@@ -158,7 +158,7 @@ public class CreatureMovementHelpers
 	)
 	{
 		// TODO:  Plumb in the starting velocity once it can be something interesting in this case (always 0, for now).
-		EntityLocation creatureVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation creatureVelocity = EntityLocation.zero();
 		// In this case, we always want to stay on the ground if we are already there.
 		boolean groundConsistent = true;
 		return _moveAlongDiagonalPath(previousBlockLookUp

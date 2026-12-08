@@ -2242,7 +2242,7 @@ public class TestTickRunner
 		int id = 1;
 		PassiveType type = PassiveType.ITEM_SLOT;
 		EntityLocation location = new EntityLocation(10.0f, 11.0f, 12.0f);
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		ItemSlot extendedData = ItemSlot.fromStack(new Items(STONE_ITEM, 3));
 		long lastAliveMillis = 1000L;
 		PassiveEntity passive = new PassiveEntity(id
@@ -2380,7 +2380,7 @@ public class TestTickRunner
 		PassiveEntity passive1 = snapshot.passives().get(1).completed();
 		Assert.assertEquals(PassiveType.FALLING_BLOCK, passive1.type());
 		Assert.assertEquals(new EntityLocation(25.0f, 25.0f, 28.0f), passive1.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), passive1.velocity());
+		Assert.assertEquals(EntityLocation.zero(), passive1.velocity());
 		completed = snapshot.cuboids().get(address).completed();
 		Assert.assertEquals(0, completed.getData15(AspectRegistry.BLOCK, target.getBlockAddress()));
 		Assert.assertEquals(0, completed.getData15(AspectRegistry.BLOCK, target.getRelative(0, 0, 1).getBlockAddress()));
@@ -2564,7 +2564,7 @@ public class TestTickRunner
 		PassiveEntity passive1 = snapshot.passives().get(1).completed();
 		Assert.assertEquals(PassiveType.FALLING_BLOCK, passive1.type());
 		Assert.assertEquals(new EntityLocation(5.0f, 6.0f, 2.0f), passive1.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), passive1.velocity());
+		Assert.assertEquals(EntityLocation.zero(), passive1.velocity());
 		completed = snapshot.cuboids().get(address).completed();
 		Assert.assertEquals(0, completed.getData15(AspectRegistry.BLOCK, gateLocation.getRelative(0, 0, 2).getBlockAddress()));
 		Assert.assertEquals(1, snapshot.stats().countOfCuboidMutationsRun());
@@ -2594,7 +2594,7 @@ public class TestTickRunner
 		PassiveEntity passive2 = snapshot.passives().get(2).completed();
 		Assert.assertEquals(PassiveType.ITEM_SLOT, passive2.type());
 		Assert.assertEquals(new EntityLocation(5.0f, 6.0f, 1.0f), passive2.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), passive2.velocity());
+		Assert.assertEquals(EntityLocation.zero(), passive2.velocity());
 		Assert.assertEquals(ItemSlot.fromStack(new Items(gateBlock.item(), 1)), passive2.extendedData());
 		
 		runner.shutdown();

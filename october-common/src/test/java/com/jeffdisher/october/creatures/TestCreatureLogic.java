@@ -120,7 +120,7 @@ public class TestCreatureLogic
 			, ENV.creatures.PLAYER
 			, false
 			, playerLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, Inventory.start(10).finish()
@@ -169,7 +169,7 @@ public class TestCreatureLogic
 			, ENV.creatures.PLAYER
 			, false
 			, newPlayerLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, Inventory.start(10).finish()
@@ -211,8 +211,8 @@ public class TestCreatureLogic
 		CreatureIdAssigner assigner = new CreatureIdAssigner();
 		long startTick = 1000L;
 		long startMillis = startTick * ContextBuilder.DEFAULT_MILLIS_PER_TICK;
-		CreatureEntity orc = _updateKeepAlive(CreatureEntity.create(assigner.next(), ORC, new EntityLocation(0.0f, 0.0f, 0.0f), 0L), startMillis);
-		CreatureEntity cow = _updateKeepAlive(CreatureEntity.create(assigner.next(), COW, new EntityLocation(0.0f, 0.0f, 0.0f), 0L), startMillis);
+		CreatureEntity orc = _updateKeepAlive(CreatureEntity.create(assigner.next(), ORC, EntityLocation.zero(), 0L), startMillis);
+		CreatureEntity cow = _updateKeepAlive(CreatureEntity.create(assigner.next(), COW, EntityLocation.zero(), 0L), startMillis);
 		
 		// We will take a special action where nothing should happen.
 		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(input);
@@ -269,7 +269,7 @@ public class TestCreatureLogic
 	public void enterLoveMode()
 	{
 		CreatureIdAssigner assigner = new CreatureIdAssigner();
-		CreatureEntity cow = CreatureEntity.create(assigner.next(), COW, new EntityLocation(0.0f, 0.0f, 0.0f), 0L);
+		CreatureEntity cow = CreatureEntity.create(assigner.next(), COW, EntityLocation.zero(), 0L);
 		MutableCreature mutable = MutableCreature.existing(cow);
 		CreatureLogic.applyItemToCreature(WHEAT, mutable, 1000L);
 		Assert.assertTrue(((ExtensionLivestock.LivestockData)mutable.newExtendedData).breeding().inLoveMode());
@@ -285,7 +285,7 @@ public class TestCreatureLogic
 		CreatureIdAssigner assigner = new CreatureIdAssigner();
 		EntityLocation fatherLocation = new EntityLocation(0.8f, 0.0f, 0.0f);
 		CreatureEntity father = CreatureEntity.create(assigner.next(), COW, fatherLocation, 0L);
-		EntityLocation motherLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation motherLocation = EntityLocation.zero();
 		CreatureEntity mother = CreatureEntity.create(assigner.next(), COW, motherLocation, 0L);
 		// Start with them both in a love mode.
 		MutableCreature mutable = MutableCreature.existing(father);
@@ -372,7 +372,7 @@ public class TestCreatureLogic
 	{
 		CreatureIdAssigner assigner = new CreatureIdAssigner();
 		EntityLocation fatherLocation = new EntityLocation(0.8f, 0.0f, 0.0f);
-		EntityLocation motherLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation motherLocation = EntityLocation.zero();
 		CreatureEntity mother = CreatureEntity.create(assigner.next(), COW, motherLocation, 0L);
 		MutableCreature mutable = MutableCreature.existing(mother);
 		mutable.newExtendedData = new ExtensionLivestock.LivestockData(new CommonBreedingLogic.Data(true, null, 0L));
@@ -391,7 +391,7 @@ public class TestCreatureLogic
 	{
 		CreatureIdAssigner assigner = new CreatureIdAssigner();
 		EntityLocation offspringLocation = new EntityLocation(0.4f, 0.0f, 0.0f);
-		EntityLocation motherLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation motherLocation = EntityLocation.zero();
 		CreatureEntity mother = CreatureEntity.create(assigner.next(), COW, motherLocation, 0L);
 		MutableCreature mutable = MutableCreature.existing(mother);
 		mutable.newExtendedData = new ExtensionLivestock.LivestockData(new CommonBreedingLogic.Data(false, offspringLocation, 0L));
@@ -755,7 +755,7 @@ public class TestCreatureLogic
 		CreatureIdAssigner assigner = new CreatureIdAssigner();
 		EntityLocation fatherLocation = new EntityLocation(4.0f, 0.0f, 0.0f);
 		CreatureEntity father = CreatureEntity.create(assigner.next(), COW, fatherLocation, 0L);
-		EntityLocation motherLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation motherLocation = EntityLocation.zero();
 		CreatureEntity mother = CreatureEntity.create(assigner.next(), COW, motherLocation, 0L);
 		EntityLocation orcLocation = new EntityLocation(2.0f, 0.0f, 0.0f);
 		CreatureEntity orc = CreatureEntity.create(assigner.next(), ORC, orcLocation, 0L);
@@ -822,7 +822,7 @@ public class TestCreatureLogic
 	public void breedingTimeout()
 	{
 		CreatureIdAssigner assigner = new CreatureIdAssigner();
-		CreatureEntity cow = CreatureEntity.create(assigner.next(), COW, new EntityLocation(0.0f, 0.0f, 0.0f), 0L);
+		CreatureEntity cow = CreatureEntity.create(assigner.next(), COW, EntityLocation.zero(), 0L);
 		MutableCreature mutable = MutableCreature.existing(cow);
 		long nextReadyMillis = 2000L;
 		mutable.newExtendedData = new ExtensionLivestock.LivestockData(new CommonBreedingLogic.Data(false, null, nextReadyMillis));
@@ -1034,7 +1034,7 @@ public class TestCreatureLogic
 		Assert.assertEquals("SimpleMove(IDLE_CREATURE), by 0.00, 0.05, Sub: null", change.toString());
 		Assert.assertTrue(change.applyChange(context, mutable));
 		Assert.assertEquals(new EntityLocation(4.7f, 5.02f, 1.0f), mutable.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 	}
 
 	@Test
@@ -1515,7 +1515,7 @@ public class TestCreatureLogic
 		CuboidAddress cuboidAddress = CuboidAddress.fromInt(0, 0, 0);
 		CuboidData input = CuboidGenerator.createFilledCuboid(cuboidAddress, ENV.special.AIR);
 		CreatureIdAssigner assigner = new CreatureIdAssigner();
-		MutableEntity mutableEntity = MutableEntity.createWithLocation(1, new EntityLocation(3.0f, 0.0f, 0.0f), new EntityLocation(0.0f, 0.0f, 0.0f));
+		MutableEntity mutableEntity = MutableEntity.createWithLocation(1, new EntityLocation(3.0f, 0.0f, 0.0f), EntityLocation.zero());
 		mutableEntity.newInventory.addAllItems(WHEAT, 2);
 		mutableEntity.slotManager.setSelectedKey(1);
 		Entity player = mutableEntity.freeze();
@@ -1629,8 +1629,8 @@ public class TestCreatureLogic
 		cuboid.setData15(AspectRegistry.BLOCK, stairStoneLocation.getBlockAddress(), stone.item().number());
 		
 		// We need to create target creatures.
-		Entity entity1 = MutableEntity.createWithLocation(1, slabStoneLocation.getRelative(0, 0, 1).toEntityLocation(), new EntityLocation(0.0f, 0.0f, 0.0f)).freeze();
-		Entity entity2 = MutableEntity.createWithLocation(2, stairStoneLocation.getRelative(0, 0, 1).toEntityLocation(), new EntityLocation(0.0f, 0.0f, 0.0f)).freeze();
+		Entity entity1 = MutableEntity.createWithLocation(1, slabStoneLocation.getRelative(0, 0, 1).toEntityLocation(), EntityLocation.zero()).freeze();
+		Entity entity2 = MutableEntity.createWithLocation(2, stairStoneLocation.getRelative(0, 0, 1).toEntityLocation(), EntityLocation.zero()).freeze();
 		EntityCollection collection = EntityCollection.fromMaps(Map.of(entity1.id(), entity1
 			, entity2.id(), entity2
 		), Map.of());
@@ -1736,7 +1736,7 @@ public class TestCreatureLogic
 		cuboid.setData15(AspectRegistry.BLOCK, stairStoneLocation.getBlockAddress(), stone.item().number());
 		
 		// We need to create target creatures.
-		Entity targetEntity = MutableEntity.createWithLocation(1, centreLocation.toEntityLocation(), new EntityLocation(0.0f, 0.0f, 0.0f)).freeze();
+		Entity targetEntity = MutableEntity.createWithLocation(1, centreLocation.toEntityLocation(), EntityLocation.zero()).freeze();
 		EntityCollection collection = EntityCollection.fromMaps(Map.of(targetEntity.id(), targetEntity
 		), Map.of());
 		

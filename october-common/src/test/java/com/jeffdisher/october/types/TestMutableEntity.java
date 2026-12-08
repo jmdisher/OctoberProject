@@ -52,7 +52,7 @@ public class TestMutableEntity
 		Entity input = _buildTestEntity();
 		MutableEntity mutable = MutableEntity.existing(input);
 		mutable.newLocation = new EntityLocation(1.0f, 0.0f, 0.0f);
-		mutable.newLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		mutable.newLocation = EntityLocation.zero();
 		Entity output = mutable.freeze();
 		
 		Assert.assertTrue(input == output);
@@ -74,7 +74,7 @@ public class TestMutableEntity
 	@Test
 	public void partialEntity_revertedChange()
 	{
-		EntityLocation location0 = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location0 = EntityLocation.zero();
 		byte yaw = 64;
 		byte pitch = 0;
 		byte health = 50;
@@ -82,7 +82,7 @@ public class TestMutableEntity
 		PartialEntity input = new PartialEntity(1, ENV.creatures.PLAYER, location0, yaw, pitch, health, extendedData);
 		MutablePartialEntity mutable = MutablePartialEntity.existing(input);
 		mutable.newLocation = new EntityLocation(1.0f, 0.0f, 0.0f);
-		mutable.newLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		mutable.newLocation = EntityLocation.zero();
 		PartialEntity output = mutable.freeze();
 		
 		Assert.assertTrue(input == output);

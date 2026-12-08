@@ -81,7 +81,7 @@ public class TestCreativeFlightAccumulator
 			Assert.assertNull(out);
 			accumulator.applyLocalAccumulation();
 			Assert.assertEquals(entity.location(), listener.thisEntity.location());
-			Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+			Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		}
 		
 		currentTimeMillis += 5L;
@@ -89,7 +89,7 @@ public class TestCreativeFlightAccumulator
 		entity = _applyToEntity(MILLIS_PER_TICK, currentTimeMillis, List.of(airCuboid), entity, out, commonCache, listener, 0);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(entity.location(), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 	}
 
 	@Test
@@ -119,14 +119,14 @@ public class TestCreativeFlightAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(entity.location(), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		
 		currentTimeMillis += 60L;
 		out = accumulator.hover(currentTimeMillis);
 		entity = _applyToEntity(MILLIS_PER_TICK, currentTimeMillis, List.of(airCuboid), entity, out, commonCache, listener, 0);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(entity.location(), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 	}
 
 	@Test
@@ -280,14 +280,14 @@ public class TestCreativeFlightAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(entity.location(), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		
 		currentTimeMillis += 60L;
 		out = accumulator.hover(currentTimeMillis);
 		entity = _applyToEntity(MILLIS_PER_TICK, currentTimeMillis, List.of(airCuboid), entity, out, commonCache, listener, 1);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(entity.location(), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 	}
 
 	@Test
@@ -316,10 +316,10 @@ public class TestCreativeFlightAccumulator
 		EntityActionCreativeFlight out = accumulator.hover(currentTimeMillis);
 		Assert.assertNull(out);
 		Assert.assertEquals(hoverLocation, listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(hoverLocation, listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		
 		// Run the second move and show nothing emitted.
 		currentTimeMillis += millisPerMove;
@@ -327,7 +327,7 @@ public class TestCreativeFlightAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(hoverLocation, listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 	}
 
 

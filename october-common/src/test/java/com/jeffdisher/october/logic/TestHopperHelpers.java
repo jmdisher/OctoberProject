@@ -233,7 +233,7 @@ public class TestHopperHelpers
 		return new PassiveEntity(id
 			, PassiveType.ITEM_SLOT
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, 1000L
 		);

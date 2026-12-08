@@ -157,7 +157,7 @@ public class TestCommonChanges
 	public void jumpAndFall()
 	{
 		// Jump into the air and fall back down.
-		EntityLocation oldLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation oldLocation = EntityLocation.zero();
 		TickProcessingContext context = _createSimpleContext();
 		MutableEntity newEntity = MutableEntity.createForTest(1);
 		newEntity.newLocation = oldLocation;
@@ -208,7 +208,7 @@ public class TestCommonChanges
 	{
 		Craft logToPlanks = ENV.crafting.getCraftById("op.b000");
 		MutableEntity newEntity = MutableEntity.createForTest(1);
-		newEntity.newLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		newEntity.newLocation = EntityLocation.zero();
 		
 		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
 		_ContextHolder holder = new _ContextHolder(cuboid, false, false);
@@ -287,7 +287,7 @@ public class TestCommonChanges
 		// Create an air cuboid with items in an inventory slot and then pick it up.
 		int entityId = 1;
 		MutableEntity newEntity = MutableEntity.createForTest(entityId);
-		newEntity.newLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		newEntity.newLocation = EntityLocation.zero();
 		Block table = ENV.blocks.fromItem(ENV.items.getItemById("op.crafting_table"));
 		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
 		AbsoluteLocation targetLocation = new AbsoluteLocation(0, 0, 0);
@@ -344,7 +344,7 @@ public class TestCommonChanges
 		// Create an air cuboid and an entity with some items, then try to drop them into an inventory block.
 		int entityId = 1;
 		MutableEntity mutable = MutableEntity.createForTest(entityId);
-		mutable.newLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		mutable.newLocation = EntityLocation.zero();
 		mutable.newInventory.addAllItems(STONE_ITEM, 2);
 		mutable.slotManager.setSelectedKey(mutable.newInventory.getIdOfStackableType(STONE_ITEM));
 		Entity original = mutable.freeze();
@@ -398,7 +398,7 @@ public class TestCommonChanges
 		// Create an air cuboid and an entity with an item, then try to drop it into an inventory a block.
 		int entityId = 1;
 		MutableEntity mutable = MutableEntity.createForTest(entityId);
-		mutable.newLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		mutable.newLocation = EntityLocation.zero();
 		Item pickItem = ENV.items.getItemById("op.iron_pickaxe");
 		mutable.newInventory.addNonStackableBestEfforts(PropertyHelpers.newItemWithDefaults(ENV, pickItem));
 		int idOfPick = 1;
@@ -1703,7 +1703,7 @@ public class TestCommonChanges
 		Craft logToPlanks = ENV.crafting.getCraftById("op.b000");
 		Craft stoneToBrick = ENV.crafting.getCraftById("op.b001");
 		MutableEntity newEntity = MutableEntity.createForTest(1);
-		newEntity.newLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		newEntity.newLocation = EntityLocation.zero();
 		
 		// Put log and stone on the hotbar, selecting the log.
 		newEntity.newInventory.addAllItems(LOG_ITEM, 1);
@@ -1898,8 +1898,8 @@ public class TestCommonChanges
 		Entity original = new Entity(entityId
 			, ENV.creatures.PLAYER
 			, true
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, inventory
@@ -2007,7 +2007,7 @@ public class TestCommonChanges
 		MutableEntity newEntity = MutableEntity.createForTest(1);
 		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
 		_ContextHolder holder = new _ContextHolder(cuboid, false, false);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), newEntity.freeze().location());
+		Assert.assertEquals(EntityLocation.zero(), newEntity.freeze().location());
 		
 		EntityLocation destination = new EntityLocation(15.5f, -50.0f, 11.0f);
 		EntityActionOperatorSetLocation set = new EntityActionOperatorSetLocation(destination);
@@ -2029,7 +2029,7 @@ public class TestCommonChanges
 			, ENV.creatures.PLAYER
 			, true
 			, new EntityLocation(0.0f, 0.0f, 10.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, inventory
@@ -2486,7 +2486,7 @@ public class TestCommonChanges
 	{
 		Craft logToPlanks = ENV.crafting.getCraftById("op.b000");
 		MutableEntity newEntity = MutableEntity.createForTest(1);
-		newEntity.newLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		newEntity.newLocation = EntityLocation.zero();
 		
 		// We will create a bogus context which just says that they are standing in a wall so they don't try to move.
 		TickProcessingContext context = _createSimpleContext();
@@ -2967,7 +2967,7 @@ public class TestCommonChanges
 		);
 		Assert.assertTrue(stand.applyChange(context, mutable));
 		Assert.assertEquals(new EntityLocation(9.1f, 9.1f, 0.0f), mutable.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 	}
 
 	@Test
@@ -3060,25 +3060,25 @@ public class TestCommonChanges
 		PartialPassive stackIngot = new PartialPassive(1
 			, PassiveType.ITEM_SLOT
 			, new EntityLocation(5.0f, 5.0f, 5.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, ItemSlot.fromStack(new Items(ironIngot, 2))
 		);
 		PartialPassive stackPick = new PartialPassive(2
 			, PassiveType.ITEM_SLOT
 			, new EntityLocation(5.0f, 5.0f, 5.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, ItemSlot.fromNonStack(PropertyHelpers.newItemWithDefaults(ENV, pickaxe))
 		);
 		PartialPassive stackFurnace = new PartialPassive(3
 			, PassiveType.ITEM_SLOT
 			, new EntityLocation(5.0f, 5.0f, 5.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, ItemSlot.fromStack(new Items(furnace, 2))
 		);
 		PartialPassive stackDistance = new PartialPassive(4
 			, PassiveType.ITEM_SLOT
 			, new EntityLocation(8.0f, 8.0f, 5.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, ItemSlot.fromStack(new Items(ironIngot, 2))
 		);
 		Map<Integer, PartialPassive> map = Map.of(stackIngot.id(), stackIngot
@@ -3479,7 +3479,7 @@ public class TestCommonChanges
 		boolean didApply = action.applyChange(context, newEntity);
 		Assert.assertTrue(didApply);
 		Assert.assertEquals(new EntityLocation(4.5f, 5.0f, 1.5f), newEntity.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), newEntity.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), newEntity.newVelocity);
 		Assert.assertEquals(EntityActionPeriodic.ENERGY_COST_PER_TICK_RUNNING + EntityActionPeriodic.ENERGY_COST_PER_STEP_UP, newEntity.newEnergyDeficit);
 		Assert.assertEquals(5, newEntity.newYaw);
 		Assert.assertEquals(6, newEntity.newPitch);
@@ -3554,7 +3554,7 @@ public class TestCommonChanges
 		EntityActionCreativeFlight move = new EntityActionCreativeFlight(1.0f, -2.0f, 1.5f, (byte)5, (byte)6, null);
 		Assert.assertFalse(move.applyChange(holder.context, newEntity));
 		Assert.assertEquals(new EntityLocation(10.0f, 10.0f, 10.0f), newEntity.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), newEntity.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), newEntity.newVelocity);
 		Assert.assertEquals((byte)0, newEntity.newYaw);
 		Assert.assertEquals((byte)0, newEntity.newPitch);
 		
@@ -3606,9 +3606,9 @@ public class TestCommonChanges
 		Assert.assertTrue(pushCreature.applyChange(context, mutCreature));
 		Assert.assertTrue(pushPlayer.applyChange(context, mutable));
 		Assert.assertEquals(new EntityLocation(10.0f, 8.0f, 7.0f), mutCreature.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutCreature.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutCreature.newVelocity);
 		Assert.assertEquals(new EntityLocation(8.0f, 8.5f, 6.1f), mutable.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 	}
 
 	@Test

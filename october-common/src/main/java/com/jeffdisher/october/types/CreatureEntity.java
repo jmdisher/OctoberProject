@@ -131,7 +131,7 @@ public record CreatureEntity(int id
 		return new CreatureEntity(id
 				, type
 				, location
-				, new EntityLocation(0.0f, 0.0f, 0.0f)
+				, EntityLocation.zero()
 				, (byte)0
 				, (byte)0
 				, type.maxHealth()

@@ -54,7 +54,7 @@ public class TestSpatialIndex
 		SpatialIndex index = new SpatialIndex.Builder()
 			.add(1, new EntityLocation(- volume.width(), - volume.width(), - volume.height()))
 			.finish(volume);
-		Set<Integer> ids = index.idsIntersectingRegion(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(100.0f, 100.0f, 100.0f));
+		Set<Integer> ids = index.idsIntersectingRegion(EntityLocation.zero(), new EntityLocation(100.0f, 100.0f, 100.0f));
 		Assert.assertEquals(1, ids.size());
 	}
 
@@ -65,7 +65,7 @@ public class TestSpatialIndex
 		SpatialIndex index = new SpatialIndex.Builder()
 			.add(1, new EntityLocation(100.0f, 100.0f, 100.0f))
 			.finish(volume);
-		Set<Integer> ids = index.idsIntersectingRegion(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(100.0f, 100.0f, 100.0f));
+		Set<Integer> ids = index.idsIntersectingRegion(EntityLocation.zero(), new EntityLocation(100.0f, 100.0f, 100.0f));
 		Assert.assertEquals(1, ids.size());
 	}
 }

@@ -98,7 +98,7 @@ public class MutationBlockStoreItems implements IMutationBlock
 				? ItemSlot.fromStack(_stackable)
 				: ItemSlot.fromNonStack(_nonStackable)
 			;
-			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, _blockLocation.toEntityLocation(), new EntityLocation(0.0f, 0.0f, 0.0f), slot);
+			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, _blockLocation.toEntityLocation(), EntityLocation.zero(), slot);
 		}
 	}
 

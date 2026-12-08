@@ -312,7 +312,7 @@ public class EntityMovementHelpers
 		}
 		else
 		{
-			flowVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+			flowVelocity = EntityLocation.zero();
 		}
 		return flowVelocity;
 	}

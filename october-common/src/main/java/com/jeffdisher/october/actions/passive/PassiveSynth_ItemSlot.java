@@ -66,7 +66,7 @@ public class PassiveSynth_ItemSlot
 			if (null != popOut)
 			{
 				startLocation = popOut;
-				preVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+				preVelocity = EntityLocation.zero();
 			}
 			
 			// Now apply normal movement.

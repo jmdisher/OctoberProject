@@ -91,7 +91,7 @@ public class TestEnginePlayers
 			, null
 		);
 		EntityLocation fallTarget = new EntityLocation(16.8f, 16.8f, 16.0f);
-		EntityLocation allStop = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation allStop = EntityLocation.zero();
 		ScheduledChange singleChange = new ScheduledChange(topLevel, 0L);
 		result = EnginePlayers.processOnePlayer(context
 			, EntityCollection.emptyCollection()
