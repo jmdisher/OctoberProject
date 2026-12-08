@@ -45,6 +45,13 @@ public class TestCrawlingCreature
 	}
 
 	@Test
+	public void spiderFlags()
+	{
+		Assert.assertFalse(SPIDER.isFloating());
+		Assert.assertTrue(SPIDER.isCrawling());
+	}
+
+	@Test
 	public void crawlOnFloor()
 	{
 		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);

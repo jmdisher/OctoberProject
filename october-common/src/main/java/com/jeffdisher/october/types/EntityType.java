@@ -14,6 +14,7 @@ public record EntityType(byte number
 	, EntityVolume volume
 	, float blocksPerSecond
 	, boolean isFloating
+	, boolean isCrawling
 	, byte maxHealth
 	, float viewDistance
 	, float actionDistance
