@@ -56,7 +56,7 @@ public class EntitySubActionPopOutOfBlock<T extends IMutableMinimalEntity> imple
 		if ((delta <= POP_OUT_MAX_DISTANCE) && !SpatialHelpers.canExistInLocation(reader, location, volume) && SpatialHelpers.canExistInLocation(reader, _newLocation, volume))
 		{
 			newEntity.setLocation(_newLocation);
-			newEntity.setVelocityVector(new EntityLocation(0.0f, 0.0f, 0.0f));
+			newEntity.setVelocityVector(EntityLocation.zero());
 			didApply = true;
 		}
 		return didApply;

@@ -478,11 +478,11 @@ public class TestServerStateManager
 		Assert.assertEquals(1, callouts.joinedClients.get(clientId2).size());
 		
 		// Load in the cuboids and creatures.
-		CreatureEntity nearCreature = new CreatureEntity(-1, COW, near.newLocation, new EntityLocation(0.0f, 0.0f, 0.0f), (byte)0, (byte)0, (byte)1, (byte)100
+		CreatureEntity nearCreature = new CreatureEntity(-1, COW, near.newLocation, EntityLocation.zero(), (byte)0, (byte)0, (byte)1, (byte)100
 			, COW.extension().buildDefaultExtendedData(0L)
 			, CreatureEntity.createEmptyEphemeral(-1, 0L)
 		);
-		CreatureEntity farCreature = new CreatureEntity(-2, COW, far.newLocation, new EntityLocation(0.0f, 0.0f, 0.0f), (byte)0, (byte)0, (byte)1, (byte)100
+		CreatureEntity farCreature = new CreatureEntity(-2, COW, far.newLocation, EntityLocation.zero(), (byte)0, (byte)0, (byte)1, (byte)100
 			, COW.extension().buildDefaultExtendedData(0L)
 			, CreatureEntity.createEmptyEphemeral(-2, 0L)
 		);
@@ -901,7 +901,7 @@ public class TestServerStateManager
 		// Load in the cuboid and passive.
 		int passiveId = 1;
 		EntityLocation passiveLocation = new EntityLocation(10.0f, 10.0f, 10.0f);
-		EntityLocation passiveVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation passiveVelocity = EntityLocation.zero();
 		Item stoneItem = ENV.items.getItemById("op.stone");
 		Items stack = new Items(stoneItem, 3);
 		ItemSlot slot = ItemSlot.fromStack(stack);
@@ -1026,8 +1026,8 @@ public class TestServerStateManager
 		Item stoneItem = ENV.items.getItemById("op.stone");
 		Items stack = new Items(stoneItem, 3);
 		ItemSlot slot = ItemSlot.fromStack(stack);
-		PassiveEntity passiveChange = new PassiveEntity(passiveChangeId, PassiveType.ITEM_SLOT, passiveLocation, new EntityLocation(0.0f, 0.0f, 0.0f), slot, 1000L);
-		PassiveEntity passiveUnchange = new PassiveEntity(passiveUnchangeId, PassiveType.ITEM_SLOT, passiveLocation, new EntityLocation(0.0f, 0.0f, 0.0f), slot, 1000L);
+		PassiveEntity passiveChange = new PassiveEntity(passiveChangeId, PassiveType.ITEM_SLOT, passiveLocation, EntityLocation.zero(), slot, 1000L);
+		PassiveEntity passiveUnchange = new PassiveEntity(passiveUnchangeId, PassiveType.ITEM_SLOT, passiveLocation, EntityLocation.zero(), slot, 1000L);
 		
 		// Inject the cuboid so that the ServerStateManager will see it coming back from the loader.
 		CuboidData nearCuboid = CuboidGenerator.createFilledCuboid(near.newLocation.getBlockLocation().getCuboidAddress(), ENV.special.AIR);
@@ -1278,8 +1278,8 @@ public class TestServerStateManager
 		Item stoneItem = ENV.items.getItemById("op.stone");
 		Items stack = new Items(stoneItem, 3);
 		ItemSlot slot = ItemSlot.fromStack(stack);
-		PassiveEntity passiveNear = new PassiveEntity(passiveNearId, PassiveType.ITEM_SLOT, passiveNearLocation, new EntityLocation(0.0f, 0.0f, 0.0f), slot, 1000L);
-		PassiveEntity passiveFar = new PassiveEntity(passiveFarId, PassiveType.ITEM_SLOT, passiveFarLocation, new EntityLocation(0.0f, 0.0f, 0.0f), slot, 1000L);
+		PassiveEntity passiveNear = new PassiveEntity(passiveNearId, PassiveType.ITEM_SLOT, passiveNearLocation, EntityLocation.zero(), slot, 1000L);
+		PassiveEntity passiveFar = new PassiveEntity(passiveFarId, PassiveType.ITEM_SLOT, passiveFarLocation, EntityLocation.zero(), slot, 1000L);
 		
 		// Inject the cuboids so that the ServerStateManager will see it coming back from the loader.
 		CuboidData nearCuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 2, 0), ENV.special.AIR);
@@ -1517,7 +1517,7 @@ public class TestServerStateManager
 		{
 			EntityLocation location0 = new EntityLocation(5.0f, 5.0f, 0.0f);
 			EntityLocation location1 = new EntityLocation(4.0f, 4.0f, 0.0f);
-			EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+			EntityLocation velocity = EntityLocation.zero();
 			
 			CreatureEntity creature0 = new CreatureEntity(creatureId, COW, location0, velocity, (byte)0, (byte)0, (byte)1, (byte)100
 				, COW.extension().buildDefaultExtendedData(0L)
@@ -1637,7 +1637,7 @@ public class TestServerStateManager
 					CreatureEntity creature = new CreatureEntity(_nextCreatureId
 						, COW
 						, creatureLocation
-						, new EntityLocation(0.0f, 0.0f, 0.0f)
+						, EntityLocation.zero()
 						, (byte)0
 						, (byte)0
 						, (byte)100
@@ -1651,7 +1651,7 @@ public class TestServerStateManager
 					PassiveEntity passive = new PassiveEntity(_nextPassiveId
 						, PassiveType.ITEM_SLOT
 						, passiveLocation
-						, new EntityLocation(0.0f, 0.0f, 0.0f)
+						, EntityLocation.zero()
 						, slot
 						, 1000L
 					);
@@ -1669,7 +1669,7 @@ public class TestServerStateManager
 				{
 					EntityLocation location = new EntityLocation(0.0f, _nextY, 0.0f);
 					_nextY += 10.0f;
-					EntityLocation spawn = new EntityLocation(0.0f, 0.0f, 0.0f);
+					EntityLocation spawn = EntityLocation.zero();
 					Entity entity = MutableEntity.createWithLocation(id, location, spawn).freeze();
 					SuspendedEntity suspended = new SuspendedEntity(entity, List.of());
 					out_loadedEntities.add(suspended);

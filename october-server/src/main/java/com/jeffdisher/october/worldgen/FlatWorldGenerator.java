@@ -187,6 +187,6 @@ public class FlatWorldGenerator implements IWorldGenerator
 	@Override
 	public EntityLocation getDefaultSpawnLocation()
 	{
-		return new EntityLocation(0.0f, 0.0f, 0.0f);
+		return EntityLocation.zero();
 	}
 }

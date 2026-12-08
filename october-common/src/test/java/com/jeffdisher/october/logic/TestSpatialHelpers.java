@@ -55,7 +55,7 @@ public class TestSpatialHelpers
 	public void canExistInAir()
 	{
 		// Just ask if they can exist when only air is present.
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
 		TickProcessingContext.IBlockFetcher blockTypeReader = ContextBuilder.buildSingleFetcher(cuboid);
 		ViscosityReader reader = new ViscosityReader(ENV, blockTypeReader);
@@ -67,7 +67,7 @@ public class TestSpatialHelpers
 	public void cantExistInStone()
 	{
 		// Just ask if they can exist when only stone is present.
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), STONE);
 		TickProcessingContext.IBlockFetcher blockTypeReader = ContextBuilder.buildSingleFetcher(cuboid);
 		ViscosityReader reader = new ViscosityReader(ENV, blockTypeReader);
@@ -91,7 +91,7 @@ public class TestSpatialHelpers
 	public void canStandInStone()
 	{
 		// Just ask if they can stand when only stone is present (as this doesn't check the blocks they occupy).
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), STONE);
 		TickProcessingContext.IBlockFetcher blockTypeReader = ContextBuilder.buildSingleFetcher(cuboid);
 		ViscosityReader reader = new ViscosityReader(ENV, blockTypeReader);
@@ -192,7 +192,7 @@ public class TestSpatialHelpers
 		CreatureEntity creature = new CreatureEntity(-1
 			, COW
 			, targetLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, (byte)50
@@ -226,12 +226,12 @@ public class TestSpatialHelpers
 	@Test
 	public void ballisticVector()
 	{
-		Assert.assertEquals(new EntityLocation(0.0f, 9.95f, 0.98f), SpatialHelpers.getBallisticVector(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(0.0f, 2.0f, 0.0f), 10.0f));
-		Assert.assertEquals(new EntityLocation(0.0f, -9.95f, 0.98f), SpatialHelpers.getBallisticVector(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(0.0f, -2.0f, 0.0f), 10.0f));
-		Assert.assertEquals(new EntityLocation(0.0f, 7.74f, 6.33f), SpatialHelpers.getBallisticVector(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(0.0f, 10.0f, 0.0f), 10.0f));
-		Assert.assertEquals(null, SpatialHelpers.getBallisticVector(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(0.0f, 10.0f, 5.0f), 10.0f));
-		Assert.assertEquals(new EntityLocation(0.0f, 10.0f, -0.1f), SpatialHelpers.getBallisticVector(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(0.0f, 10.0f, -5.0f), 10.0f));
-		Assert.assertEquals(new EntityLocation(4.46f, 4.46f, 7.76f), SpatialHelpers.getBallisticVector(new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(3.0f, 3.0f, 3.0f), 10.0f));
+		Assert.assertEquals(new EntityLocation(0.0f, 9.95f, 0.98f), SpatialHelpers.getBallisticVector(EntityLocation.zero(), new EntityLocation(0.0f, 2.0f, 0.0f), 10.0f));
+		Assert.assertEquals(new EntityLocation(0.0f, -9.95f, 0.98f), SpatialHelpers.getBallisticVector(EntityLocation.zero(), new EntityLocation(0.0f, -2.0f, 0.0f), 10.0f));
+		Assert.assertEquals(new EntityLocation(0.0f, 7.74f, 6.33f), SpatialHelpers.getBallisticVector(EntityLocation.zero(), new EntityLocation(0.0f, 10.0f, 0.0f), 10.0f));
+		Assert.assertEquals(null, SpatialHelpers.getBallisticVector(EntityLocation.zero(), new EntityLocation(0.0f, 10.0f, 5.0f), 10.0f));
+		Assert.assertEquals(new EntityLocation(0.0f, 10.0f, -0.1f), SpatialHelpers.getBallisticVector(EntityLocation.zero(), new EntityLocation(0.0f, 10.0f, -5.0f), 10.0f));
+		Assert.assertEquals(new EntityLocation(4.46f, 4.46f, 7.76f), SpatialHelpers.getBallisticVector(EntityLocation.zero(), new EntityLocation(3.0f, 3.0f, 3.0f), 10.0f));
 	}
 
 	@Test

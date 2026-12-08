@@ -89,7 +89,7 @@ public class EntitySubActionTravelViaBlock implements IEntitySubAction<IMutableP
 		if (null != newLocation)
 		{
 			newEntity.setLocation(newLocation);
-			newEntity.setVelocityVector(new EntityLocation(0.0f, 0.0f, 0.0f));
+			newEntity.setVelocityVector(EntityLocation.zero());
 			newEntity.setLastSpecialActionMillis(context.currentTickTimeMillis);
 			didApply = true;
 		}

@@ -2421,7 +2421,7 @@ public class TestCommonMutations
 		mutable.newLocation = new EntityLocation(4.9f, 5.8f, 6.5f);
 		CreatureEntity creature = CreatureEntity.create(creatureId, ENV.creatures.getTypeById("op.cow"), new EntityLocation(4.9f, 5.8f, 6.5f), 1000L);
 		ItemSlot itemSlot = ItemSlot.fromStack(new Items(STONE_ITEM, 2));
-		PassiveEntity passive = new PassiveEntity(passiveId, PassiveType.ITEM_SLOT, new EntityLocation(5.1f, 6.2f, 7.4f), new EntityLocation(0.0f, 0.0f, 0.0f), itemSlot, 1000L);
+		PassiveEntity passive = new PassiveEntity(passiveId, PassiveType.ITEM_SLOT, new EntityLocation(5.1f, 6.2f, 7.4f), EntityLocation.zero(), itemSlot, 1000L);
 		
 		LazyEntityIndex entityIndex = new LazyEntityIndex(Map.of(playerId, mutable.freeze()), Map.of(creature.id(), creature));
 		LazyPassiveIndex passiveIndex = new LazyPassiveIndex(Map.of(passive.id(), passive));
@@ -2675,7 +2675,7 @@ public class TestCommonMutations
 			.passive((PassiveType type, EntityLocation location, EntityLocation velocity, Object extendedData) -> {
 				Assert.assertEquals(PassiveType.ITEM_SLOT, type);
 				Assert.assertEquals(target, location.getBlockLocation());
-				Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), velocity);
+				Assert.assertEquals(EntityLocation.zero(), velocity);
 				out_slots.add((ItemSlot) extendedData);
 			})
 			.finish()

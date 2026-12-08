@@ -145,7 +145,7 @@ public class PassiveSynth_ProjectileArrow
 					// We only do this 1/4 of the time.
 					if (0 == context.randomInt.applyAsInt(DROP_FRACTION))
 					{
-						EntityLocation stillVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+						EntityLocation stillVelocity = EntityLocation.zero();
 						ItemSlot stack = ItemSlot.fromStack(new Items(env.special.itemArrow, 1));
 						context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, finalLocation, stillVelocity, stack);
 					}

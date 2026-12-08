@@ -2587,7 +2587,7 @@ public class TestSpeculativeProjection
 		PartialPassive startPassive = new PartialPassive(1
 			, PassiveType.ITEM_SLOT
 			, new EntityLocation(1.2f, -4.5f, 7.9f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, ItemSlot.fromStack(stack)
 		);
 		long currentTimeMillis = 1L;
@@ -2900,7 +2900,7 @@ public class TestSpeculativeProjection
 		long commit = projector.applyLocalChange(lookAround, currentTimeMillis);
 		Assert.assertEquals(1L, commit);
 		Assert.assertEquals(new EntityLocation(1.0f, 1.4f, 0.0f), listener.thisEntityState.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntityState.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntityState.velocity());
 		
 		// Apply a velocity change from the server and see what this changes.
 		Entity previous = localEntity;
@@ -2925,7 +2925,7 @@ public class TestSpeculativeProjection
 		);
 		Assert.assertEquals(1, remaining);
 		Assert.assertEquals(new EntityLocation(1.18f, 1.36f, 0.0f), listener.thisEntityState.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntityState.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntityState.velocity());
 	}
 
 	@Test
@@ -3195,7 +3195,7 @@ public class TestSpeculativeProjection
 		CreatureEntity creature1 = CreatureEntity.create(-1, ORC, new EntityLocation(5.0f, 5.0f, 0.0f), 0L);
 		CreatureEntity creature0 = CreatureEntity.create(-1, ORC, new EntityLocation(5.2f, 5.2f, 0.0f), 0L);
 		
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		ItemSlot slot = ItemSlot.fromStack(new Items(STONE_ITEM, 5));
 		PassiveEntity passive1 = new PassiveEntity(1
 			, PassiveType.ITEM_SLOT

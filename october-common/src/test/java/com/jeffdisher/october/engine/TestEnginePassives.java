@@ -68,13 +68,13 @@ public class TestEnginePassives
 	public void doNothing()
 	{
 		int passiveId = 1;
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		ItemSlot slot = ItemSlot.fromStack(new Items(STONE_ITEM, 2));
 		long lastAliveMillis = PassiveType.ITEM_SLOT_DESPAWN_MILLIS + 1L;
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);
@@ -96,7 +96,7 @@ public class TestEnginePassives
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);
@@ -114,13 +114,13 @@ public class TestEnginePassives
 	public void despawn()
 	{
 		int passiveId = 1;
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		ItemSlot slot = ItemSlot.fromStack(new Items(STONE_ITEM, 2));
 		long lastAliveMillis = PassiveType.ITEM_SLOT_DESPAWN_MILLIS - 1L;
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);
@@ -136,13 +136,13 @@ public class TestEnginePassives
 	public void pickedUp()
 	{
 		int passiveId = 2;
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		ItemSlot slot = ItemSlot.fromStack(new Items(STONE_ITEM, 2));
 		long lastAliveMillis = PassiveType.ITEM_SLOT_DESPAWN_MILLIS + 1L;
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);
@@ -189,13 +189,13 @@ public class TestEnginePassives
 	public void failPickedUp()
 	{
 		int passiveId = 1;
-		EntityLocation location = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location = EntityLocation.zero();
 		ItemSlot slot = ItemSlot.fromStack(new Items(STONE_ITEM, 2));
 		long lastAliveMillis = PassiveType.ITEM_SLOT_DESPAWN_MILLIS + 1L;
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);
@@ -232,7 +232,7 @@ public class TestEnginePassives
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);
@@ -256,7 +256,7 @@ public class TestEnginePassives
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);
@@ -265,7 +265,7 @@ public class TestEnginePassives
 		EntityCollection entityCollection = EntityCollection.emptyCollection();
 		
 		PassiveEntity result = EnginePassives.processOneCreature(context, entityCollection, passive, List.of());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), result.location());
+		Assert.assertEquals(EntityLocation.zero(), result.location());
 	}
 
 	@Test
@@ -278,7 +278,7 @@ public class TestEnginePassives
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, passiveLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);
@@ -348,7 +348,7 @@ public class TestEnginePassives
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.FALLING_BLOCK
 			, passiveLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, STONE
 			, lastAliveMillis
 		);
@@ -402,7 +402,7 @@ public class TestEnginePassives
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, passiveLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);
@@ -437,7 +437,7 @@ public class TestEnginePassives
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.FALLING_BLOCK
 			, passiveLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, STONE
 			, lastAliveMillis
 		);
@@ -496,7 +496,7 @@ public class TestEnginePassives
 		Assert.assertEquals(7, ticks);
 		Assert.assertEquals(PassiveType.ITEM_SLOT, out[0].type());
 		Assert.assertEquals(new EntityLocation(16.02f, -10.88f, 0.0f), out[0].location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), out[0].velocity());
+		Assert.assertEquals(EntityLocation.zero(), out[0].velocity());
 	}
 
 	@Test
@@ -562,7 +562,7 @@ public class TestEnginePassives
 		PassiveEntity passive = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, slot
 			, lastAliveMillis
 		);

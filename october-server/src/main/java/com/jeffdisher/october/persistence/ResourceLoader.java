@@ -48,7 +48,7 @@ public class ResourceLoader
 
 	// Defaults for entity creation.
 	public static final EntityVolume ENTITY_DEFAULT_VOLUME = new EntityVolume(1.8f, 0.5f);
-	public static final EntityLocation ENTITY_DEFAULT_LOCATION = new EntityLocation(0.0f, 0.0f, 0.0f);
+	public static final EntityLocation ENTITY_DEFAULT_LOCATION = EntityLocation.zero();
 	public static final float ENTITY_DEFAULT_BLOCKS_PER_TICK_SPEED = 0.5f;
 
 	private final File _entityDirectory;

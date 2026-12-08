@@ -105,7 +105,7 @@ public class TestMovementAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(entity.location(), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		currentTimeMillis += 60L;
 		out = accumulator.stand(currentTimeMillis);
 		Assert.assertNotNull(out);
@@ -140,7 +140,7 @@ public class TestMovementAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.0f, 0.2f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		currentTimeMillis += 60L;
 		out = accumulator.walk(currentTimeMillis, RelativeDirection.FORWARD, false);
 		Assert.assertNotNull(out);
@@ -149,7 +149,7 @@ public class TestMovementAccumulator
 		
 		entity = _applyToEntity(millisPerTick, currentTimeMillis, List.of(airCuboid, stoneCuboid), entity, out, commonCache, listener);
 		Assert.assertEquals(new EntityLocation(0.0f, 0.4f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.0f, 0.44f, 0.0f), listener.thisEntity.location());
 		// Motion too little to detect collision.
@@ -261,8 +261,8 @@ public class TestMovementAccumulator
 		currentTimeMillis += millisPerMove;
 		EntityActionSimpleMove<IMutablePlayerEntity> out = accumulator.stand(currentTimeMillis);
 		Assert.assertNull(out);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.location());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, -0.04f), listener.thisEntity.location());
 		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, -0.59f), listener.thisEntity.velocity());
@@ -503,18 +503,18 @@ public class TestMovementAccumulator
 		currentTimeMillis += millisPerMove;
 		EntityActionSimpleMove<IMutablePlayerEntity> out = accumulator.stand(currentTimeMillis);
 		Assert.assertNull(out);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.location());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.location());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		
 		// Run the second move and show nothing emitted.
 		currentTimeMillis += millisPerMove;
 		out = accumulator.stand(currentTimeMillis);
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.location());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.location());
 		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, -0.2f), listener.thisEntity.velocity());
 		
 		// Run a third to see that the collision rounding error goes away.
@@ -522,7 +522,7 @@ public class TestMovementAccumulator
 		out = accumulator.stand(currentTimeMillis);
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.location());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.location());
 		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, -0.2f), listener.thisEntity.velocity());
 	}
 
@@ -552,7 +552,7 @@ public class TestMovementAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.0f, 0.2f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		// We spill by only 1 ms since that will cause any movement to round down while the velocity is still set.
 		currentTimeMillis += 51L;
 		out = accumulator.walk(currentTimeMillis, RelativeDirection.FORWARD, false);
@@ -561,7 +561,7 @@ public class TestMovementAccumulator
 		
 		entity = _applyToEntity(millisPerTick, currentTimeMillis, List.of(airCuboid, stoneCuboid), entity, out, commonCache, listener);
 		Assert.assertEquals(new EntityLocation(0.0f, 0.4f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.0f, 0.4f, 0.0f), listener.thisEntity.location());
 		// Motion too little to detect collision.
@@ -863,7 +863,7 @@ public class TestMovementAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.0f, 0.4f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		currentTimeMillis += 60L;
 		out = accumulator.walk(currentTimeMillis, RelativeDirection.FORWARD, false);
 		Assert.assertNotNull(out);
@@ -871,7 +871,7 @@ public class TestMovementAccumulator
 		
 		entity = _applyToEntity(millisPerTick, currentTimeMillis, List.of(airCuboid, stoneCuboid), entity, out, commonCache, listener);
 		Assert.assertEquals(new EntityLocation(0.0f, 0.6f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.0f, 0.64f, 0.0f), listener.thisEntity.location());
 		// Motion too little to detect collision.
@@ -907,7 +907,7 @@ public class TestMovementAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(5.8f, 5.9f, 6.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		currentTimeMillis += 60L;
 		out = accumulator.sneak(currentTimeMillis, RelativeDirection.FORWARD);
 		Assert.assertNotNull(out);
@@ -916,7 +916,7 @@ public class TestMovementAccumulator
 		// We should see that the sneak didn't move us, this time, since we would have fallen off.
 		entity = _applyToEntity(millisPerTick, currentTimeMillis, List.of(cuboid), entity, out, commonCache, listener);
 		Assert.assertEquals(new EntityLocation(5.8f, 5.9f, 6.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(5.8f, 5.9f, 6.0f), listener.thisEntity.location());
 		// Motion too little to detect collision.
@@ -1080,7 +1080,7 @@ public class TestMovementAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(2.0f, 2.0f, -0.2f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		
 		// Since we are stuck, we also won't generate a move, since it won't change anything (unless there is a sub-action).
 		currentTimeMillis += 90L;
@@ -1088,10 +1088,10 @@ public class TestMovementAccumulator
 		Assert.assertNotNull(out);
 		entity = _applyToEntity(millisPerTick, currentTimeMillis, List.of(airCuboid, stoneCuboid), entity, out, commonCache, listener);
 		Assert.assertEquals(new EntityLocation(2.0f, 2.4f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(2.0f, 2.56f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 	}
 
 	@Test
@@ -1122,7 +1122,7 @@ public class TestMovementAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(2.0f, 2.0f, -0.5f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		
 		// Since we are stuck, we also won't generate a move, since it won't change anything (unless there is a sub-action).
 		currentTimeMillis += 90L;
@@ -1141,11 +1141,11 @@ public class TestMovementAccumulator
 		
 		entity = _applyToEntity(millisPerTick, currentTimeMillis, List.of(airCuboid, stoneCuboid), entity, out, commonCache, listener);
 		Assert.assertEquals(new EntityLocation(2.0f, 2.0f, -0.5f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(2.0f, 2.0f, -0.5f), listener.thisEntity.location());
 		// Motion too little to detect collision.
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 	}
 
 	@Test
@@ -1173,7 +1173,7 @@ public class TestMovementAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.11f, 0.11f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		currentTimeMillis += 60L;
 		out = accumulator.walk(currentTimeMillis, RelativeDirection.FORWARD, false);
 		Assert.assertNotNull(out);
@@ -1182,7 +1182,7 @@ public class TestMovementAccumulator
 		
 		entity = _applyToEntity(millisPerTick, currentTimeMillis, List.of(airCuboid, stoneCuboid), entity, out, commonCache, listener);
 		Assert.assertEquals(new EntityLocation(0.11f, 0.31f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.11f, 0.35f, 0.0f), listener.thisEntity.location());
 		// Motion too little to detect collision.
@@ -1194,7 +1194,7 @@ public class TestMovementAccumulator
 		Assert.assertNull(out);
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.11f, 0.23f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		currentTimeMillis += 60L;
 		out = accumulator.walk(currentTimeMillis, RelativeDirection.BACKWARD_LEFT, false);
 		Assert.assertNotNull(out);
@@ -1203,7 +1203,7 @@ public class TestMovementAccumulator
 		
 		entity = _applyToEntity(millisPerTick, currentTimeMillis, List.of(airCuboid, stoneCuboid), entity, out, commonCache, listener);
 		Assert.assertEquals(new EntityLocation(0.04f, 0.16f, 0.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(0.01f, 0.13f, 0.0f), listener.thisEntity.location());
 		// Motion too little to detect collision.
@@ -1334,7 +1334,7 @@ public class TestMovementAccumulator
 		EntityActionSimpleMove<IMutablePlayerEntity> out = accumulator.stand(currentTimeMillis);
 		Assert.assertNull(out);
 		Assert.assertEquals(new EntityLocation(5.8f, 5.8f, 30.0f), listener.thisEntity.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), listener.thisEntity.velocity());
+		Assert.assertEquals(EntityLocation.zero(), listener.thisEntity.velocity());
 		accumulator.applyLocalAccumulation();
 		Assert.assertEquals(new EntityLocation(5.8f, 5.8f, 29.96f), listener.thisEntity.location());
 		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, -0.59f), listener.thisEntity.velocity());

@@ -140,12 +140,12 @@ public class TestEntityActionSimpleMove
 		
 		Assert.assertTrue(new EntityActionSimpleMove<>(0.0f, 0.0f, EntityActionSimpleMove.Intensity.STANDING, (byte)0, (byte)0, null).applyChange(context, newEntity));
 		Assert.assertEquals(new EntityLocation(10.0f, 10.0f, 11.0f), newEntity.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), newEntity.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), newEntity.newVelocity);
 		
 		Assert.assertFalse(new EntityActionSimpleMove<>(0.4f, 0.0f, EntityActionSimpleMove.Intensity.STANDING, (byte)0, (byte)0, null).applyChange(context, newEntity));
 		Assert.assertTrue(new EntityActionSimpleMove<>(0.4f, 0.0f, EntityActionSimpleMove.Intensity.WALKING, (byte)0, (byte)0, null).applyChange(context, newEntity));
 		Assert.assertEquals(new EntityLocation(10.4f, 10.0f, 11.0f), newEntity.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), newEntity.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), newEntity.newVelocity);
 		
 		Assert.assertTrue(new EntityActionSimpleMove<>(0.4f, 0.0f, EntityActionSimpleMove.Intensity.WALKING, (byte)0, (byte)0, new EntitySubActionJump<>()).applyChange(context, newEntity));
 		Assert.assertEquals(new EntityLocation(10.8f, 10.0f, 11.49f), newEntity.newLocation);
@@ -170,7 +170,7 @@ public class TestEntityActionSimpleMove
 		
 		Assert.assertTrue(new EntityActionSimpleMove<>(0.0f, 0.0f, EntityActionSimpleMove.Intensity.STANDING, (byte)0, (byte)0, null).applyChange(context, newEntity));
 		Assert.assertEquals(new EntityLocation(11.8f, 10.0f, 12.47f), newEntity.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), newEntity.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), newEntity.newVelocity);
 		
 		Assert.assertTrue(new EntityActionSimpleMove<>(0.0f, 0.0f, EntityActionSimpleMove.Intensity.STANDING, (byte)0, (byte)0, null).applyChange(context, newEntity));
 		Assert.assertEquals(new EntityLocation(11.8f, 10.0f, 12.37f), newEntity.newLocation);
@@ -263,7 +263,7 @@ public class TestEntityActionSimpleMove
 		boolean didApply = action.applyChange(context, newEntity);
 		Assert.assertTrue(didApply);
 		Assert.assertEquals(new EntityLocation(0.85f, 0.85f, 0.0f), newEntity.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), newEntity.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), newEntity.newVelocity);
 	}
 
 	@Test
@@ -289,7 +289,7 @@ public class TestEntityActionSimpleMove
 		boolean didApply = action.applyChange(context, newEntity);
 		Assert.assertTrue(didApply);
 		Assert.assertEquals(newLocation, newEntity.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), newEntity.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), newEntity.newVelocity);
 		Assert.assertEquals(EntityActionPeriodic.ENERGY_COST_PER_TICK_RUNNING, newEntity.newEnergyDeficit);
 		Assert.assertEquals(5, newEntity.newYaw);
 		Assert.assertEquals(6, newEntity.newPitch);
@@ -304,8 +304,8 @@ public class TestEntityActionSimpleMove
 		TickProcessingContext context = _createSingleCuboidContext(cuboid);
 		
 		EntityLocation start = new EntityLocation(5.0f, 6.0f, 1.0f);
-		EntityLocation startingVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
-		EntityLocation environmentalVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation startingVelocity = EntityLocation.zero();
+		EntityLocation environmentalVelocity = EntityLocation.zero();
 		float startingViscosity = 0.0f;
 		EntityLocation targetBase = new EntityLocation(2.0f, 2.0f, 1.0f);
 		float walkingBlocksPerSecond = COW.blocksPerSecond();
@@ -354,7 +354,7 @@ public class TestEntityActionSimpleMove
 		Assert.assertEquals(109, creature.newYaw);
 		
 		// Show how we handle short distances.
-		environmentalVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		environmentalVelocity = EntityLocation.zero();
 		targetBase = new EntityLocation(4.98f, 6.05f, 1.0f);
 		move = EntityActionSimpleMove.moveTowardTarget(start
 			, startingVelocity
@@ -399,7 +399,7 @@ public class TestEntityActionSimpleMove
 		Assert.assertEquals(16, creature.newYaw);
 		
 		// Show the impact of viscosity (requires change of cuboid).
-		environmentalVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		environmentalVelocity = EntityLocation.zero();
 		startingViscosity = ENV.blocks.getViscosityFraction(WATER_SOURCE, false, false);
 		targetBase = new EntityLocation(2.0f, 2.0f, 1.0f);
 		move = EntityActionSimpleMove.moveTowardTarget(start
@@ -483,7 +483,7 @@ public class TestEntityActionSimpleMove
 		
 		EntityLocation start = new EntityLocation(5.0f, 6.0f, 1.4f);
 		EntityLocation startingVelocity = new EntityLocation(0.0f, 0.0f, -0.98f);
-		EntityLocation environmentalVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation environmentalVelocity = EntityLocation.zero();
 		float startingViscosity = 0.0f;
 		EntityLocation targetBase = new EntityLocation(2.0f, 2.0f, 1.0f);
 		float walkingBlocksPerSecond = COW.blocksPerSecond();
@@ -523,8 +523,8 @@ public class TestEntityActionSimpleMove
 		cuboid.setData15(AspectRegistry.BLOCK, startWater.getBlockLocation().getBlockAddress(), WATER_SOURCE.item().number());
 		TickProcessingContext context = _createSingleCuboidContext(cuboid);
 		
-		EntityLocation startingVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
-		EntityLocation environmentalVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation startingVelocity = EntityLocation.zero();
+		EntityLocation environmentalVelocity = EntityLocation.zero();
 		float walkingBlocksPerSecond = COW.blocksPerSecond();
 		boolean isFloating = COW.isFloating();
 		EntityActionSimpleMove.Intensity intensity = EntityActionSimpleMove.Intensity.WALKING;
@@ -597,7 +597,7 @@ public class TestEntityActionSimpleMove
 		
 		// Even though we collided, applying this should see the creature slide along the wall.
 		Assert.assertEquals(new EntityLocation(1.0f, 0.9f, 1.0f), newEntity.newLocation);
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), newEntity.newVelocity);
+		Assert.assertEquals(EntityLocation.zero(), newEntity.newVelocity);
 		Assert.assertEquals(EntityActionPeriodic.ENERGY_COST_PER_TICK_WALKING, newEntity.newEnergyDeficit);
 		Assert.assertEquals(5, newEntity.newYaw);
 		Assert.assertEquals(6, newEntity.newPitch);
@@ -626,8 +626,8 @@ public class TestEntityActionSimpleMove
 		boolean isFloating = ENV.creatures.PLAYER.isFloating();
 		
 		EntityActionSimpleMove<IMutablePlayerEntity> walkOnly = EntityActionSimpleMove.moveTowardTarget(oldLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
+			, EntityLocation.zero()
 			, 0.0f
 			, newLocation
 			, walkingBlocksPerSecond
@@ -644,8 +644,8 @@ public class TestEntityActionSimpleMove
 		Assert.assertEquals(oldLocation, result.location());
 		
 		EntityActionSimpleMove<IMutablePlayerEntity> walkAndStep = EntityActionSimpleMove.moveTowardTarget(oldLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
+			, EntityLocation.zero()
 			, 0.0f
 			, newLocation
 			, walkingBlocksPerSecond

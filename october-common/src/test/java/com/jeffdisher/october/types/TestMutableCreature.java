@@ -42,8 +42,8 @@ public class TestMutableCreature
 	{
 		CreatureEntity middle = new CreatureEntity(-1
 				, COW
-				, new EntityLocation(0.0f, 0.0f, 0.0f)
-				, new EntityLocation(0.0f, 0.0f, 0.0f)
+				, EntityLocation.zero()
+				, EntityLocation.zero()
 				, (byte)0
 				, (byte)0
 				, (byte)50
@@ -65,7 +65,7 @@ public class TestMutableCreature
 		EntityType cowBaby = ENV.creatures.getTypeById("op.cow_baby");
 		CreatureEntity input = CreatureEntity.create(-1
 			, cowBaby
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, 0L
 		);
 		Assert.assertEquals(cowBaby.maxHealth(), input.health());
@@ -85,7 +85,7 @@ public class TestMutableCreature
 	{
 		return CreatureEntity.create(-1
 				, COW
-				, new EntityLocation(0.0f, 0.0f, 0.0f)
+				, EntityLocation.zero()
 				, 0L
 		);
 	}

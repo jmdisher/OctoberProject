@@ -65,7 +65,7 @@ public class CreativeFlightAccumulator
 	{
 		Assert.assertTrue(currentTimeMillis > 0L);
 		
-		EntityLocation vector = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation vector = EntityLocation.zero();
 		EntityActionCreativeFlight toReturn = _commonMovement(currentTimeMillis, vector);
 		return toReturn;
 	}

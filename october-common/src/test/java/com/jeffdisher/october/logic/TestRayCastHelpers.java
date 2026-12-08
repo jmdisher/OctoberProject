@@ -190,7 +190,7 @@ public class TestRayCastHelpers
 		id = RayCastHelpers.findFirstCollisionInCollection(ENV, new EntityLocation(3.0f, 3.0f, 3.0f), new EntityLocation(5.0f, 5.0f, 5.0f), collection);
 		Assert.assertEquals(0, id);
 		
-		id = RayCastHelpers.findFirstCollisionInCollection(ENV, new EntityLocation(0.0f, 0.0f, 0.0f), new EntityLocation(5.0f, 5.0f, 5.0f), collection);
+		id = RayCastHelpers.findFirstCollisionInCollection(ENV, EntityLocation.zero(), new EntityLocation(5.0f, 5.0f, 5.0f), collection);
 		Assert.assertEquals(1, id);
 		
 		id = RayCastHelpers.findFirstCollisionInCollection(ENV, new EntityLocation(-5.0f, -5.0f, -5.0f), new EntityLocation(5.0f, 5.0f, 5.0f), collection);
@@ -205,7 +205,7 @@ public class TestRayCastHelpers
 	{
 		// We show that the intersection logic is directional, such that the intersection will only be considered when "entering" the player.
 		// Create some players in a collection and intersect 
-		Map<Integer, Entity> players = Map.of(1, _buildPlayer(1, new EntityLocation(0.0f, 0.0f, 0.0f))
+		Map<Integer, Entity> players = Map.of(1, _buildPlayer(1, EntityLocation.zero())
 		);
 		EntityCollection collection = EntityCollection.fromMaps(players, Map.of());
 		
@@ -306,7 +306,7 @@ public class TestRayCastHelpers
 			, ENV.creatures.PLAYER
 			, false
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, null

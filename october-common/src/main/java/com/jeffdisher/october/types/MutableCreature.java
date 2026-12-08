@@ -120,7 +120,7 @@ public class MutableCreature implements IMutableMinimalEntity
 		for (ItemSlot toDrop : dropped)
 		{
 			// Drop the drops as passives.
-			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, entityCentre, new EntityLocation(0.0f, 0.0f, 0.0f), toDrop);
+			context.passiveSpawner.spawnPassive(PassiveType.ITEM_SLOT, entityCentre, EntityLocation.zero(), toDrop);
 		}
 		this.newHealth = 0;
 	}

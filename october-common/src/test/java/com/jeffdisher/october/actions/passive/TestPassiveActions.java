@@ -61,7 +61,7 @@ public class TestPassiveActions
 		// Show that a passive item slot instance doesn't change when not moving.
 		int id = 1;
 		EntityLocation location = new EntityLocation(10.0f, 10.0f, 10.0f);
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		ItemSlot slot = ItemSlot.fromStack(new Items(STONE_ITEM, 5));
 		long createMillis = 1000L;
 		PassiveEntity start = new PassiveEntity(id, PassiveType.ITEM_SLOT, location, velocity, slot, createMillis);
@@ -81,7 +81,7 @@ public class TestPassiveActions
 		// Show an item slot passive which falls.
 		int id = 1;
 		EntityLocation location = new EntityLocation(10.0f, 10.0f, 10.0f);
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		ItemSlot slot = ItemSlot.fromStack(new Items(STONE_ITEM, 5));
 		long createMillis = 1000L;
 		PassiveEntity start = new PassiveEntity(id, PassiveType.ITEM_SLOT, location, velocity, slot, createMillis);
@@ -105,7 +105,7 @@ public class TestPassiveActions
 		// Show that a passive item slot instance despawns after a time.
 		int id = 1;
 		EntityLocation location = new EntityLocation(10.0f, 10.0f, 10.0f);
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		ItemSlot slot = ItemSlot.fromStack(new Items(STONE_ITEM, 5));
 		long createMillis = 1000L;
 		PassiveEntity start = new PassiveEntity(id, PassiveType.ITEM_SLOT, location, velocity, slot, createMillis);
@@ -128,7 +128,7 @@ public class TestPassiveActions
 		PassiveEntity stackIngot = new PassiveEntity(passiveId
 			, PassiveType.ITEM_SLOT
 			, new EntityLocation(5.0f, 5.0f, 5.0f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, ItemSlot.fromStack(new Items(STONE_ITEM, 2))
 			, 1000L
 		);
@@ -186,7 +186,7 @@ public class TestPassiveActions
 		// Show that a passive item slot instance despawns when in a block above a burning block.
 		int id = 1;
 		EntityLocation location = new EntityLocation(10.0f, 10.0f, 10.5f);
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		ItemSlot slot = ItemSlot.fromStack(new Items(STONE_ITEM, 5));
 		long createMillis = 1000L;
 		PassiveEntity start = new PassiveEntity(id, PassiveType.ITEM_SLOT, location, velocity, slot, createMillis);
@@ -231,7 +231,7 @@ public class TestPassiveActions
 		CreatureEntity creature = new CreatureEntity(-1
 			, ENV.creatures.getTypeById("op.cow")
 			, new EntityLocation(10.1f, 10.0f, 10.2f)
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, (byte)100
@@ -291,7 +291,7 @@ public class TestPassiveActions
 		Assert.assertNull(result);
 		Assert.assertEquals(PassiveType.ITEM_SLOT, out[0].type());
 		Assert.assertEquals(new EntityLocation(10.94f, 10.0f, 10.4f), out[0].location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), out[0].velocity());
+		Assert.assertEquals(EntityLocation.zero(), out[0].velocity());
 		Assert.assertEquals("op.arrow", ((ItemSlot)out[0].extendedData()).stack.type().id());
 	}
 
@@ -308,7 +308,7 @@ public class TestPassiveActions
 		CreatureEntity creature = new CreatureEntity(-1
 			, ENV.creatures.getTypeById("op.cow")
 			, targetLocation
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, (byte)100
@@ -368,7 +368,7 @@ public class TestPassiveActions
 		PassiveEntity result = PassiveSynth_ProjectileArrow.applyChange(context, EntityCollection.emptyCollection(), start);
 		Assert.assertNull(result);
 		Assert.assertEquals(new EntityLocation(22.62f, -18.69f, 0.0f), out[0].location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), out[0].velocity());
+		Assert.assertEquals(EntityLocation.zero(), out[0].velocity());
 	}
 
 	@Test
@@ -431,7 +431,7 @@ public class TestPassiveActions
 		}
 		Assert.assertEquals(43, steps);
 		Assert.assertEquals(new EntityLocation(5.0f, 5.0f, 0.0f), out[0].location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), out[0].velocity());
+		Assert.assertEquals(EntityLocation.zero(), out[0].velocity());
 	}
 
 

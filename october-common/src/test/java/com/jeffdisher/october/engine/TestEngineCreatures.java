@@ -99,7 +99,7 @@ public class TestEngineCreatures
 	@Test
 	public void singleChange()
 	{
-		CreatureEntity creature = CreatureEntity.create(-1, COW, new EntityLocation(0.0f, 0.0f, 0.0f), 0L);
+		CreatureEntity creature = CreatureEntity.create(-1, COW, EntityLocation.zero(), 0L);
 		_Events events = new _Events();
 		TickProcessingContext context = _createContextWithEvents(events);
 		int sourceId = 1;
@@ -118,7 +118,7 @@ public class TestEngineCreatures
 	@Test
 	public void killEntity()
 	{
-		CreatureEntity creature = CreatureEntity.create(-1, COW, new EntityLocation(0.0f, 0.0f, 0.0f), 0L);
+		CreatureEntity creature = CreatureEntity.create(-1, COW, EntityLocation.zero(), 0L);
 		IMutationBlock[] mutationHolder = new IMutationBlock[1];
 		CuboidData fakeCuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), STONE);
 		_Events events = new _Events();
@@ -189,7 +189,7 @@ public class TestEngineCreatures
 	@Test
 	public void decideOnMovement()
 	{
-		EntityLocation startLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation startLocation = EntityLocation.zero();
 		CreatureEntity creature = CreatureEntity.create(-1, COW, startLocation, 0L);
 		TickProcessingContext context = _createContext();
 		EngineCreatures.SingleCreatureResult result = EngineCreatures.processOneCreature(context
@@ -206,7 +206,7 @@ public class TestEngineCreatures
 	@Test
 	public void despawnOrcOnMovementDecision()
 	{
-		EntityLocation startLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation startLocation = EntityLocation.zero();
 		CreatureEntity creature = CreatureEntity.create(-1, ORC, startLocation, 0L);
 		TickProcessingContext context = _createContextWithOptions(Difficulty.PEACEFUL, null);
 		EngineCreatures.SingleCreatureResult result = EngineCreatures.processOneCreature(context
@@ -222,7 +222,7 @@ public class TestEngineCreatures
 	public void startNextStep()
 	{
 		EntityLocation startLocation = new EntityLocation(0.0f, 1.0f, 0.0f);
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		PathLocation pathBase = PathLocation.test_raw(new AbsoluteLocation(0, 1, 0), 0, 0, 0);
 		CreatureEntity.IMovementPlan movementPlan = new PlanNoTarget(List.of(pathBase
 				, pathBase.getRelative(0, 0, 1)
@@ -306,7 +306,7 @@ public class TestEngineCreatures
 	public void moveAfterJump()
 	{
 		EntityLocation startLocation = new EntityLocation(0.0f, 0.0f, 1.2f);
-		EntityLocation velocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation velocity = EntityLocation.zero();
 		PathLocation pathBase = PathLocation.forEntityBase(startLocation);
 		CreatureEntity.IMovementPlan movementPlan = new PlanNoTarget(List.of(pathBase
 				, pathBase.getRelative(0, 1, 0)
@@ -370,7 +370,7 @@ public class TestEngineCreatures
 	@Test
 	public void resetPlanOnDamage()
 	{
-		EntityLocation startLocation = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation startLocation = EntityLocation.zero();
 		byte startHealth = COW.maxHealth();
 		CreatureEntity creature = CreatureEntity.create(-1, COW, startLocation, 0L);
 		_Events events = new _Events();
@@ -540,7 +540,7 @@ public class TestEngineCreatures
 	{
 		// Create 2 cows close to each other, feed both of them, and observe the messages related to how they breed.
 		CreatureIdAssigner idAssigner = new CreatureIdAssigner();
-		EntityLocation location1 = new EntityLocation(0.0f, 0.0f, 0.0f);
+		EntityLocation location1 = EntityLocation.zero();
 		EntityLocation location2 = new EntityLocation(1.9f, 0.0f, 0.0f);
 		EntityLocation playerLocation = new EntityLocation(0.5f, 0.5f, 0.0f);
 		Item wheat_item = ENV.items.getItemById("op.wheat_item");
@@ -748,7 +748,7 @@ public class TestEngineCreatures
 		
 		// By this point we should be on the ground, in the right block, with no plan.
 		Assert.assertEquals(new EntityLocation(7.0f, 8.0f, 2.0f), updated.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), updated.velocity());
+		Assert.assertEquals(EntityLocation.zero(), updated.velocity());
 		Assert.assertTrue(updated.ephemeral().movementPlan() instanceof NearToTarget);
 		Assert.assertEquals(player.id(), updated.ephemeral().movementPlan().targetEntityId());
 	}
@@ -896,7 +896,7 @@ public class TestEngineCreatures
 		creature = result.updatedEntity();
 		
 		Assert.assertEquals(new EntityLocation(16.8f, 16.8f, 16.0f), creature.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), creature.velocity());
+		Assert.assertEquals(EntityLocation.zero(), creature.velocity());
 		Assert.assertEquals((byte)37, creature.health());
 	}
 
@@ -1043,7 +1043,7 @@ public class TestEngineCreatures
 		);
 		
 		CreatureEntity updated = result.updatedEntity();
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), updated.location());
+		Assert.assertEquals(EntityLocation.zero(), updated.location());
 	}
 
 	@Test
@@ -1076,14 +1076,14 @@ public class TestEngineCreatures
 		
 		CreatureEntity updated = result.updatedEntity();
 		Assert.assertEquals(new EntityLocation(0.85f, 0.85f, 0.0f), updated.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), updated.velocity());
+		Assert.assertEquals(EntityLocation.zero(), updated.velocity());
 	}
 
 	@Test
 	public void killSkeleton()
 	{
 		// Show that the skeleton can drop a non-stackable.
-		CreatureEntity creature = CreatureEntity.create(-1, ENV.creatures.getTypeById("op.skeleton"), new EntityLocation(0.0f, 0.0f, 0.0f), 0L);
+		CreatureEntity creature = CreatureEntity.create(-1, ENV.creatures.getTypeById("op.skeleton"), EntityLocation.zero(), 0L);
 		CuboidData airCuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
 		_Events events = new _Events();
 		PassiveEntity[] out = new PassiveEntity[1];
@@ -1129,7 +1129,7 @@ public class TestEngineCreatures
 	public void damageCooldown()
 	{
 		// Show that a creature can't take damage too soon after already taking damage.
-		CreatureEntity creature = CreatureEntity.create(-1, COW, new EntityLocation(0.0f, 0.0f, 0.0f), 0L);
+		CreatureEntity creature = CreatureEntity.create(-1, COW, EntityLocation.zero(), 0L);
 		_Events events = new _Events();
 		TickProcessingContext context = _createContextWithEvents(events);
 		int sourceId = 1;
@@ -1204,10 +1204,10 @@ public class TestEngineCreatures
 		}
 		
 		Assert.assertEquals(new EntityLocation(5.0f, 5.0f, 1.0f), orc.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), orc.velocity());
+		Assert.assertEquals(EntityLocation.zero(), orc.velocity());
 		Assert.assertEquals((byte)82, orc.health());
 		Assert.assertEquals(new EntityLocation(20.0f, 20.0f, 1.0f), chicken.location());
-		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 0.0f), chicken.velocity());
+		Assert.assertEquals(EntityLocation.zero(), chicken.velocity());
 		Assert.assertEquals((byte)100, chicken.health());
 	}
 
@@ -1318,7 +1318,7 @@ public class TestEngineCreatures
 			, ENV.creatures.PLAYER
 			, false
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, inventory

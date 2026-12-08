@@ -71,7 +71,7 @@ public class MutationBlockApplyGravity implements IMutationBlock
 					CommonBlockMutationHelpers.setEmptyBlock(env, context, _blockLocation, newBlock);
 					
 					// Create the falling block.
-					context.passiveSpawner.spawnPassive(PassiveType.FALLING_BLOCK, _blockLocation.toEntityLocation(), new EntityLocation(0.0f, 0.0f, 0.0f), thisBlock);
+					context.passiveSpawner.spawnPassive(PassiveType.FALLING_BLOCK, _blockLocation.toEntityLocation(), EntityLocation.zero(), thisBlock);
 				}
 			}
 		}

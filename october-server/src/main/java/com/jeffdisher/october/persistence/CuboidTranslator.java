@@ -386,7 +386,7 @@ public class CuboidTranslator
 					// This must be an empty inventory so convert its contents to passives.
 					PassiveType type = PassiveType.ITEM_SLOT;
 					EntityLocation passiveLocation = baseLocation.relativeForBlock(base).toEntityLocation();
-					EntityLocation passiveVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+					EntityLocation passiveVelocity = EntityLocation.zero();
 					for (Integer key : value.sortedKeys())
 					{
 						ItemSlot slot = value.getSlotForKey(key);

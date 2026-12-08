@@ -86,9 +86,7 @@ public class EntityActionCrawlOnSurface implements IEntityAction<MutableCreature
 		
 		// We must not be experiencing environmental movement.
 		EntityLocation envVector = EntityMovementHelpers.getEnvironmentalVector(env, context.previousBlockLookUp, newEntity.newLocation, volume);
-		Assert.assertTrue(0.0f == envVector.x());
-		Assert.assertTrue(0.0f == envVector.y());
-		Assert.assertTrue(0.0f == envVector.z());
+		Assert.assertTrue(envVector.isZero());
 		
 		// Make sure that we are on the requested surface.
 		ViscosityReader reader = new ViscosityReader(env, context.previousBlockLookUp);
@@ -100,7 +98,7 @@ public class EntityActionCrawlOnSurface implements IEntityAction<MutableCreature
 		
 		// Write-back the result.
 		newEntity.newLocation = newLocation;
-		newEntity.newVelocity = new EntityLocation(0.0f, 0.0f, 0.0f);
+		newEntity.newVelocity = EntityLocation.zero();
 		newEntity.setOrientation(_yaw, _pitch);
 		return true;
 	}

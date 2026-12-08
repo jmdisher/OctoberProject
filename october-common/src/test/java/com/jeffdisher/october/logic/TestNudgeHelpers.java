@@ -165,7 +165,7 @@ public class TestNudgeHelpers
 			, ENV.creatures.PLAYER
 			, false
 			, location
-			, new EntityLocation(0.0f, 0.0f, 0.0f)
+			, EntityLocation.zero()
 			, (byte)0
 			, (byte)0
 			, null

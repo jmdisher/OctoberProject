@@ -36,7 +36,7 @@ public class EntityActionOperatorSetLocation implements IEntityAction<IMutablePl
 	public boolean applyChange(TickProcessingContext context, IMutablePlayerEntity newEntity)
 	{
 		newEntity.setLocation(_location);
-		newEntity.setVelocityVector(new EntityLocation(0.0f, 0.0f, 0.0f));
+		newEntity.setVelocityVector(EntityLocation.zero());
 		return true;
 	}
 
