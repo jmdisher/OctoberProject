@@ -98,4 +98,5 @@ op.spider	Spider
 	action_distance	1.0
 	action_cooldown_millis	1000
 	drops	50	op.string
+	special_flags	crawls
 	extension	hostile_melee	3

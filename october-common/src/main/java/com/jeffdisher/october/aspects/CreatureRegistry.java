@@ -41,6 +41,7 @@ public class CreatureRegistry
 
 	// These are valid values for SUB_SPECIAL_FLAGS.
 	private static final String FLAG_FLOATS = "floats";
+	private static final String FLAG_CRAWLS = "crawls";
 
 	// These are the valid values for SUB_EXTENSION.
 	private static final String EXTENSION_NAME_LIVESTOCK = "livestock";
@@ -83,6 +84,7 @@ public class CreatureRegistry
 			private int _actionCooldownMillis = 0;
 			private DropChance[] _drops = null;
 			private boolean _isFloating = false;
+			private boolean _isCrawling = false;
 			private EntityType.IExtension _extension = null;
 			private boolean _canSpawnDynamically = false;
 			private boolean _isBreedable = false;
@@ -127,6 +129,7 @@ public class CreatureRegistry
 					, _volume
 					, _blocksPerSecond
 					, _isFloating
+					, _isCrawling
 					, _maxHealth
 					, _viewDistance
 					, _actionDistance
@@ -160,6 +163,8 @@ public class CreatureRegistry
 				_actionDistance = -1.0f;
 				_actionCooldownMillis = 0;
 				_drops = null;
+				_isFloating = false;
+				_isCrawling = false;
 				_extension = null;
 				_canSpawnDynamically = false;
 				_isBreedable = false;
@@ -245,6 +250,10 @@ public class CreatureRegistry
 						if (FLAG_FLOATS.equals(flag))
 						{
 							_isFloating = true;
+						}
+						else if (FLAG_CRAWLS.equals(flag))
+						{
+							_isCrawling = true;
 						}
 						else
 						{
@@ -425,6 +434,7 @@ public class CreatureRegistry
 			, "PLAYER"
 			, new EntityVolume(1.7f, 0.4f)
 			, 4.0f
+			, false
 			, false
 			, (byte)100
 			, 0.0f
