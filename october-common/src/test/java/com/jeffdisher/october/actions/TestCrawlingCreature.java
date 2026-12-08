@@ -135,6 +135,89 @@ public class TestCrawlingCreature
 		Assert.assertEquals(pitch, mutable.newPitch);
 	}
 
+	@Test
+	public void hangFromCeiling()
+	{
+		// This spider should be unmoved.
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		AbsoluteLocation floorBlock = new AbsoluteLocation(1, 2, 3);
+		cuboid.setData15(AspectRegistry.BLOCK, floorBlock.getBlockAddress(), STONE.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		EntityLocation base = floorBlock.toEntityLocation().getRelative(0.0f, 0.0f, -SPIDER.volume().height() - EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR);
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, base, 1000L));
+		
+		byte yaw = 1;
+		byte pitch = 2;
+		EntityActionHangOnSurface action = new EntityActionHangOnSurface(FacingDirection.UP
+			, yaw
+			, pitch
+		);
+		Assert.assertTrue(action.applyChange(context, mutable));
+		
+		Assert.assertEquals(base, mutable.newLocation);
+		Assert.assertEquals(yaw, mutable.newYaw);
+		Assert.assertEquals(pitch, mutable.newPitch);
+	}
+
+	@Test
+	public void hangFromMissingWall()
+	{
+		// We will not add the wall so the spider should fall.
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		AbsoluteLocation floorBlock = new AbsoluteLocation(5, 6, 7);
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		EntityLocation base = floorBlock.toEntityLocation().getRelative(0.0f, -SPIDER.volume().width() - EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR, 0.0f);
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, base, 1000L));
+		
+		float seconds = ((float)context.millisPerTick / 1000.0f);
+		float gravityVelocity = seconds * EntityMovementHelpers.GRAVITY_CHANGE_PER_SECOND;
+		float gravityDistance = seconds * gravityVelocity;
+		byte yaw = 1;
+		byte pitch = 2;
+		EntityActionHangOnSurface action = new EntityActionHangOnSurface(FacingDirection.NORTH
+			, yaw
+			, pitch
+		);
+		Assert.assertTrue(action.applyChange(context, mutable));
+		
+		Assert.assertEquals(base.getRelative(0.0f, 0.0f, gravityDistance), mutable.newLocation);
+		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, gravityVelocity), mutable.newVelocity);
+		Assert.assertEquals(yaw, mutable.newYaw);
+		Assert.assertEquals(pitch, mutable.newPitch);
+	}
+
+	@Test
+	public void hangOnGroundInWater()
+	{
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		CuboidGenerator.fillPlane(cuboid, (byte)0, STONE);
+		Block waterSource = ENV.blocks.fromItem(ENV.items.getItemById("op.water_source"));
+		AbsoluteLocation sourceBlock = new AbsoluteLocation(2, 2, 1);
+		AbsoluteLocation flowBlock = sourceBlock.getRelative(0, 1, 0);
+		cuboid.setData15(AspectRegistry.BLOCK, sourceBlock.getBlockAddress(), waterSource.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, flowBlock.getBlockAddress(), waterSource.item().number());
+		cuboid.setData7(AspectRegistry.BLOCK_DEFINED_BYTE, flowBlock.getBlockAddress(), (byte)1);
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		EntityLocation base = sourceBlock.toEntityLocation().getRelative(0.0f, 0.5f, 0.0f);
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, base, 1000L));
+		
+		byte yaw = 1;
+		byte pitch = 2;
+		EntityActionHangOnSurface action = new EntityActionHangOnSurface(FacingDirection.DOWN
+			, yaw
+			, pitch
+		);
+		Assert.assertTrue(action.applyChange(context, mutable));
+		
+		Assert.assertEquals(base.getRelative(0.0f, 0.05f, 0.0f), mutable.newLocation);
+		Assert.assertEquals(new EntityLocation(0.0f, 0.5f, 0.0f), mutable.newVelocity);
+		Assert.assertEquals(yaw, mutable.newYaw);
+		Assert.assertEquals(pitch, mutable.newPitch);
+	}
+
 
 	private static TickProcessingContext _contextForCuboid(CuboidData cuboid)
 	{
