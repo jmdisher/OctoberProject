@@ -218,6 +218,72 @@ public class TestCrawlingCreature
 		Assert.assertEquals(pitch, mutable.newPitch);
 	}
 
+	@Test
+	public void crawlOntoBlock()
+	{
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		AbsoluteLocation floorBlock = new AbsoluteLocation(5, 6, 7);
+		cuboid.setData15(AspectRegistry.BLOCK, floorBlock.getBlockAddress(), STONE.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		EntityLocation base = floorBlock.toEntityLocation().getRelative(0.0f
+			, -SPIDER.volume().width() - EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR
+			, 1.0f - EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR
+		);
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, base, 1000L));
+		
+		EntityLocation firstBaseLocation = base.getRelative(0.0f, 0.0f, EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR);
+		EntityLocation secondBaseLocation = firstBaseLocation.getRelative(0.0f, EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR, 0.0f);
+		byte yaw = 1;
+		byte pitch = 2;
+		EntityActionCrawlAroundCorner action = new EntityActionCrawlAroundCorner(firstBaseLocation
+			, FacingDirection.NORTH
+			, secondBaseLocation
+			, FacingDirection.DOWN
+			, yaw
+			, pitch
+		);
+		Assert.assertTrue(action.applyChange(context, mutable));
+		
+		Assert.assertEquals(secondBaseLocation, mutable.newLocation);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
+		Assert.assertEquals(yaw, mutable.newYaw);
+		Assert.assertEquals(pitch, mutable.newPitch);
+	}
+
+	@Test
+	public void crawlUnderBlock()
+	{
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		AbsoluteLocation floorBlock = new AbsoluteLocation(5, 6, 7);
+		cuboid.setData15(AspectRegistry.BLOCK, floorBlock.getBlockAddress(), STONE.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		EntityLocation base = floorBlock.toEntityLocation().getRelative(0.0f
+			, -SPIDER.volume().width() - EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR
+			, -SPIDER.volume().height()
+		);
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, base, 1000L));
+		
+		EntityLocation firstBaseLocation = base.getRelative(0.0f, 0.0f, -EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR);
+		EntityLocation secondBaseLocation = firstBaseLocation.getRelative(0.0f, EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR, 0.0f);
+		byte yaw = 1;
+		byte pitch = 2;
+		EntityActionCrawlAroundCorner action = new EntityActionCrawlAroundCorner(firstBaseLocation
+			, FacingDirection.NORTH
+			, secondBaseLocation
+			, FacingDirection.UP
+			, yaw
+			, pitch
+		);
+		Assert.assertTrue(action.applyChange(context, mutable));
+		
+		Assert.assertEquals(secondBaseLocation, mutable.newLocation);
+		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
+		Assert.assertEquals(yaw, mutable.newYaw);
+		Assert.assertEquals(pitch, mutable.newPitch);
+	}
+
 
 	private static TickProcessingContext _contextForCuboid(CuboidData cuboid)
 	{
