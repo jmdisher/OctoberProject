@@ -88,7 +88,7 @@ public class TestPathFinder
 	public void incline()
 	{
 		// The block location is the "base" of the block, much like the entity z is the base of the block where it is standing.
-		EntityLocation source = new EntityLocation(9.5f, 13.5f, 15.0f);
+		EntityLocation source = new EntityLocation(9.5f, 13.5f, 14.0f);
 		EntityLocation target = new EntityLocation(24.5f, 26.5f, 27.0f);
 		
 		short stoneNumber = STONE.item().number();
@@ -113,10 +113,39 @@ public class TestPathFinder
 		List<PathLocation> path = PathFinder.findPathWithLimit(navigator, source, target);
 		
 		// This is walking directly so the path should involve as many steps as difference in each axis (+1 for the start).
-		int xSteps = 21 + 9;
-		int ySteps = 13 + 13;
-		int zSteps = 10 + 14;
-		Assert.assertEquals(1 + xSteps + ySteps + zSteps, path.size());
+		int xSteps = 0;
+		int ySteps = 0;
+		int zSteps = 0;
+		for (int i = 1; i < path.size(); ++i)
+		{
+			PathLocation prev = path.get(i - 1);
+			PathLocation current = path.get(i);
+			FacingDirection direction = PathLocation.adjacentDirection(prev, current);
+			switch (direction)
+			{
+			case WEST:
+			case EAST:
+				xSteps += 1;
+				break;
+			case SOUTH:
+			case NORTH:
+				ySteps += 1;
+				break;
+			case DOWN:
+			case UP:
+				zSteps += 1;
+				break;
+			default:
+				Assert.fail();
+			}
+		}
+		int expectedX = PathLocation.PATH_PER_BLOCK * Math.round(target.x() - source.x());
+		int expectedY = PathLocation.PATH_PER_BLOCK * Math.round(target.y() - source.y());
+		int expectedZ = PathLocation.PATH_PER_BLOCK * Math.round(target.z() - source.z());
+		Assert.assertEquals(expectedX, xSteps);
+		Assert.assertEquals(expectedY, ySteps);
+		Assert.assertEquals(expectedZ, zSteps);
+		Assert.assertEquals(1 + expectedX + expectedY + expectedZ, path.size());
 	}
 
 	@Test
@@ -815,6 +844,165 @@ public class TestPathFinder
 		);
 		basePath = PathFinder.findPathWithLimit(navigator, source, target);
 		Assert.assertEquals(6, basePath.size());
+	}
+
+	@Test
+	public void crawlingFlatPlane()
+	{
+		// Similar to flatPlane test but using a crawling navigator.
+		EntityLocation source = new EntityLocation(-10.5f, -6.5f, 5.0f);
+		EntityLocation target = new EntityLocation(4.5f, 6.5f, 5.0f);
+		int floor = 4;
+		CuboidData cuboidNN = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(-1, -1, 0), ENV.special.AIR);
+		CuboidData cuboidNZ = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(-1, 0, 0), ENV.special.AIR);
+		CuboidData cuboidZN = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, -1, 0), ENV.special.AIR);
+		CuboidData cuboidZZ = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		CuboidGenerator.fillPlane(cuboidNN, (byte)floor, STONE);
+		CuboidGenerator.fillPlane(cuboidNZ, (byte)floor, STONE);
+		CuboidGenerator.fillPlane(cuboidZN, (byte)floor, STONE);
+		CuboidGenerator.fillPlane(cuboidZZ, (byte)floor, STONE);
+		
+		float limit = _getTestingDistance(source, target);
+		CrawlingNavigator navigator = new CrawlingNavigator(_createKindLookup(List.of(cuboidNN, cuboidNZ, cuboidZN, cuboidZZ))
+			, VOLUME
+			, limit
+		);
+		List<PathLocation> path = PathFinder.findPathWithLimit(navigator, source, target);
+		
+		// We expect to see 57 steps, since the source counts as a step.
+		int xSteps = 21 + 9;
+		int ySteps = 13 + 13;
+		Assert.assertEquals(1 + xSteps + ySteps, path.size());
+	}
+
+	@Test
+	public void crawlingIncline()
+	{
+		// Similar to incline test but using a crawling navigator.
+		EntityLocation source = new EntityLocation(9.5f, 13.5f, 14.0f);
+		EntityLocation target = new EntityLocation(24.5f, 26.5f, 27.0f);
+		
+		short stoneNumber = STONE.item().number();
+		CuboidData cuboidZZ = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		for (int x = 0; x < Encoding.CUBOID_EDGE_SIZE; ++x)
+		{
+			for (int y = 0; y < Encoding.CUBOID_EDGE_SIZE; ++y)
+			{
+				cuboidZZ.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(x, y, y), stoneNumber);
+			}
+		}
+		
+		float limit = _getTestingDistance(source, target);
+		CrawlingNavigator navigator = new CrawlingNavigator(_createKindLookup(List.of(cuboidZZ))
+			, VOLUME
+			, limit
+		);
+		List<PathLocation> path = PathFinder.findPathWithLimit(navigator, source, target);
+		
+		// This is walking directly so the path should involve as many steps as difference in each axis (+1 for the start).
+		int xSteps = 0;
+		int ySteps = 0;
+		int zSteps = 0;
+		for (int i = 1; i < path.size(); ++i)
+		{
+			PathLocation prev = path.get(i - 1);
+			PathLocation current = path.get(i);
+			FacingDirection direction = PathLocation.adjacentDirection(prev, current);
+			switch (direction)
+			{
+			case WEST:
+			case EAST:
+				xSteps += 1;
+				break;
+			case SOUTH:
+			case NORTH:
+				ySteps += 1;
+				break;
+			case DOWN:
+			case UP:
+				zSteps += 1;
+				break;
+			default:
+				Assert.fail();
+			}
+		}
+		int expectedX = PathLocation.PATH_PER_BLOCK * Math.round(target.x() - source.x());
+		int expectedY = PathLocation.PATH_PER_BLOCK * Math.round(target.y() - source.y());
+		int expectedZ = PathLocation.PATH_PER_BLOCK * Math.round(target.z() - source.z());
+		Assert.assertEquals(expectedX, xSteps);
+		Assert.assertEquals(expectedY, ySteps);
+		Assert.assertEquals(expectedZ, zSteps);
+		Assert.assertEquals(1 + expectedX + expectedY + expectedZ, path.size());
+	}
+
+	@Test
+	public void crawlingUpWall()
+	{
+		// We show that a creature can crawl up a multi-block wall.
+		EntityLocation source = new EntityLocation(5.5f, 6.5f, 7.0f);
+		EntityLocation target = new EntityLocation(5.6f, 7.6f, 9.0f);
+		
+		short stoneNumber = STONE.item().number();
+		AbsoluteLocation base = source.getBlockLocation().getRelative(0, 0, -1);
+		AbsoluteLocation wall0 = base.getRelative(0, 1, 1);
+		AbsoluteLocation wall1 = base.getRelative(0, 1, 2);
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		cuboid.setData15(AspectRegistry.BLOCK, base.getBlockAddress(), stoneNumber);
+		cuboid.setData15(AspectRegistry.BLOCK, wall0.getBlockAddress(), stoneNumber);
+		cuboid.setData15(AspectRegistry.BLOCK, wall1.getBlockAddress(), stoneNumber);
+		
+		float limit = _getTestingDistance(source, target);
+		CrawlingNavigator navigator = new CrawlingNavigator(_createKindLookup(List.of(cuboid))
+			, VOLUME
+			, limit
+		);
+		List<PathLocation> path = PathFinder.findPathWithLimit(navigator, source, target);
+		
+		// This is a small path so we know what to expect.
+		PathLocation startPath = PathLocation.forEntityBase(source);
+		Assert.assertEquals(7, path.size());
+		Assert.assertEquals(startPath, path.get(0));
+		Assert.assertEquals(startPath.getRelative(0, 0, 1), path.get(1));
+		Assert.assertEquals(startPath.getRelative(0, 0, 2), path.get(2));
+		Assert.assertEquals(startPath.getRelative(0, 0, 3), path.get(3));
+		Assert.assertEquals(startPath.getRelative(0, 0, 4), path.get(4));
+		Assert.assertEquals(startPath.getRelative(0, 1, 4), path.get(5));
+		Assert.assertEquals(startPath.getRelative(0, 2, 4), path.get(6));
+	}
+
+	@Test
+	public void crawlingDownWall()
+	{
+		// We show that a creature can crawl down a multi-block wall.
+		EntityLocation source = new EntityLocation(5.6f, 7.6f, 9.0f);
+		EntityLocation target = new EntityLocation(5.5f, 6.5f, 7.0f);
+		
+		short stoneNumber = STONE.item().number();
+		AbsoluteLocation base = target.getBlockLocation().getRelative(0, 0, -1);
+		AbsoluteLocation wall0 = base.getRelative(0, 1, 1);
+		AbsoluteLocation wall1 = base.getRelative(0, 1, 2);
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		cuboid.setData15(AspectRegistry.BLOCK, base.getBlockAddress(), stoneNumber);
+		cuboid.setData15(AspectRegistry.BLOCK, wall0.getBlockAddress(), stoneNumber);
+		cuboid.setData15(AspectRegistry.BLOCK, wall1.getBlockAddress(), stoneNumber);
+		
+		float limit = _getTestingDistance(source, target);
+		CrawlingNavigator navigator = new CrawlingNavigator(_createKindLookup(List.of(cuboid))
+			, VOLUME
+			, limit
+		);
+		List<PathLocation> path = PathFinder.findPathWithLimit(navigator, source, target);
+		
+		// This is a small path so we know what to expect.
+		PathLocation startPath = PathLocation.forEntityBase(source);
+		Assert.assertEquals(7, path.size());
+		Assert.assertEquals(startPath, path.get(0));
+		Assert.assertEquals(startPath.getRelative(0, -1, 0), path.get(1));
+		Assert.assertEquals(startPath.getRelative(0, -2, 0), path.get(2));
+		Assert.assertEquals(startPath.getRelative(0, -2, -1), path.get(3));
+		Assert.assertEquals(startPath.getRelative(0, -2, -2), path.get(4));
+		Assert.assertEquals(startPath.getRelative(0, -2, -3), path.get(5));
+		Assert.assertEquals(startPath.getRelative(0, -2, -4), path.get(6));
 	}
 
 
