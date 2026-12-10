@@ -1,6 +1,5 @@
 package com.jeffdisher.october.types;
 
-import com.jeffdisher.october.actions.EntityActionSimpleMove;
 import com.jeffdisher.october.aspects.MiscConstants;
 import com.jeffdisher.october.logic.EntityCollection;
 import com.jeffdisher.october.utils.Assert;
@@ -92,7 +91,7 @@ public record CreatureEntity(int id
 		 * @param mutable The mutable creature object currently being evaluated.
 		 * @return The next action to take (null if there is nothing to do).
 		 */
-		public EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
+		public IEntityAction<MutableCreature> planNextAction(TickProcessingContext context
 			, MutableCreature mutable
 		);
 		/**

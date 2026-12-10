@@ -445,7 +445,7 @@ public class TestCreatureLogic
 		CreatureLogic.createOrUpdatePathFinding(context, collection, mutableOrc);
 		boolean didTakeAction = CreatureLogic.didTakeSpecialActions(context, collection, mutableOrc);
 		Assert.assertFalse(didTakeAction);
-		EntityActionSimpleMove<MutableCreature> action = CreatureLogic.planNextAction(context
+		IEntityAction<MutableCreature> action = CreatureLogic.planNextAction(context
 			, mutableOrc
 		);
 		Assert.assertNotNull(action);
@@ -516,7 +516,7 @@ public class TestCreatureLogic
 		CreatureLogic.createOrUpdatePathFinding(context, collection, mutableOrc);
 		boolean didTakeAction = CreatureLogic.didTakeSpecialActions(context, collection, mutableOrc);
 		Assert.assertFalse(didTakeAction);
-		EntityActionSimpleMove<MutableCreature> action = CreatureLogic.planNextAction(context
+		IEntityAction<MutableCreature> action = CreatureLogic.planNextAction(context
 			, mutableOrc
 		);
 		// We will try to walk toward them still.
@@ -696,7 +696,7 @@ public class TestCreatureLogic
 		Assert.assertNotNull(plan.test_getTargetPreviousLocation());
 		
 		// Now, if we try to move, we should see them move toward the target, even though there is no planned path.
-		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutableOrc);
+		IEntityAction<MutableCreature> change = CreatureLogic.planNextAction(context, mutableOrc);
 		Assert.assertEquals("SimpleMove(WALKING), by 0.14, -0.14, Sub: null", change.toString());
 		plan = (DirectWithTarget) mutableOrc.movementPlan;
 		Assert.assertEquals(player.id(), mutableOrc.movementPlan.targetEntityId());
@@ -741,7 +741,7 @@ public class TestCreatureLogic
 		;
 		
 		// Make sure that the movement is correct.
-		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
+		IEntityAction<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
 		Assert.assertTrue(change.applyChange(context, mutable));
 		Assert.assertEquals(new EntityLocation(5.0f, 5.0f, 1.54f), mutable.newLocation);
 		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, 1.37f), mutable.newVelocity);
@@ -1030,7 +1030,7 @@ public class TestCreatureLogic
 		;
 		
 		// Make sure that the movement is correct.
-		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
+		IEntityAction<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
 		Assert.assertEquals("SimpleMove(IDLE_CREATURE), by 0.00, 0.05, Sub: null", change.toString());
 		Assert.assertTrue(change.applyChange(context, mutable));
 		Assert.assertEquals(new EntityLocation(4.7f, 5.02f, 1.0f), mutable.newLocation);
@@ -1070,7 +1070,7 @@ public class TestCreatureLogic
 		Assert.assertNull(mutable.movementPlan);
 		
 		// We should detect that we are intersecting with a solid block, clear our plan, and take no action.
-		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
+		IEntityAction<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
 		Assert.assertNull(change);
 		Assert.assertNull(mutable.movementPlan);
 	}
@@ -1105,7 +1105,7 @@ public class TestCreatureLogic
 		Assert.assertNull(mutable.movementPlan);
 		
 		// We should detect that we are intersecting with a solid block, clear our plan, and take no action.
-		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
+		IEntityAction<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
 		Assert.assertNull(change);
 		Assert.assertNull(mutable.movementPlan);
 	}
@@ -1489,7 +1489,7 @@ public class TestCreatureLogic
 		DirectNoTarget plan = (DirectNoTarget) mutableVillager.movementPlan;
 		Assert.assertEquals(new EntityLocation(7.0f, 6.5f, 1.0f), plan.test_getDirectLocation());
 		
-		EntityActionSimpleMove<MutableCreature> action = CreatureLogic.planNextAction(context
+		IEntityAction<MutableCreature> action = CreatureLogic.planNextAction(context
 			, mutableVillager
 		);
 		Assert.assertNotNull(action);
@@ -1875,7 +1875,7 @@ public class TestCreatureLogic
 		Assert.assertEquals(doorLocation.getRelative(0, 1, 0).toEntityLocation(), plan.test_getFullPlan().get(plan.test_getFullPlan().size() - 1).getBaseLocation());
 		
 		// Show that we can correctly make a movement toward this door.
-		EntityActionSimpleMove<MutableCreature> action = CreatureLogic.planNextAction(context
+		IEntityAction<MutableCreature> action = CreatureLogic.planNextAction(context
 			, mutableVillager
 		);
 		Assert.assertEquals("SimpleMove(WALKING), by -0.10, 0.00, Sub: null", action.toString());
@@ -1910,7 +1910,7 @@ public class TestCreatureLogic
 		MutableCreature mutable = MutableCreature.existing(creature);
 		mutable.movementPlan = new PlanNoTarget(path, EntityActionSimpleMove.Intensity.WALKING);
 		
-		EntityActionSimpleMove<MutableCreature> action = mutable.movementPlan.planNextAction(context, mutable);
+		IEntityAction<MutableCreature> action = mutable.movementPlan.planNextAction(context, mutable);
 		Assert.assertEquals("SimpleMove(WALKING), by -0.07, -0.07, Sub: null", action.toString());
 		Assert.assertTrue(mutable.movementPlan instanceof PlanNoTarget);
 	}
@@ -1948,7 +1948,7 @@ public class TestCreatureLogic
 		Assert.assertEquals(1, ((PlanNoTarget)mutable.movementPlan).test_getFullPlan().size());
 		
 		// We should move South to get around the barrier before walking east to complete the path.
-		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
+		IEntityAction<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
 		Assert.assertEquals("SimpleMove(WALKING), by 0.00, -0.20, Sub: null", change.toString());
 		Assert.assertEquals(1, ((PlanNoTarget)mutable.movementPlan).test_getFullPlan().size());
 		
@@ -2138,7 +2138,7 @@ public class TestCreatureLogic
 			CreatureLogic.createOrUpdatePathFinding(context, collection, mutable);
 			boolean didTakeAction = CreatureLogic.didTakeSpecialActions(context, collection, mutable);
 			Assert.assertFalse(didTakeAction);
-			EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
+			IEntityAction<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
 			if (null == change)
 			{
 				change = new EntityActionSimpleMove<>(0.0f
