@@ -863,7 +863,7 @@ public class TestVillagerActions
 		CreatureEntity.IMovementPlan original = mutable.movementPlan;
 		mutable.movementPlan.updateMovementPlan(context, null, mutable);
 		Assert.assertTrue(mutable.movementPlan == original);
-		EntityActionSimpleMove<MutableCreature> action = mutable.movementPlan.planNextAction(context, mutable);
+		IEntityAction<MutableCreature> action = mutable.movementPlan.planNextAction(context, mutable);
 		Assert.assertEquals("SimpleMove(STANDING), by 0.00, 0.00, Sub: Set logic state of AbsoluteLocation[x=10, y=10, z=1] to HIGH", action.toString());
 		
 		// Show what happens when the door is open.

@@ -16,6 +16,7 @@ import com.jeffdisher.october.pathing.WalkingNavigator;
 import com.jeffdisher.october.types.CreatureEntity;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.EntityType;
+import com.jeffdisher.october.types.IEntityAction;
 import com.jeffdisher.october.types.Item;
 import com.jeffdisher.october.types.MutableCreature;
 import com.jeffdisher.october.types.TickProcessingContext;
@@ -51,7 +52,7 @@ public class CreatureLogic
 	 * @param mutable The mutable creature object currently being evaluated.
 	 * @return The next action to take (null if there is nothing to do).
 	 */
-	public static EntityActionSimpleMove<MutableCreature> planNextAction(TickProcessingContext context
+	public static IEntityAction<MutableCreature> planNextAction(TickProcessingContext context
 		, MutableCreature mutable
 	)
 	{

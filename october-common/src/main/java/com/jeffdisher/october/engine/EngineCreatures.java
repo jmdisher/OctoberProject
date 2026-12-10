@@ -118,7 +118,7 @@ public class EngineCreatures
 	)
 	{
 		// Note that this may still return a null list of next steps if there is nothing to do.
-		EntityActionSimpleMove<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
+		IEntityAction<MutableCreature> change = CreatureLogic.planNextAction(context, mutable);
 		if (null == change)
 		{
 			// In this case, we just want to synthesize a "do nothing" standing action so that we fall, etc.
