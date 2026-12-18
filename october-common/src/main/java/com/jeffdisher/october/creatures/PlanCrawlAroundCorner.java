@@ -87,6 +87,8 @@ public class PlanCrawlAroundCorner implements CreatureEntity.IMovementPlan
 		{
 			// We are done so request the helper to build us a new plan with whatever we have left.
 			// Note that we aren't against a wall in this case.
+			// A plan never ends with this plan type.
+			Assert.assertTrue(null != _remainingPlan);
 			mutable.movementPlan = CrawlingPlanHelpers.buildPlan(mutable.newLocation, mutable.newType.volume().width(), _remainingPlan, null, _targetEntityId, _targetPreviousLocation);
 		}
 	}
