@@ -150,7 +150,7 @@ public class CreatureLogic
 				{
 					float injuryX = mutable.lastInjuryVector.x();
 					float injuryY = mutable.lastInjuryVector.y();
-					mutable.movementPlan = _createFleeingPlan(context, reader, type, currentLocation, injuryX, injuryY);
+					mutable.movementPlan = _createFleeingWalkingPlan(context, reader, type, currentLocation, injuryX, injuryY);
 					mutable.lastInjuryVector = null;
 				}
 				
@@ -160,7 +160,7 @@ public class CreatureLogic
 					EntityType.TargetEntity newTarget = type.extension().findDeliberateTarget(mutable, context, entityCollection);
 					if (null != newTarget)
 					{
-						CreatureEntity.IMovementPlan movementPlan = _createDeliberatePlanToTarget(context, reader, type, currentLocation, newTarget);
+						CreatureEntity.IMovementPlan movementPlan = _createDeliberateWalkingPlanToTarget(context, reader, type, currentLocation, newTarget);
 						
 						if (null != movementPlan)
 						{
@@ -174,8 +174,16 @@ public class CreatureLogic
 				// See if there is some idle action we can take.
 				if (null == mutable.movementPlan)
 				{
-					byte breath = mutable.newBreath;
-					mutable.movementPlan = _createIdlePlan(context, reader, type, currentLocation, breath);
+					// If we don't have anything deliberate to do, we will just do some random "idle" movement but this is
+					// somewhat expensive so only do it if we have been waiting a while or if we are in danger (since the random
+					// movements are "safe").
+					boolean isInDanger = (mutable.newBreath < MiscConstants.MAX_BREATH);
+					// We use "1" here just because it makes some testing simpler but any number < IDLE_ACTION_DENOMINATOR would work.
+					boolean canMakeIdleAction = (1 == context.randomInt.applyAsInt(CreatureMovementHelpers.IDLE_ACTION_DENOMINATOR));
+					if (isInDanger || canMakeIdleAction)
+					{
+						mutable.movementPlan = _createIdleWalkingPlan(context, reader, type, currentLocation);
+					}
 				}
 				
 				// We at least tried to take an action so reset our timers.
@@ -228,7 +236,7 @@ public class CreatureLogic
 	}
 
 
-	private static CreatureEntity.IMovementPlan _createFleeingPlan(TickProcessingContext context
+	private static CreatureEntity.IMovementPlan _createFleeingWalkingPlan(TickProcessingContext context
 		, ViscosityReader reader
 		, EntityType type
 		, EntityLocation currentLocation
@@ -274,7 +282,7 @@ public class CreatureLogic
 		return movementPlan;
 	}
 
-	private static CreatureEntity.IMovementPlan _createDeliberatePlanToTarget(TickProcessingContext context
+	private static CreatureEntity.IMovementPlan _createDeliberateWalkingPlanToTarget(TickProcessingContext context
 		, ViscosityReader reader
 		, EntityType type
 		, EntityLocation currentLocation
@@ -345,51 +353,40 @@ public class CreatureLogic
 		return movementPlan;
 	}
 
-	private static CreatureEntity.IMovementPlan _createIdlePlan(TickProcessingContext context
+	private static CreatureEntity.IMovementPlan _createIdleWalkingPlan(TickProcessingContext context
 		, ViscosityReader reader
 		, EntityType type
 		, EntityLocation currentLocation
-		, byte breath
 	)
 	{
-		CreatureEntity.IMovementPlan movementPlan = null;
+		WalkingNavigator navigator = new WalkingNavigator(context.previousBlockLookUp
+			, type.volume()
+			, CreatureMovementHelpers.RANDOM_MOVEMENT_DISTANCE
+			, true
+			, true
+			, true
+			, true
+		);
+		Intensity intensity = EntityActionSimpleMove.Intensity.IDLE_CREATURE;
+		List<PathLocation> steps = CreatureMovementHelpers.findPathToRandomSpot(context
+			, navigator
+			, currentLocation
+		);
 		
-		// If we don't have anything deliberate to do, we will just do some random "idle" movement but this is
-		// somewhat expensive so only do it if we have been waiting a while or if we are in danger (since the random
-		// movements are "safe").
-		boolean isInDanger = (breath < MiscConstants.MAX_BREATH);
-		// We use "1" here just because it makes some testing simpler but any number < IDLE_ACTION_DENOMINATOR would work.
-		boolean canMakeIdleAction = (1 == context.randomInt.applyAsInt(CreatureMovementHelpers.IDLE_ACTION_DENOMINATOR));
-		if (isInDanger || canMakeIdleAction)
+		CreatureEntity.IMovementPlan movementPlan = null;
+		if (null != steps)
 		{
-			WalkingNavigator navigator = new WalkingNavigator(context.previousBlockLookUp
-				, type.volume()
-				, CreatureMovementHelpers.RANDOM_MOVEMENT_DISTANCE
-				, true
-				, true
-				, true
-				, true
-			);
-			Intensity intensity = EntityActionSimpleMove.Intensity.IDLE_CREATURE;
-			List<PathLocation> steps = CreatureMovementHelpers.findPathToRandomSpot(context
-				, navigator
-				, currentLocation
-			);
+			// We can't plan an empty path.
+			Assert.assertTrue(!steps.isEmpty());
+			EntityLocation directLocation = CreatureMovementHelpers.findDirectTarget(reader, currentLocation, type, steps);
 			
-			if (null != steps)
+			if (null != directLocation)
 			{
-				// We can't plan an empty path.
-				Assert.assertTrue(!steps.isEmpty());
-				EntityLocation directLocation = CreatureMovementHelpers.findDirectTarget(reader, currentLocation, type, steps);
-				
-				if (null != directLocation)
-				{
-					movementPlan = new DirectNoTarget(directLocation, intensity);
-				}
-				else
-				{
-					movementPlan = new PlanNoTarget(steps, intensity);
-				}
+				movementPlan = new DirectNoTarget(directLocation, intensity);
+			}
+			else
+			{
+				movementPlan = new PlanNoTarget(steps, intensity);
 			}
 		}
 		return movementPlan;

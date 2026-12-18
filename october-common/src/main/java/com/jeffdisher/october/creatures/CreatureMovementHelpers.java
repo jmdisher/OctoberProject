@@ -174,7 +174,7 @@ public class CreatureMovementHelpers
 	}
 
 	public static List<PathLocation> findPathToRandomSpot(TickProcessingContext context
-		, WalkingNavigator navigator
+		, PathFinder.INavigator<?> navigator
 		, EntityLocation creatureLocation
 	)
 	{
@@ -288,15 +288,29 @@ public class CreatureMovementHelpers
 		}
 	}
 
-	public static void updateTargetEntityPlan(TickProcessingContext context
+	/**
+	 * A helper for the common case of updating a walking-based movement plan with a target.  The implementation will
+	 * write the new movementPlan to the given mutable, clearing it to null if the plan can't be updated.
+	 * 
+	 * @param context The tick context.
+	 * @param mutable The creature to modify.
+	 * @param targetEntityId The ID of the target entity (cannot be 0).
+	 * @param targetPreviousLocation The previous location of this entity (to check if it moved).
+	 */
+	public static void updateTargetEntityWalkingPlan(TickProcessingContext context
 		, MutableCreature mutable
 		, int targetEntityId
 		, EntityLocation targetPreviousLocation
 	)
 	{
+		// The ID must be valid.
+		Assert.assertTrue(CreatureEntity.NO_TARGET_ENTITY_ID != targetEntityId);
+		// There must be a previous location.
+		Assert.assertTrue(null != targetPreviousLocation);
+		
 		MinimalEntity targetEntity = context.previousEntityLookUp.getById(targetEntityId);
 		
-		// The target validity was checked in the invalidate path so this is valid.
+		// We expect that the validity of the target was already checked so this can't be null.
 		Assert.assertTrue(null != targetEntity);
 		
 		if (!targetEntity.location().equals(targetPreviousLocation))

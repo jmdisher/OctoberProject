@@ -172,13 +172,7 @@ public class WalkingNavigator implements PathFinder.INavigator<BasicSpot>
 		return result;
 	}
 
-	/**
-	 * A method which allows callers to rely on the same viscosity check logic the receiver will use, internally.  This
-	 * is primarily to avoid needing to pass a duplicated ViscosityReader around with the receiver.
-	 * 
-	 * @param base The base location of the entity.
-	 * @return The maximum viscosity of the entity the receiver checks based at the given base location.
-	 */
+	@Override
 	public float getViscosityAtBase(EntityLocation base)
 	{
 		return _findMaxViscosityFromBase(base);
