@@ -171,4 +171,24 @@ public class TestCrawlingPlanHelpers
 		Assert.assertTrue(action.applyChange(context, mutable));
 		Assert.assertEquals(new EntityLocation(1.9f, -4.3f, 4.0f), mutable.newLocation);
 	}
+
+	@Test
+	public void finalStepOnFlat()
+	{
+		// Create a plan for a final step.
+		EntityLocation location = new EntityLocation(2.5f, -4.3f, 2.0f);
+		PathLocation base = PathLocation.forEntityBase(location);
+		List<PathLocation> path = List.of(base.getRelative(1, 0, 0));
+		
+		CreatureEntity.IMovementPlan plan = CrawlingPlanHelpers.buildPlan(location, 0.2f, path, null, CreatureEntity.NO_TARGET_ENTITY_ID, null);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=3.0, y=-4.3, z=2.0] facing WEST): followed by 0", plan.toString());
+		
+		// Move the entity to this location and show that the update clears it.
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, location, 0L));
+		mutable.movementPlan = plan;
+		mutable.newLocation = new EntityLocation(3.0f, -4.3f, 2.0f);
+		EntityCollection entityCollection = EntityCollection.emptyCollection();
+		plan.updateMovementPlan(null, entityCollection, mutable);
+		Assert.assertNull(mutable.movementPlan);
+	}
 }

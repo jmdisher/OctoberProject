@@ -116,6 +116,8 @@ public class PlanCrawlAlongWall implements CreatureEntity.IMovementPlan
 		if (mutable.newLocation.equals(_targetDestination))
 		{
 			// We are done so request the helper to build us a new plan with whatever we have left.
+			// A plan never ends with this plan type.
+			Assert.assertTrue(null != _remainingPlan);
 			mutable.movementPlan = CrawlingPlanHelpers.buildPlan(mutable.newLocation, mutable.newType.volume().width(), _remainingPlan, _wall, _targetEntityId, _targetPreviousLocation);
 		}
 	}
