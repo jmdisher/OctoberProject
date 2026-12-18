@@ -55,7 +55,7 @@ public class NearToTarget implements CreatureEntity.IMovementPlan
 	)
 	{
 		// Check if the plan should be update in response to a target having moved.
-		CreatureMovementHelpers.updateTargetEntityPlan(context, mutable, _targetEntityId, _targetPreviousLocation);
+		CreatureMovementHelpers.updateTargetEntityWalkingPlan(context, mutable, _targetEntityId, _targetPreviousLocation);
 	}
 
 	public EntityLocation test_getTargetPreviousLocation()

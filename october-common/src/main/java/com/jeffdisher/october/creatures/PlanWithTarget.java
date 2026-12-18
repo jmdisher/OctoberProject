@@ -103,7 +103,7 @@ public class PlanWithTarget implements CreatureEntity.IMovementPlan
 		if (mutable.movementPlan instanceof PlanWithTarget)
 		{
 			// Check if the plan should be update in response to a target having moved.
-			CreatureMovementHelpers.updateTargetEntityPlan(context, mutable, _targetEntityId, _targetPreviousLocation);
+			CreatureMovementHelpers.updateTargetEntityWalkingPlan(context, mutable, _targetEntityId, _targetPreviousLocation);
 		}
 		
 		if (mutable.movementPlan instanceof PlanWithTarget)

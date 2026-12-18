@@ -206,5 +206,14 @@ public class PathFinder
 		 * @return The new ASpot instance for location, or null if the navigator cannot enter location.
 		 */
 		T enterSpot(T from, PathLocation location);
+		/**
+		 * A method which allows callers to rely on the same viscosity check logic the receiver will use, internally.
+		 * This is primarily to avoid needing to pass a duplicated ViscosityReader around with the receiver since one is
+		 * needed by typical implementations, anyway.
+		 * 
+		 * @param base The base location of the entity.
+		 * @return The maximum viscosity of the entity the receiver checks based at the given base location.
+		 */
+		float getViscosityAtBase(EntityLocation base);
 	}
 }

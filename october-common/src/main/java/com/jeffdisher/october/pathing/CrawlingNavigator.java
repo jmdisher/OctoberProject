@@ -207,6 +207,12 @@ public class CrawlingNavigator implements PathFinder.INavigator<CrawlingSpot>
 		return result;
 	}
 
+	@Override
+	public float getViscosityAtBase(EntityLocation base)
+	{
+		return _findMaxViscosityFromBase(base);
+	}
+
 
 	private float _findMaxViscosityFromBlock(PathLocation block)
 	{
