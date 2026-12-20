@@ -10,12 +10,14 @@ import com.jeffdisher.october.aspects.Environment;
 import com.jeffdisher.october.aspects.MiscConstants;
 import com.jeffdisher.october.logic.EntityCollection;
 import com.jeffdisher.october.logic.ViscosityReader;
+import com.jeffdisher.october.pathing.CrawlingNavigator;
 import com.jeffdisher.october.pathing.PathFinder;
 import com.jeffdisher.october.pathing.PathLocation;
 import com.jeffdisher.october.pathing.WalkingNavigator;
 import com.jeffdisher.october.types.CreatureEntity;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.EntityType;
+import com.jeffdisher.october.types.EntityVolume;
 import com.jeffdisher.october.types.IEntityAction;
 import com.jeffdisher.october.types.Item;
 import com.jeffdisher.october.types.MutableCreature;
@@ -148,6 +150,9 @@ public class CreatureLogic
 				// We first check to see if we should be running away.
 				if (null != mutable.lastInjuryVector)
 				{
+					// We don't support creating fleeing plans for crawling creatures.
+					Assert.assertTrue(!type.isCrawling());
+					
 					float injuryX = mutable.lastInjuryVector.x();
 					float injuryY = mutable.lastInjuryVector.y();
 					mutable.movementPlan = _createFleeingWalkingPlan(context, reader, type, currentLocation, injuryX, injuryY);
@@ -160,7 +165,10 @@ public class CreatureLogic
 					EntityType.TargetEntity newTarget = type.extension().findDeliberateTarget(mutable, context, entityCollection);
 					if (null != newTarget)
 					{
-						CreatureEntity.IMovementPlan movementPlan = _createDeliberateWalkingPlanToTarget(context, reader, type, currentLocation, newTarget);
+						CreatureEntity.IMovementPlan movementPlan = type.isCrawling()
+							? _createDeliberateCrawlingPlanToTarget(context, reader, type, currentLocation, newTarget)
+							: _createDeliberateWalkingPlanToTarget(context, reader, type, currentLocation, newTarget)
+						;
 						
 						if (null != movementPlan)
 						{
@@ -182,7 +190,10 @@ public class CreatureLogic
 					boolean canMakeIdleAction = (1 == context.randomInt.applyAsInt(CreatureMovementHelpers.IDLE_ACTION_DENOMINATOR));
 					if (isInDanger || canMakeIdleAction)
 					{
-						mutable.movementPlan = _createIdleWalkingPlan(context, reader, type, currentLocation);
+						mutable.movementPlan = type.isCrawling()
+							? _createIdleCrawlingPlan(context, reader, type, currentLocation)
+							: _createIdleWalkingPlan(context, reader, type, currentLocation)
+						;
 					}
 				}
 				
@@ -353,6 +364,37 @@ public class CreatureLogic
 		return movementPlan;
 	}
 
+	private static CreatureEntity.IMovementPlan _createDeliberateCrawlingPlanToTarget(TickProcessingContext context
+		, ViscosityReader reader
+		, EntityType type
+		, EntityLocation currentLocation
+		, EntityType.TargetEntity newTarget
+	)
+	{
+		EntityVolume volume = type.volume();
+		CrawlingNavigator navigator = new CrawlingNavigator(context.previousBlockLookUp
+			, volume
+			, type.getPathDistance()
+		);
+		EntityLocation targetLocation = newTarget.location();
+		List<PathLocation> path = PathFinder.findPathWithLimit(navigator, currentLocation, targetLocation);
+		
+		CreatureEntity.IMovementPlan movementPlan = null;
+		if (null != path)
+		{
+			// We want to strip away the first step, since it is the current location.
+			path.remove(0);
+			
+			// If there is anything left, store the plan.
+			if (!path.isEmpty())
+			{
+				int optionalEntityId = newTarget.optionalId();
+				movementPlan = CrawlingPlanHelpers.buildPlan(currentLocation, volume.width(), path, null, optionalEntityId, targetLocation);
+			}
+		}
+		return movementPlan;
+	}
+
 	private static CreatureEntity.IMovementPlan _createIdleWalkingPlan(TickProcessingContext context
 		, ViscosityReader reader
 		, EntityType type
@@ -388,6 +430,35 @@ public class CreatureLogic
 			{
 				movementPlan = new PlanNoTarget(steps, intensity);
 			}
+		}
+		return movementPlan;
+	}
+
+	private static CreatureEntity.IMovementPlan _createIdleCrawlingPlan(TickProcessingContext context
+		, ViscosityReader reader
+		, EntityType type
+		, EntityLocation currentLocation
+	)
+	{
+		EntityVolume volume = type.volume();
+		CrawlingNavigator navigator = new CrawlingNavigator(context.previousBlockLookUp
+			, volume
+			, type.getPathDistance()
+		);
+		List<PathLocation> steps = CreatureMovementHelpers.findPathToRandomSpot(context
+			, navigator
+			, currentLocation
+		);
+		
+		CreatureEntity.IMovementPlan movementPlan = null;
+		if (null != steps)
+		{
+			// We can't plan an empty path.
+			Assert.assertTrue(!steps.isEmpty());
+			
+			// If there is anything left, store the plan.
+			// Note that this should be an idle intensity, but we don't currently pass that in to this helper.
+			movementPlan = CrawlingPlanHelpers.buildPlan(currentLocation, volume.width(), steps, null, CreatureEntity.NO_TARGET_ENTITY_ID, null);
 		}
 		return movementPlan;
 	}

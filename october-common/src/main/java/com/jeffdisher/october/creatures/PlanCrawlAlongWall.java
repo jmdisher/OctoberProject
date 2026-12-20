@@ -129,6 +129,11 @@ public class PlanCrawlAlongWall implements CreatureEntity.IMovementPlan
 		return String.format("PlanCrawlAlongWall(%s on %s): followed by %d", _targetDestination, _wall, size);
 	}
 
+	public List<PathLocation> test_getRemainingPlan()
+	{
+		return _remainingPlan;
+	}
+
 
 	private static float _singleAxisMove(EntityType type, long millisInTick, float distance)
 	{
