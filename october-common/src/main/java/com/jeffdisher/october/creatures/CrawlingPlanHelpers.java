@@ -62,12 +62,12 @@ public class CrawlingPlanHelpers
 		case NORTH: {
 			// If we are just moving horizontally, just determine the final step location in the next path location.
 			boolean pathContinues = (continuingPath.size() > 1);
-			FacingDirection secondDirection = _findSecondHorizontalDirection(basePath, nextPath, firstDirection, continuingPath);
-			if (null == secondDirection)
+			FacingDirection eventualDirection = _findSecondHorizontalDirection(basePath, nextPath, firstDirection, continuingPath);
+			if (null == eventualDirection)
 			{
-				secondDirection = _reverseHorizontal(firstDirection);
+				eventualDirection = _reverseHorizontal(firstDirection);
 			}
-			EntityLocation targetLocation = CreatureMovementHelpers.findStepLocation(baseLocation, width, nextPath, secondDirection);
+			EntityLocation targetLocation = CreatureMovementHelpers.findStepLocation(baseLocation, width, nextPath, eventualDirection);
 			
 			// We can create the plan, consuming this first element of the path.
 			List<PathLocation> newPath = null;
@@ -78,7 +78,7 @@ public class CrawlingPlanHelpers
 				newPath = Collections.unmodifiableList(mutablePath);
 			}
 			
-			newPlan = new PlanCrawlOnGround(newPath, targetEntityId, targetPreviousLocation, targetLocation, secondDirection);
+			newPlan = new PlanCrawlOnGround(newPath, targetEntityId, targetPreviousLocation, targetLocation, eventualDirection);
 			break;
 		}
 		case DOWN: {
@@ -194,6 +194,7 @@ public class CrawlingPlanHelpers
 							throw Assert.unreachable();
 						}
 						
+						EntityLocation firstStep = new EntityLocation(baseLocation.x(), baseLocation.y(), baseZ);
 						EntityLocation aroundStepTarget = new EntityLocation(xClimb, yClimb, baseZ);
 						List<PathLocation> mutablePath = new ArrayList<>(continuingPath);
 						mutablePath.remove(0);
@@ -205,7 +206,7 @@ public class CrawlingPlanHelpers
 							? null
 							: Collections.unmodifiableList(mutablePath)
 						;
-						newPlan = new PlanCrawlAroundCorner(newPath, targetEntityId, targetPreviousLocation, aroundStepTarget, finalDirection);
+						newPlan = new PlanCrawlAroundCorner(newPath, targetEntityId, targetPreviousLocation, firstStep, finalDirection, aroundStepTarget, FacingDirection.DOWN);
 					}
 					else
 					{

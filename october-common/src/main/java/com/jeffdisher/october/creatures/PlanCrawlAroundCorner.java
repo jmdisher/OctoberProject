@@ -28,16 +28,22 @@ public class PlanCrawlAroundCorner implements CreatureEntity.IMovementPlan
 	// The last location of the target which was used to determine the movementPlan (can be null if we have no target or
 	// aren't tracking the current one).
 	private final EntityLocation _targetPreviousLocation;
+	// The location the plan uses as an in-between step to validate logic.
+	private final EntityLocation _firstDestination;
+	// The face we are crawling along, at the beginning.
+	private final FacingDirection _startingStandingDirection;
 	// The location the plan wants to reach before switching to the next plan.
-	private final EntityLocation _targetDestination;
-	// The horizontal wall we are crawling along.
-	private final FacingDirection _startingWall;
+	private final EntityLocation _secondDestination;
+	// The face we are crawling along, at the end.
+	private final FacingDirection _endingStandingDirection;
 
 	public PlanCrawlAroundCorner(List<PathLocation> path
 		, int targetEntityId
 		, EntityLocation targetPreviousLocation
-		, EntityLocation targetDestination
-		, FacingDirection startingWall
+		, EntityLocation firstDestination
+		, FacingDirection startingStandingDirection
+		, EntityLocation secondDestination
+		, FacingDirection endingStandingDirection
 	)
 	{
 		// The path cannot be empty.
@@ -46,8 +52,10 @@ public class PlanCrawlAroundCorner implements CreatureEntity.IMovementPlan
 		_remainingPlan = path;
 		_targetEntityId = targetEntityId;
 		_targetPreviousLocation = targetPreviousLocation;
-		_targetDestination = targetDestination;
-		_startingWall = startingWall;
+		_firstDestination = firstDestination;
+		_startingStandingDirection = startingStandingDirection;
+		_secondDestination = secondDestination;
+		_endingStandingDirection = endingStandingDirection;
 	}
 
 	@Override
@@ -61,16 +69,10 @@ public class PlanCrawlAroundCorner implements CreatureEntity.IMovementPlan
 		, MutableCreature mutable
 	)
 	{
-		// This one is very simple, just determine the 2 locations to pass to the action.
-		EntityLocation baseLocation = mutable.newLocation;
-		
-		// We first slide up.
-		EntityLocation firstBaseLocation = new EntityLocation(baseLocation.x(), baseLocation.y(), _targetDestination.z());
-		
-		return new EntityActionCrawlAroundCorner(firstBaseLocation
-			, _startingWall
-			, _targetDestination
-			, FacingDirection.DOWN
+		return new EntityActionCrawlAroundCorner(_firstDestination
+			, _startingStandingDirection
+			, _secondDestination
+			, _endingStandingDirection
 			, mutable.newYaw
 			, mutable.newPitch
 		);
@@ -83,13 +85,13 @@ public class PlanCrawlAroundCorner implements CreatureEntity.IMovementPlan
 	)
 	{
 		// For crawling plans, we just check if we ended up in the target position and then we request the next plan.
-		if (mutable.newLocation.equals(_targetDestination))
+		if (mutable.newLocation.equals(_secondDestination))
 		{
 			// We are done so request the helper to build us a new plan with whatever we have left.
 			// Note that we aren't against a wall in this case.
 			// A plan never ends with this plan type.
 			Assert.assertTrue(null != _remainingPlan);
-			mutable.movementPlan = CrawlingPlanHelpers.buildPlan(mutable.newLocation, mutable.newType.volume().width(), _remainingPlan, null, _targetEntityId, _targetPreviousLocation);
+			mutable.movementPlan = CrawlingPlanHelpers.buildPlan(mutable.newLocation, mutable.newType.volume().width(), _remainingPlan, _endingStandingDirection, _targetEntityId, _targetPreviousLocation);
 		}
 	}
 
@@ -97,6 +99,6 @@ public class PlanCrawlAroundCorner implements CreatureEntity.IMovementPlan
 	public String toString()
 	{
 		int size = (null != _remainingPlan) ? _remainingPlan.size() : 0;
-		return String.format("PlanCrawlAroundCorner(%s starting %s): followed by %d", _targetDestination, _startingWall, size);
+		return String.format("PlanCrawlAroundCorner(%s starting %s, %s ending %s): followed by %d", _firstDestination, _startingStandingDirection, _secondDestination, _endingStandingDirection, size);
 	}
 }
