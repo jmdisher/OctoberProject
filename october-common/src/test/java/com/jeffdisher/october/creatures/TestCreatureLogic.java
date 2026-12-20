@@ -56,6 +56,7 @@ public class TestCreatureLogic
 	private static EntityType COW_BABY;
 	private static EntityType VILLAGER;
 	private static EntityType VILLAGER_BABY;
+	private static EntityType SPIDER;
 	@BeforeClass
 	public static void setup() throws Throwable
 	{
@@ -66,6 +67,7 @@ public class TestCreatureLogic
 		COW_BABY = ENV.creatures.getTypeById("op.cow_baby");
 		VILLAGER = ENV.creatures.getTypeById("op.villager");
 		VILLAGER_BABY = ENV.creatures.getTypeById("op.villager_baby");
+		SPIDER = ENV.creatures.getTypeById("op.spider");
 	}
 	@AfterClass
 	public static void tearDown()
@@ -2099,6 +2101,84 @@ public class TestCreatureLogic
 		Assert.assertEquals(player2.id(), mutableChicken.movementPlan.targetEntityId());
 		Assert.assertEquals(player2.location(), plan2.test_getTargetPreviousLocation());
 		Assert.assertEquals(player2.location(), plan2.test_getDirectLocation());
+	}
+
+	@Test
+	public void startTargetSpider()
+	{
+		// Show that a spider can target a player on flat ground.
+		CuboidAddress cuboidAddress = CuboidAddress.fromInt(0, 0, 0);
+		CuboidData input = CuboidGenerator.createFilledCuboid(cuboidAddress, ENV.special.AIR);
+		_setLayer(input, (byte)0, "op.stone");
+		CreatureIdAssigner assigner = new CreatureIdAssigner();
+		EntityLocation location = new EntityLocation(4.0f, 0.0f, 1.0f);
+		MutableEntity mutable = MutableEntity.createForTest(1);
+		mutable.newLocation = location;
+		Entity player = mutable.freeze();
+		CreatureEntity spider = CreatureEntity.create(assigner.next(), SPIDER, new EntityLocation(0.0f, 0.0f, 1.0f), 0L);
+		
+		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(input);
+		_PairEntityIndex previousEntityLookUp = new _PairEntityIndex(player, spider);
+		long millisPerTick = 100L;
+		TickProcessingContext context = ContextBuilder.build()
+			.millisPerTick(millisPerTick)
+			.tick(CreatureMovementHelpers.MINIMUM_MILLIS_TO_ACTION / millisPerTick)
+			.lookups(previousBlockLookUp, previousEntityLookUp, null)
+			.finish()
+		;
+		MutableCreature mutableSpider = MutableCreature.existing(spider);
+		EntityCollection collection = EntityCollection.fromMaps(Map.of(player.id(), player), Map.of(spider.id(), spider));
+		CreatureLogic.createOrUpdatePathFinding(context, collection, mutableSpider);
+		boolean didTakeAction = CreatureLogic.didTakeSpecialActions(context, collection, mutableSpider);
+		Assert.assertFalse(didTakeAction);
+		IEntityAction<MutableCreature> action = CreatureLogic.planNextAction(context
+			, mutableSpider
+		);
+		Assert.assertNotNull(action);
+		PlanCrawlOnGround plan = (PlanCrawlOnGround) mutableSpider.movementPlan;
+		Assert.assertEquals(player.id(), mutableSpider.movementPlan.targetEntityId());
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=0.79, y=0.0, z=1.0] facing EAST): followed by 7", plan.toString());
+	}
+
+	@Test
+	public void startTargetSpiderWall()
+	{
+		// Show that a spider can target a player on top of a wall.
+		CuboidAddress cuboidAddress = CuboidAddress.fromInt(0, 0, 0);
+		CuboidData input = CuboidGenerator.createFilledCuboid(cuboidAddress, ENV.special.AIR);
+		Block stone = ENV.blocks.fromItem(ENV.items.getItemById("op.stone"));
+		CuboidGenerator.fillPlane(input, (byte)0, stone);
+		input.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(4, 1, 1), stone.item().number());
+		input.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(4, 1, 2), stone.item().number());
+		
+		CreatureIdAssigner assigner = new CreatureIdAssigner();
+		EntityLocation location = new EntityLocation(4.0f, 1.0f, 3.0f);
+		MutableEntity mutable = MutableEntity.createForTest(1);
+		mutable.newLocation = location;
+		Entity player = mutable.freeze();
+		CreatureEntity spider = CreatureEntity.create(assigner.next(), SPIDER, new EntityLocation(1.0f, 1.0f, 1.0f), 0L);
+		
+		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(input);
+		_PairEntityIndex previousEntityLookUp = new _PairEntityIndex(player, spider);
+		long millisPerTick = 100L;
+		TickProcessingContext context = ContextBuilder.build()
+			.millisPerTick(millisPerTick)
+			.tick(CreatureMovementHelpers.MINIMUM_MILLIS_TO_ACTION / millisPerTick)
+			.lookups(previousBlockLookUp, previousEntityLookUp, null)
+			.finish()
+		;
+		MutableCreature mutableSpider = MutableCreature.existing(spider);
+		EntityCollection collection = EntityCollection.fromMaps(Map.of(player.id(), player), Map.of(spider.id(), spider));
+		CreatureLogic.createOrUpdatePathFinding(context, collection, mutableSpider);
+		boolean didTakeAction = CreatureLogic.didTakeSpecialActions(context, collection, mutableSpider);
+		Assert.assertFalse(didTakeAction);
+		IEntityAction<MutableCreature> action = CreatureLogic.planNextAction(context
+			, mutableSpider
+		);
+		Assert.assertNotNull(action);
+		PlanCrawlOnGround plan = (PlanCrawlOnGround) mutableSpider.movementPlan;
+		Assert.assertEquals(player.id(), mutableSpider.movementPlan.targetEntityId());
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=1.79, y=1.0, z=1.0] facing EAST): followed by 9", plan.toString());
 	}
 
 

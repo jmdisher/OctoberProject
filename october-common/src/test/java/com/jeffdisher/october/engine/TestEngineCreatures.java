@@ -25,6 +25,8 @@ import com.jeffdisher.october.creatures.CreatureMovementHelpers;
 import com.jeffdisher.october.creatures.DirectNoTarget;
 import com.jeffdisher.october.creatures.DirectWithDistantTarget;
 import com.jeffdisher.october.creatures.NearToTarget;
+import com.jeffdisher.october.creatures.PlanCrawlAlongWall;
+import com.jeffdisher.october.creatures.PlanCrawlOnGround;
 import com.jeffdisher.october.creatures.PlanNoTarget;
 import com.jeffdisher.october.creatures.PlanWithTarget;
 import com.jeffdisher.october.data.CuboidData;
@@ -79,6 +81,7 @@ public class TestEngineCreatures
 	private static EntityType COW;
 	private static EntityType COW_BABY;
 	private static EntityType ORC;
+	private static EntityType SPIDER;
 	@BeforeClass
 	public static void setup() throws Throwable
 	{
@@ -89,6 +92,7 @@ public class TestEngineCreatures
 		COW = ENV.creatures.getTypeById("op.cow");
 		COW_BABY = ENV.creatures.getTypeById("op.cow_baby");
 		ORC = ENV.creatures.getTypeById("op.orc");
+		SPIDER = ENV.creatures.getTypeById("op.spider");
 	}
 	@AfterClass
 	public static void tearDown()
@@ -1209,6 +1213,201 @@ public class TestEngineCreatures
 		Assert.assertEquals(new EntityLocation(20.0f, 20.0f, 1.0f), chicken.location());
 		Assert.assertEquals(EntityLocation.zero(), chicken.velocity());
 		Assert.assertEquals((byte)100, chicken.health());
+	}
+
+	@Test
+	public void spiderClimbsWall()
+	{
+		// Show that a spider will climb a wall to pursue to player.
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), AIR);
+		CuboidGenerator.fillPlane(cuboid, (byte) 0, STONE);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(8, 8, 1), STONE.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(8, 8, 2), STONE.item().number());
+		
+		EntityLocation startLocation = new EntityLocation(8.4f, 6.0f, 1.0f);
+		CreatureEntity creature = CreatureEntity.create(-1, SPIDER, startLocation, 0L);
+		
+		EntityLocation playerLocation = new EntityLocation(8.0f, 8.0f, 3.0f);
+		Entity player = MutableEntity.createWithLocation(1, playerLocation, playerLocation).freeze();
+		
+		Map<Integer, Entity> players = Map.of(player.id(), player);
+		Map<Integer, CreatureEntity> creaturesById = Map.of(creature.id(), creature);
+		Map<Integer, MinimalEntity> minimalById = Map.of(player.id(), MinimalEntity.fromEntity(player), creature.id(),
+			MinimalEntity.fromCreature(creature));
+		TickProcessingContext context = ContextBuilder.build().tick(1000)
+			.lookups(ContextBuilder.buildSingleFetcher(cuboid), new _MinimalEntityIndex(minimalById), null)
+			.fixedRandom(1).finish();
+		
+		EngineCreatures.SingleCreatureResult result = EngineCreatures.processOneCreature(context,
+			EntityCollection.fromMaps(players, creaturesById), creature, List.of());
+		
+		// Run a few ticks to see the spider walk to the wall before climbing.
+		CreatureEntity updated = result.updatedEntity();
+		for (int i = 0; i < 7; ++i)
+		{
+			creaturesById = Map.of(updated.id(), updated);
+			result = EngineCreatures.processOneCreature(context, EntityCollection.fromMaps(players, creaturesById),
+				updated, List.of());
+			updated = result.updatedEntity();
+		}
+		// We should now be against the wall.
+		Assert.assertEquals(new EntityLocation(8.29f, 6.79f, 1.0f), updated.location());
+		Assert.assertEquals(EntityLocation.zero(), updated.velocity());
+		
+		// We will still have the old plan since it only updates at the beginning of a tick.
+		PlanCrawlOnGround groundPlan = (PlanCrawlOnGround) updated.ephemeral().movementPlan();
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=8.29, y=6.79, z=1.0] facing NORTH): followed by 7", groundPlan.toString());
+		creaturesById = Map.of(updated.id(), updated);
+		result = EngineCreatures.processOneCreature(context, EntityCollection.fromMaps(players, creaturesById),
+			updated, List.of());
+		updated = result.updatedEntity();
+		
+		// Now, we should see the new type and next phase:  crawling along a wall in the North direction.
+		PlanCrawlAlongWall wallPlan = (PlanCrawlAlongWall) updated.ephemeral().movementPlan();
+		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=8.29, y=6.79, z=2.9] on NORTH): followed by 4", wallPlan.toString());
+		List<PathLocation> movementPlan = wallPlan.test_getRemainingPlan();
+		Assert.assertEquals(4, movementPlan.size());
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 6, 3), 0, 1, 0), movementPlan.get(0));
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 7, 3), 0, 0, 0), movementPlan.get(1));
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 7, 3), 0, 1, 0), movementPlan.get(2));
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 8, 3), 0, 0, 0), movementPlan.get(3));
+		
+		// Now, allow the entity to continue on its path and verify that it reaches the end of its path.
+		CreatureEntity justUpdated = updated;
+		while (null != justUpdated)
+		{
+			updated = justUpdated;
+			// Apply the next step.
+			creaturesById = Map.of(updated.id(), updated);
+			result = EngineCreatures.processOneCreature(context, EntityCollection.fromMaps(players, creaturesById),
+				updated, List.of());
+			justUpdated = result.updatedEntity();
+			if (justUpdated == updated)
+			{
+				// No change so null this.
+				justUpdated = null;
+			}
+		}
+		
+		// By this point we should be on the ground, in the right block, with no plan.
+		Assert.assertEquals(new EntityLocation(8.29f, 8.0f, 3.0f), updated.location());
+		Assert.assertEquals(EntityLocation.zero(), updated.velocity());
+		Assert.assertNull(updated.ephemeral().movementPlan());
+	}
+
+	@Test
+	public void spiderDescendsWall()
+	{
+		// Show that a spider will climb down a wall to pursue to player.
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), AIR);
+		CuboidGenerator.fillPlane(cuboid, (byte) 0, STONE);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(8, 8, 1), STONE.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(8, 8, 2), STONE.item().number());
+		
+		EntityLocation spiderLocation = new EntityLocation(8.0f, 8.0f, 3.0f);
+		CreatureEntity creature = CreatureEntity.create(-1, SPIDER, spiderLocation, 0L);
+		
+		EntityLocation playerLocation = new EntityLocation(8.4f, 6.0f, 1.0f);
+		Entity player = MutableEntity.createWithLocation(1, playerLocation, playerLocation).freeze();
+		
+		Map<Integer, Entity> players = Map.of(player.id(), player);
+		Map<Integer, CreatureEntity> creaturesById = Map.of(creature.id(), creature);
+		Map<Integer, MinimalEntity> minimalById = Map.of(player.id(), MinimalEntity.fromEntity(player), creature.id(),
+			MinimalEntity.fromCreature(creature));
+		TickProcessingContext context = ContextBuilder.build().tick(1000)
+			.lookups(ContextBuilder.buildSingleFetcher(cuboid), new _MinimalEntityIndex(minimalById), null)
+			.fixedRandom(1).finish();
+		
+		EngineCreatures.SingleCreatureResult result = EngineCreatures.processOneCreature(context,
+			EntityCollection.fromMaps(players, creaturesById), creature, List.of());
+		
+		// Run a few ticks to see the spider walk to the wall before climbing.
+		CreatureEntity updated = result.updatedEntity();
+		for (int i = 0; i < 12; ++i)
+		{
+			creaturesById = Map.of(updated.id(), updated);
+			result = EngineCreatures.processOneCreature(context, EntityCollection.fromMaps(players, creaturesById),
+				updated, List.of());
+			updated = result.updatedEntity();
+		}
+		// We should now be hovering over the edge
+		Assert.assertEquals(new EntityLocation(8.0f, 6.79f, 3.0f), updated.location());
+		Assert.assertEquals(EntityLocation.zero(), updated.velocity());
+		
+		// We will still have the old plan since it only updates at the beginning of a tick.
+		PlanCrawlOnGround groundPlan = (PlanCrawlOnGround) updated.ephemeral().movementPlan();
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=8.0, y=6.79, z=3.0] facing NORTH): followed by 5", groundPlan.toString());
+		creaturesById = Map.of(updated.id(), updated);
+		result = EngineCreatures.processOneCreature(context, EntityCollection.fromMaps(players, creaturesById),
+			updated, List.of());
+		updated = result.updatedEntity();
+		
+		// Now, we should see the new type and next phase:  crawling along a wall to the North.
+		PlanCrawlAlongWall wallPlan = (PlanCrawlAlongWall) updated.ephemeral().movementPlan();
+		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=8.0, y=6.79, z=1.0] on NORTH): followed by 1", wallPlan.toString());
+		List<PathLocation> movementPlan = wallPlan.test_getRemainingPlan();
+		Assert.assertEquals(1, movementPlan.size());
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 6, 1), 0, 0, 0), movementPlan.get(0));
+		
+		// Now, allow the entity to continue on its path and verify that it reaches the end of its path.
+		CreatureEntity justUpdated = updated;
+		while (null != justUpdated)
+		{
+			updated = justUpdated;
+			// Apply the next step.
+			creaturesById = Map.of(updated.id(), updated);
+			result = EngineCreatures.processOneCreature(context, EntityCollection.fromMaps(players, creaturesById),
+				updated, List.of());
+			justUpdated = result.updatedEntity();
+			if (justUpdated == updated)
+			{
+				// No change so null this.
+				justUpdated = null;
+			}
+		}
+		
+		// By this point we should be on the ground, in the right block, with no plan.
+		Assert.assertEquals(new EntityLocation(8.0f, 6.29f, 1.0f), updated.location());
+		Assert.assertEquals(EntityLocation.zero(), updated.velocity());
+		Assert.assertNull(updated.ephemeral().movementPlan());
+	}
+
+	@Test
+	public void spiderTakeDamage()
+	{
+		EntityLocation startLocation = EntityLocation.zero();
+		byte startHealth = SPIDER.maxHealth();
+		CreatureEntity creature = CreatureEntity.create(-1, SPIDER, startLocation, 0L);
+		_Events events = new _Events();
+		TickProcessingContext context = _createContextWithEvents(events);
+		EngineCreatures.SingleCreatureResult result = EngineCreatures.processOneCreature(context
+			, EntityCollection.emptyCollection()
+			, creature
+			, List.of()
+		);
+		
+		CreatureEntity updated = result.updatedEntity();
+		Assert.assertEquals(startHealth, updated.health());
+		Assert.assertNotEquals(startLocation, updated.location());
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=-0.5, y=0.0, z=0.0] facing WEST): followed by 28", updated.ephemeral().movementPlan().toString());
+		Assert.assertEquals(context.currentTickTimeMillis + CreatureMovementHelpers.MINIMUM_MILLIS_TO_ACTION, updated.ephemeral().nextMovementPlanMillis());
+		
+		// Now, hit them and see this clears their movement plan so we should see a new plan with new timers.
+		context = _updateContextForTick(context);
+		int damage = startHealth - 1;
+		int sourceId = 1;
+		events.expected(new EventRecord(EventRecord.Type.ENTITY_HURT, EventRecord.Cause.ATTACKED, updated.location().getBlockLocation(), updated.id(), sourceId));
+		result = EngineCreatures.processOneCreature(context
+			, EntityCollection.emptyCollection()
+			, updated
+			, List.of(new EntityActionTakeDamageFromEntity<>(BodyPart.FEET, damage, sourceId))
+		);
+		
+		updated = result.updatedEntity();
+		Assert.assertEquals(startHealth - damage, updated.health());
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=0.29, y=0.0, z=0.0] facing EAST): followed by 1", updated.ephemeral().movementPlan().toString());
+		Assert.assertEquals(context.currentTickTimeMillis + CreatureMovementHelpers.MINIMUM_MILLIS_TO_ACTION, updated.ephemeral().nextMovementPlanMillis());
+		Assert.assertEquals(context.currentTickTimeMillis + MiscConstants.DAMAGE_TAKEN_TIMEOUT_MILLIS, updated.ephemeral().nextTakeDamageMillis());
 	}
 
 
