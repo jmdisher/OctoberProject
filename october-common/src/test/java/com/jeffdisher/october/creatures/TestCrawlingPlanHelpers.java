@@ -153,7 +153,7 @@ public class TestCrawlingPlanHelpers
 		);
 		
 		CreatureEntity.IMovementPlan plan = CrawlingPlanHelpers.buildPlan(location, 0.2f, path, FacingDirection.WEST, CreatureEntity.NO_TARGET_ENTITY_ID, null);
-		Assert.assertEquals("PlanCrawlAroundCorner(EntityLocation[x=1.9, y=-4.3, z=4.0] starting WEST): followed by 1", plan.toString());
+		Assert.assertEquals("PlanCrawlAroundCorner(EntityLocation[x=2.0, y=-4.3, z=4.0] starting WEST, EntityLocation[x=1.9, y=-4.3, z=4.0] ending DOWN): followed by 1", plan.toString());
 		
 		// Make sure that the plan generates an action which runs correctly.
 		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, -1, 0), ENV.special.AIR);
