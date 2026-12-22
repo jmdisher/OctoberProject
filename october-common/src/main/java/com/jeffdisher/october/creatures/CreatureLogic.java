@@ -273,6 +273,16 @@ public class CreatureLogic
 			, navigator
 			, currentLocation
 		);
+		if (null != steps)
+		{
+			// We want to strip away the first step, since it is the current location.
+			steps.remove(0);
+			// If the path ends up being empty, don't choose it.
+			if (steps.isEmpty())
+			{
+				steps = null;
+			}
+		}
 		
 		CreatureEntity.IMovementPlan movementPlan = null;
 		if (null != steps)
@@ -414,6 +424,16 @@ public class CreatureLogic
 			, navigator
 			, currentLocation
 		);
+		if (null != steps)
+		{
+			// We want to strip away the first step, since it is the current location.
+			steps.remove(0);
+			// If the path ends up being empty, don't choose it.
+			if (steps.isEmpty())
+			{
+				steps = null;
+			}
+		}
 		
 		CreatureEntity.IMovementPlan movementPlan = null;
 		if (null != steps)
@@ -449,6 +469,16 @@ public class CreatureLogic
 			, navigator
 			, currentLocation
 		);
+		if (null != steps)
+		{
+			// We want to strip away the first step, since it is the current location.
+			steps.remove(0);
+			// If the path ends up being empty, don't choose it.
+			if (steps.isEmpty())
+			{
+				steps = null;
+			}
+		}
 		
 		CreatureEntity.IMovementPlan movementPlan = null;
 		if (null != steps)

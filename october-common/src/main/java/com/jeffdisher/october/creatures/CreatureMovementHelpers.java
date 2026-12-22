@@ -173,6 +173,14 @@ public class CreatureMovementHelpers
 		);
 	}
 
+	/**
+	 * Finds a random movement path from creatureLocation and returns it.
+	 * 
+	 * @param context The tick context for random selection.
+	 * @param navigator The navigator to use to interpret valid locations.
+	 * @param creatureLocation The starting-point of the creature.
+	 * @return The list of PathLocation objects, starting at creatureLocation, or null if there were no valid paths.
+	 */
 	public static List<PathLocation> findPathToRandomSpot(TickProcessingContext context
 		, PathFinder.INavigator<?> navigator
 		, EntityLocation creatureLocation
@@ -236,13 +244,6 @@ public class CreatureMovementHelpers
 			}
 			// We should never see a path ending where we started.
 			Assert.assertTrue(plannedPath.size() > 0);
-			// We want to strip away the first step, since it is the current location.
-			plannedPath.remove(0);
-			// If the path ends up being empty, don't choose it.
-			if (plannedPath.isEmpty())
-			{
-				plannedPath = null;
-			}
 		}
 		else
 		{

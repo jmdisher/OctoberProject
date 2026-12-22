@@ -1035,6 +1035,30 @@ public class TestCreatureMovementHelpers
 		Assert.assertTrue(params.shouldJump());
 	}
 
+	@Test
+	public void verifyRandomPathStart()
+	{
+		// Verify that a random path starts where the creature currently is.
+		EntityLocation entityLocation = new EntityLocation(16.0f, 16.0f, 1.0f);
+		CreatureEntity entity = CreatureEntity.create(-1, ORC, entityLocation, 0L);
+		CuboidAddress cuboidAddress = CuboidAddress.fromInt(0, 0, 0);
+		CuboidData input = CuboidGenerator.createFilledCuboid(cuboidAddress, ENV.special.AIR);
+		CuboidGenerator.fillPlane(input, (byte)0, STONE);
+		
+		// We should see 0 possible locations.
+		TickProcessingContext context = _createContext(input, 0);
+		WalkingNavigator navigator = new WalkingNavigator(context.previousBlockLookUp
+			, entity.type().volume()
+			, CreatureMovementHelpers.RANDOM_MOVEMENT_DISTANCE
+			, true
+			, true
+			, true
+			, true
+		);
+		List<PathLocation> path = CreatureMovementHelpers.findPathToRandomSpot(context, navigator, entity.location());
+		Assert.assertEquals(PathLocation.forEntityBase(entityLocation), path.get(0));
+	}
+
 
 	private static CreatureEntity _createCow(EntityLocation location)
 	{
