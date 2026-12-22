@@ -25,8 +25,8 @@ import com.jeffdisher.october.utils.Assert;
  */
 public class PlanCrawlAlongWall implements CreatureEntity.IMovementPlan
 {
-	// The full plan, starting with the next step the creature must enter.  Can be null but never empty.
-	private final List<PathLocation> _remainingPlan;
+	// The full plan, starting with the location where this plan ends.
+	private final List<PathLocation> _fullPlan;
 	// The ID of the entity this creature is currently targeting (or NO_TARGET_ENTITY_ID if none).
 	private final int _targetEntityId;
 	// The last location of the target which was used to determine the movementPlan (can be null if we have no target or
@@ -44,10 +44,10 @@ public class PlanCrawlAlongWall implements CreatureEntity.IMovementPlan
 		, FacingDirection wall
 	)
 	{
-		// The path cannot be empty.
-		Assert.assertTrue((null == path) || !path.isEmpty());
+		// We expect the full plan to start where this call ends.
+		Assert.assertTrue(PathLocation.forEntityBase(targetDestination).equals(path.get(0)));
 		
-		_remainingPlan = path;
+		_fullPlan = path;
 		_targetEntityId = targetEntityId;
 		_targetPreviousLocation = targetPreviousLocation;
 		_targetDestination = targetDestination;
@@ -116,22 +116,20 @@ public class PlanCrawlAlongWall implements CreatureEntity.IMovementPlan
 		if (mutable.newLocation.equals(_targetDestination))
 		{
 			// We are done so request the helper to build us a new plan with whatever we have left.
-			// A plan never ends with this plan type.
-			Assert.assertTrue(null != _remainingPlan);
-			mutable.movementPlan = CrawlingPlanHelpers.buildPlan(mutable.newLocation, mutable.newType.volume().width(), _remainingPlan, _wall, _targetEntityId, _targetPreviousLocation);
+			mutable.movementPlan = CrawlingPlanHelpers.buildPlan(mutable.newLocation, mutable.newType.volume().width(), _fullPlan, _wall, _targetEntityId, _targetPreviousLocation);
 		}
 	}
 
 	@Override
 	public String toString()
 	{
-		int size = (null != _remainingPlan) ? _remainingPlan.size() : 0;
+		int size = _fullPlan.size() - 1;
 		return String.format("PlanCrawlAlongWall(%s on %s): followed by %d", _targetDestination, _wall, size);
 	}
 
-	public List<PathLocation> test_getRemainingPlan()
+	public List<PathLocation> test_getFullPlan()
 	{
-		return _remainingPlan;
+		return _fullPlan;
 	}
 
 

@@ -36,7 +36,7 @@ public class CrawlingPlanHelpers
 	 * @param startingFacing The wall the creature is current "facing" (for descent cases).
 	 * @param targetEntityId The ID of the creature's current target (may be 0).
 	 * @param targetPreviousLocation The previous location of the target entity (may be null).
-	 * @return The new movement plan (never null).
+	 * @return The new movement plan (null if this is the effective end of continuingPath).
 	 */
 	public static CreatureEntity.IMovementPlan buildPlan(EntityLocation baseLocation
 		, float width
@@ -46,33 +46,14 @@ public class CrawlingPlanHelpers
 		, EntityLocation targetPreviousLocation
 	)
 	{
-		PathLocation basePath = PathLocation.forEntityBase(baseLocation);
-		PathLocation nextPath = continuingPath.get(0);
+		// We always expect the continuingPath to be the first entry here.
+		Assert.assertTrue(PathLocation.forEntityBase(baseLocation).equals(continuingPath.get(0)));
 		
-		// We expect that this is specifically a single step.
-		Assert.assertTrue(1 == PathLocation.pathStepDistance(basePath, nextPath));
-		
-		CreatureEntity.IMovementPlan newPlan;
-		FacingDirection firstDirection = PathLocation.adjacentDirection(basePath, nextPath);
-		switch (firstDirection)
-		{
-		case WEST:
-		case EAST:
-		case SOUTH:
-		case NORTH:
-			newPlan = _handleCrawlHorizontal(baseLocation, width, continuingPath, targetEntityId, targetPreviousLocation, firstDirection);
-			break;
-		case DOWN:
-			newPlan = _handleCrawlDown(baseLocation, continuingPath, startingFacing, targetEntityId, targetPreviousLocation);
-			break;
-		case UP:
-			newPlan = _handleCrawlUp(baseLocation, width, continuingPath, targetEntityId, targetPreviousLocation);
-			break;
-		default:
-			// This is invalid.
-			throw Assert.unreachable();
-		}
-		return newPlan;
+		// If this is the last element of the path, we will consider it done.
+		return (1 == continuingPath.size())
+			? null
+			: _handleMultiStep(baseLocation, width, continuingPath, startingFacing, targetEntityId, targetPreviousLocation)
+		;
 	}
 
 	/**
@@ -127,7 +108,7 @@ public class CrawlingPlanHelpers
 		// This should only return null if the path was going straight up and ended without stepping back onto solid.
 		FacingDirection secondDirection = null;
 		PathLocation prevPath = nextPath;
-		for (int i = 1; (i < fullPlan.size()) && (null == secondDirection); ++i)
+		for (int i = 2; (i < fullPlan.size()) && (null == secondDirection); ++i)
 		{
 			PathLocation next = fullPlan.get(i);
 			FacingDirection dir = PathLocation.adjacentDirection(prevPath, next);
@@ -187,10 +168,9 @@ public class CrawlingPlanHelpers
 	)
 	{
 		PathLocation basePath = PathLocation.forEntityBase(baseLocation);
-		PathLocation nextPath = continuingPath.get(0);
+		PathLocation nextPath = continuingPath.get(1);
 		
 		// If we are just moving horizontally, just determine the final step location in the next path location.
-		boolean pathContinues = (continuingPath.size() > 1);
 		FacingDirection eventualDirection = _findSecondHorizontalDirection(basePath, nextPath, firstDirection, continuingPath);
 		if (null == eventualDirection)
 		{
@@ -199,13 +179,9 @@ public class CrawlingPlanHelpers
 		EntityLocation targetLocation = CreatureMovementHelpers.findStepLocation(baseLocation, width, nextPath, eventualDirection);
 		
 		// We can create the plan, consuming this first element of the path.
-		List<PathLocation> newPath = null;
-		if (pathContinues)
-		{
-			List<PathLocation> mutablePath = new ArrayList<>(continuingPath);
-			mutablePath.remove(0);
-			newPath = Collections.unmodifiableList(mutablePath);
-		}
+		List<PathLocation> mutablePath = new ArrayList<>(continuingPath);
+		mutablePath.remove(0);
+		List<PathLocation> newPath = Collections.unmodifiableList(mutablePath);
 		
 		return new PlanCrawlOnGround(newPath, targetEntityId, targetPreviousLocation, targetLocation, eventualDirection);
 	}
@@ -219,36 +195,18 @@ public class CrawlingPlanHelpers
 	{
 		// In the descending case, we don't really make any decisions.  Instead, just crawl all the way to the bottom, along our facing wall.
 		List<PathLocation> mutablePath = new ArrayList<>(continuingPath);
-		PathLocation nextPath = continuingPath.get(0);
 		
-		FacingDirection nextDirection = FacingDirection.DOWN;
-		PathLocation prevPath = nextPath;
-		PathLocation lowestPath = nextPath;
-		while (FacingDirection.DOWN == nextDirection)
+		// We always remove the first entry since it is where we currently are.
+		mutablePath.remove(0);
+		
+		// We know that the first step is already down (since we were called) so we can proceed from there.
+		while ((mutablePath.size() > 1) && (FacingDirection.DOWN == PathLocation.adjacentDirection(mutablePath.get(0), mutablePath.get(1))))
 		{
-			// We always start by removing the first, since we are going to consume it, either way.
 			mutablePath.remove(0);
-			lowestPath = prevPath;
-			
-			// Now, determine if we should remove the next.
-			if (mutablePath.isEmpty())
-			{
-				// We just climb to the bottom and stop.
-				nextDirection = null;
-			}
-			else
-			{
-				// We still have more to see.
-				PathLocation checkPath = mutablePath.get(0);
-				nextDirection = PathLocation.adjacentDirection(prevPath, checkPath);
-				prevPath = checkPath;
-			}
 		}
+		PathLocation lowestPath = mutablePath.get(0);
 		
-		List<PathLocation> newPath = mutablePath.isEmpty()
-			? null
-			: Collections.unmodifiableList(mutablePath)
-		;
+		List<PathLocation> newPath = Collections.unmodifiableList(mutablePath);
 		EntityLocation bottomLocation = lowestPath.getBaseLocation();
 		EntityLocation targetDestination = new EntityLocation(baseLocation.x(), baseLocation.y(), bottomLocation.z());
 		return new PlanCrawlAlongWall(newPath, targetEntityId, targetPreviousLocation, targetDestination, startingFacing);
@@ -262,15 +220,12 @@ public class CrawlingPlanHelpers
 	)
 	{
 		// Ascending the wall is a bit more complicated since have the special-case of needing to "crawl around" the top block so we don't hang in the air.
-		// We determine which case we are in by checking the second direction, to see if it is horizontal (crawl around) or up (ascend).
+		// Since we always end a path on solid ground, we know that there is a "crawl around" case in the continuingPath.
 		// Note, also, that we might be checking this because we reached the highest point in the ascent or because we are on the ground, so check those cases.
 		// This "on the ground" case also has 2 variants:  (1) we are positioned against the correct wall and (2) this path is new so we aren't positioned against the wall, yet.
 		
-		// Note that we only end a path on the ground.
-		Assert.assertTrue(continuingPath.size() > 1);
-		
 		PathLocation basePath = PathLocation.forEntityBase(baseLocation);
-		PathLocation nextPath = continuingPath.get(0);
+		PathLocation nextPath = continuingPath.get(1);
 		
 		// We will first check to see if we are against the expected wall, to determine if we are just starting a path here and need to position.
 		FacingDirection finalDirection = _findSecondHorizontalDirection(basePath, nextPath, FacingDirection.UP, continuingPath);
@@ -282,90 +237,109 @@ public class CrawlingPlanHelpers
 		CreatureEntity.IMovementPlan newPlan;
 		if (isInPosition)
 		{
-			PathLocation secondPath = continuingPath.get(1);
-			FacingDirection secondDirection = PathLocation.adjacentDirection(nextPath, secondPath);
-			if (FacingDirection.UP == secondDirection)
+			// We are correctly positioned to climb so find the top and the location where we can apply the "crawl around".
+			// NOTE:  We always end on solid ground so we know that the last element cannot be pointing UP.
+			// NOTE:  We don't check the 0 since it is the lagging one, meaning the point below the highest point:  Where we will end up.
+			List<PathLocation> mutablePath = new ArrayList<>(continuingPath);
+			while (FacingDirection.UP == PathLocation.adjacentDirection(mutablePath.get(1), mutablePath.get(2)))
 			{
-				// We are just ascending so figure out which face to climb and the final Z-location before we need the "climb around" case.
-				Assert.assertTrue(continuingPath.size() > 2);
-				
-				List<PathLocation> mutablePath = new ArrayList<>(continuingPath);
-				PathLocation latestPath = secondPath;
-				FacingDirection latestDirection = secondDirection;
-				PathLocation highestPath = null;
-				while (FacingDirection.UP == latestDirection)
+				mutablePath.remove(0);
+			}
+			PathLocation highestPath = mutablePath.get(1);
+			
+			EntityLocation highestLocation = highestPath.getBaseLocation();
+			
+			// Since we know that we will need to "crawl around", make sure that we back-off the Z by the right amount.
+			float highZ = highestLocation.z();
+			float expectedZ = highZ - CLIMB_AROUND_OFFSET;
+			EntityLocation climbDestination = new EntityLocation(baseLocation.x(), baseLocation.y(), expectedZ);
+			
+			// Now, if we are already in this location, we need to "crawl around".
+			if (baseLocation.equals(climbDestination))
+			{
+				// Crawl around.
+				float xClimb = baseLocation.x();
+				float yClimb = baseLocation.y();
+				boolean shouldSkipDiagonal;
+				switch (finalDirection)
 				{
-					highestPath = latestPath;
-					mutablePath.remove(0);
-					
-					latestPath = mutablePath.get(1);
-					latestDirection = PathLocation.adjacentDirection(highestPath, latestPath);
+				case WEST:
+					xClimb -= CLIMB_AROUND_OFFSET;
+					shouldSkipDiagonal = true;
+					break;
+				case EAST:
+					xClimb += CLIMB_AROUND_OFFSET;
+					shouldSkipDiagonal = false;
+					break;
+				case SOUTH:
+					yClimb -= CLIMB_AROUND_OFFSET;
+					shouldSkipDiagonal = true;
+					break;
+				case NORTH:
+					yClimb += CLIMB_AROUND_OFFSET;
+					shouldSkipDiagonal = false;
+					break;
+				default:
+					// This is invalid.
+					throw Assert.unreachable();
 				}
-				// This loop should complete, the same way.
-				Assert.assertTrue(finalDirection == latestDirection);
+				
+				// We need to remove 1 or 2 elements from the path, depending on if this is positive or negative direction (since negative direction skips the diagonal).
+				mutablePath.remove(0);
+				if (shouldSkipDiagonal)
+				{
+					mutablePath.remove(0);
+				}
 				
 				List<PathLocation> newPath = Collections.unmodifiableList(mutablePath);
-				float expectedZ = highestPath.getBaseLocation().z() - CLIMB_AROUND_OFFSET;
-				EntityLocation targetDestination = new EntityLocation(baseLocation.x(), baseLocation.y(), expectedZ);
-				newPlan = new PlanCrawlAlongWall(newPath, targetEntityId, targetPreviousLocation, targetDestination, finalDirection);
+				EntityLocation firstStep = new EntityLocation(baseLocation.x(), baseLocation.y(), highZ);
+				EntityLocation aroundStepTarget = new EntityLocation(xClimb, yClimb, highZ);
+				newPlan = new PlanCrawlAroundCorner(newPath, targetEntityId, targetPreviousLocation, firstStep, finalDirection, aroundStepTarget, FacingDirection.DOWN);
 			}
 			else
 			{
-				// We need to "climb around" so figure out the updated location.
-				// See if we are already at the top or if we need to climb this one block.
-				float baseZ = secondPath.getBaseLocation().z();
-				float expectedZ = baseZ - CLIMB_AROUND_OFFSET;
-				if (expectedZ == baseLocation.z())
-				{
-					// We are ready to climb around.
-					// We just need to decide if we immediately land in the second PathLocation or the first (if this is a negative or positive direction).
-					float xClimb = baseLocation.x();
-					float yClimb = baseLocation.y();
-					switch (secondDirection)
-					{
-					case WEST:
-						xClimb -= CLIMB_AROUND_OFFSET;
-						break;
-					case EAST:
-						xClimb += CLIMB_AROUND_OFFSET;
-						break;
-					case SOUTH:
-						yClimb -= CLIMB_AROUND_OFFSET;
-						break;
-					case NORTH:
-						yClimb += CLIMB_AROUND_OFFSET;
-						break;
-					default:
-						// This is invalid.
-						throw Assert.unreachable();
-					}
-					
-					EntityLocation firstStep = new EntityLocation(baseLocation.x(), baseLocation.y(), baseZ);
-					EntityLocation aroundStepTarget = new EntityLocation(xClimb, yClimb, baseZ);
-					List<PathLocation> mutablePath = new ArrayList<>(continuingPath);
-					mutablePath.remove(0);
-					if (PathLocation.forEntityBase(aroundStepTarget).equals(secondPath))
-					{
-						mutablePath.remove(0);
-					}
-					List<PathLocation> newPath = mutablePath.isEmpty()
-						? null
-						: Collections.unmodifiableList(mutablePath)
-					;
-					newPlan = new PlanCrawlAroundCorner(newPath, targetEntityId, targetPreviousLocation, firstStep, finalDirection, aroundStepTarget, FacingDirection.DOWN);
-				}
-				else
-				{
-					// We must have just started here so this is a degenerate ascent case (don't remove any path steps).
-					EntityLocation targetDestination = new EntityLocation(baseLocation.x(), baseLocation.y(), expectedZ);
-					newPlan = new PlanCrawlAlongWall(continuingPath, targetEntityId, targetPreviousLocation, targetDestination, finalDirection);
-				}
+				// Climb up.
+				List<PathLocation> newPath = Collections.unmodifiableList(mutablePath);
+				newPlan = new PlanCrawlAlongWall(newPath, targetEntityId, targetPreviousLocation, climbDestination, finalDirection);
 			}
 		}
 		else
 		{
 			// Just move us into this position as a degenerate horizontal case (don't remove any path steps).
 			newPlan = new PlanCrawlOnGround(continuingPath, targetEntityId, targetPreviousLocation, finalLocation, finalDirection);
+		}
+		return newPlan;
+	}
+
+	private static CreatureEntity.IMovementPlan _handleMultiStep(EntityLocation baseLocation
+		, float width
+		, List<PathLocation> continuingPath
+		, FacingDirection startingFacing
+		, int targetEntityId
+		, EntityLocation targetPreviousLocation
+	)
+	{
+		PathLocation basePath = PathLocation.forEntityBase(baseLocation);
+		PathLocation nextPath = continuingPath.get(1);
+		FacingDirection firstDirection = PathLocation.adjacentDirection(basePath, nextPath);
+		CreatureEntity.IMovementPlan newPlan;
+		switch (firstDirection)
+		{
+		case WEST:
+		case EAST:
+		case SOUTH:
+		case NORTH:
+			newPlan = _handleCrawlHorizontal(baseLocation, width, continuingPath, targetEntityId, targetPreviousLocation, firstDirection);
+			break;
+		case DOWN:
+			newPlan = _handleCrawlDown(baseLocation, continuingPath, startingFacing, targetEntityId, targetPreviousLocation);
+			break;
+		case UP:
+			newPlan = _handleCrawlUp(baseLocation, width, continuingPath, targetEntityId, targetPreviousLocation);
+			break;
+		default:
+			// This is invalid.
+			throw Assert.unreachable();
 		}
 		return newPlan;
 	}

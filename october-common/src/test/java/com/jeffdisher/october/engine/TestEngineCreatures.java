@@ -1265,12 +1265,13 @@ public class TestEngineCreatures
 		// Now, we should see the new type and next phase:  crawling along a wall in the North direction.
 		PlanCrawlAlongWall wallPlan = (PlanCrawlAlongWall) updated.ephemeral().movementPlan();
 		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=8.29, y=6.79, z=2.9] on NORTH): followed by 4", wallPlan.toString());
-		List<PathLocation> movementPlan = wallPlan.test_getRemainingPlan();
-		Assert.assertEquals(4, movementPlan.size());
-		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 6, 3), 0, 1, 0), movementPlan.get(0));
-		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 7, 3), 0, 0, 0), movementPlan.get(1));
-		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 7, 3), 0, 1, 0), movementPlan.get(2));
-		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 8, 3), 0, 0, 0), movementPlan.get(3));
+		List<PathLocation> movementPlan = wallPlan.test_getFullPlan();
+		Assert.assertEquals(5, movementPlan.size());
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 6, 2), 0, 1, 1), movementPlan.get(0));
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 6, 3), 0, 1, 0), movementPlan.get(1));
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 7, 3), 0, 0, 0), movementPlan.get(2));
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 7, 3), 0, 1, 0), movementPlan.get(3));
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 8, 3), 0, 0, 0), movementPlan.get(4));
 		
 		// Now, allow the entity to continue on its path and verify that it reaches the end of its path.
 		CreatureEntity justUpdated = updated;
@@ -1345,9 +1346,10 @@ public class TestEngineCreatures
 		// Now, we should see the new type and next phase:  crawling along a wall to the North.
 		PlanCrawlAlongWall wallPlan = (PlanCrawlAlongWall) updated.ephemeral().movementPlan();
 		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=8.0, y=6.79, z=1.0] on NORTH): followed by 1", wallPlan.toString());
-		List<PathLocation> movementPlan = wallPlan.test_getRemainingPlan();
-		Assert.assertEquals(1, movementPlan.size());
-		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 6, 1), 0, 0, 0), movementPlan.get(0));
+		List<PathLocation> movementPlan = wallPlan.test_getFullPlan();
+		Assert.assertEquals(2, movementPlan.size());
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 6, 1), 0, 1, 0), movementPlan.get(0));
+		Assert.assertEquals(PathLocation.test_raw(new AbsoluteLocation(8, 6, 1), 0, 0, 0), movementPlan.get(1));
 		
 		// Now, allow the entity to continue on its path and verify that it reaches the end of its path.
 		CreatureEntity justUpdated = updated;
