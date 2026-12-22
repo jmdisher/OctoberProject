@@ -50,7 +50,8 @@ public class TestCrawlingPlanHelpers
 	{
 		EntityLocation location = new EntityLocation(2.5f, -4.3f, 2.0f);
 		PathLocation base = PathLocation.forEntityBase(location);
-		List<PathLocation> path = List.of(base.getRelative(1, 0, 0)
+		List<PathLocation> path = List.of(base
+			, base.getRelative(1, 0, 0)
 			, base.getRelative(1, -1, 0)
 			, base.getRelative(2, -1, 0)
 			, base.getRelative(2, -2, 0)
@@ -81,7 +82,8 @@ public class TestCrawlingPlanHelpers
 	{
 		EntityLocation location = new EntityLocation(2.0f, -4.3f, 2.0f);
 		PathLocation base = PathLocation.forEntityBase(location);
-		List<PathLocation> path = List.of(base.getRelative(0, 0, 1)
+		List<PathLocation> path = List.of(base
+			, base.getRelative(0, 0, 1)
 			, base.getRelative(0, 0, 2)
 			, base.getRelative(0, 0, 3)
 			, base.getRelative(0, 0, 4)
@@ -114,7 +116,8 @@ public class TestCrawlingPlanHelpers
 	{
 		EntityLocation location = new EntityLocation(2.0f, -4.3f, 5.0f);
 		PathLocation base = PathLocation.forEntityBase(location);
-		List<PathLocation> path = List.of(base.getRelative(0, 0, -1)
+		List<PathLocation> path = List.of(base
+			, base.getRelative(0, 0, -1)
 			, base.getRelative(0, 0, -2)
 			, base.getRelative(0, 0, -3)
 			, base.getRelative(0, 0, -4)
@@ -147,7 +150,8 @@ public class TestCrawlingPlanHelpers
 	{
 		EntityLocation location = new EntityLocation(2.0f, -4.3f, 3.9f);
 		PathLocation base = PathLocation.forEntityBase(location);
-		List<PathLocation> path = List.of(base.getRelative(0, 0, 1)
+		List<PathLocation> path = List.of(base
+			, base.getRelative(0, 0, 1)
 			, base.getRelative(-1, 0, 1)
 			, base.getRelative(-1, 1, 1)
 		);
@@ -178,7 +182,9 @@ public class TestCrawlingPlanHelpers
 		// Create a plan for a final step.
 		EntityLocation location = new EntityLocation(2.5f, -4.3f, 2.0f);
 		PathLocation base = PathLocation.forEntityBase(location);
-		List<PathLocation> path = List.of(base.getRelative(1, 0, 0));
+		List<PathLocation> path = List.of(base
+			, base.getRelative(1, 0, 0)
+		);
 		
 		CreatureEntity.IMovementPlan plan = CrawlingPlanHelpers.buildPlan(location, 0.2f, path, null, CreatureEntity.NO_TARGET_ENTITY_ID, null);
 		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=3.0, y=-4.3, z=2.0] facing WEST): followed by 0", plan.toString());

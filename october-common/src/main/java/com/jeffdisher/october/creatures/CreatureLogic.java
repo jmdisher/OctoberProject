@@ -392,15 +392,9 @@ public class CreatureLogic
 		CreatureEntity.IMovementPlan movementPlan = null;
 		if (null != path)
 		{
-			// We want to strip away the first step, since it is the current location.
-			path.remove(0);
-			
-			// If there is anything left, store the plan.
-			if (!path.isEmpty())
-			{
-				int optionalEntityId = newTarget.optionalId();
-				movementPlan = CrawlingPlanHelpers.buildPlan(currentLocation, volume.width(), path, null, optionalEntityId, targetLocation);
-			}
+			// The crawling plans use a path which starts where they currently are.
+			int optionalEntityId = newTarget.optionalId();
+			movementPlan = CrawlingPlanHelpers.buildPlan(currentLocation, volume.width(), path, null, optionalEntityId, targetLocation);
 		}
 		return movementPlan;
 	}
@@ -469,16 +463,6 @@ public class CreatureLogic
 			, navigator
 			, currentLocation
 		);
-		if (null != steps)
-		{
-			// We want to strip away the first step, since it is the current location.
-			steps.remove(0);
-			// If the path ends up being empty, don't choose it.
-			if (steps.isEmpty())
-			{
-				steps = null;
-			}
-		}
 		
 		CreatureEntity.IMovementPlan movementPlan = null;
 		if (null != steps)
