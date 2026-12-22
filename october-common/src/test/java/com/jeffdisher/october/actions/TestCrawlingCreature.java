@@ -1,5 +1,7 @@
 package com.jeffdisher.october.actions;
 
+import java.util.List;
+
 import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -7,10 +9,14 @@ import org.junit.Test;
 
 import com.jeffdisher.october.aspects.AspectRegistry;
 import com.jeffdisher.october.aspects.Environment;
+import com.jeffdisher.october.creatures.CrawlingPlanHelpers;
 import com.jeffdisher.october.data.CuboidData;
+import com.jeffdisher.october.logic.EntityCollection;
 import com.jeffdisher.october.logic.EntityMovementHelpers;
+import com.jeffdisher.october.pathing.PathLocation;
 import com.jeffdisher.october.types.AbsoluteLocation;
 import com.jeffdisher.october.types.Block;
+import com.jeffdisher.october.types.BlockAddress;
 import com.jeffdisher.october.types.ContextBuilder;
 import com.jeffdisher.october.types.CreatureEntity;
 import com.jeffdisher.october.types.CuboidAddress;
@@ -282,6 +288,56 @@ public class TestCrawlingCreature
 		Assert.assertEquals(EntityLocation.zero(), mutable.newVelocity);
 		Assert.assertEquals(yaw, mutable.newYaw);
 		Assert.assertEquals(pitch, mutable.newPitch);
+	}
+
+	@Test
+	public void crawlDownZeroBlocks()
+	{
+		// Show that we continue climbing down if we finish the crawl around in the only block in plan.
+		EntityLocation start = new EntityLocation(5.0f, 7.0f, 1.5f - CrawlingPlanHelpers.CLIMB_AROUND_OFFSET);
+		List<PathLocation> path = List.of(PathLocation.forEntityBase(start));
+		
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, -1, 0), ENV.special.AIR);
+		CuboidGenerator.fillPlane(cuboid, (byte)0, STONE);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(5, 6, 1), STONE.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		EntityCollection collection = EntityCollection.emptyCollection();
+		
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, start, 1000L));
+		mutable.movementPlan = CrawlingPlanHelpers.buildPlan(start, SPIDER.volume().width(), path, FacingDirection.SOUTH, CreatureEntity.NO_TARGET_ENTITY_ID, null);
+		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=5.0, y=7.0, z=1.0] on SOUTH): followed by 0", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, 7.0f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertNull(mutable.movementPlan);
+	}
+
+	@Test
+	public void crawlDownAndWalk()
+	{
+		// Verify the sequence of events when we crawl down within a single block and continue walking.
+		EntityLocation start = new EntityLocation(5.0f, 7.0f, 1.5f - CrawlingPlanHelpers.CLIMB_AROUND_OFFSET);
+		List<PathLocation> path = List.of(PathLocation.forEntityBase(start)
+			, PathLocation.forEntityBase(start).getRelative(1, 0, 0)
+		);
+		
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, -1, 0), ENV.special.AIR);
+		CuboidGenerator.fillPlane(cuboid, (byte)0, STONE);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(5, 6, 1), STONE.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		EntityCollection collection = EntityCollection.emptyCollection();
+		
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, start, 1000L));
+		mutable.movementPlan = CrawlingPlanHelpers.buildPlan(start, SPIDER.volume().width(), path, FacingDirection.SOUTH, CreatureEntity.NO_TARGET_ENTITY_ID, null);
+		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=5.0, y=7.0, z=1.0] on SOUTH): followed by 1", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, 7.0f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.5, y=7.0, z=1.0] facing WEST): followed by 0", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.5f, 7.0f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertNull(mutable.movementPlan);
 	}
 
 

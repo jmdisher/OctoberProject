@@ -51,7 +51,7 @@ public class CrawlingPlanHelpers
 		
 		// If this is the last element of the path, we will consider it done.
 		return (1 == continuingPath.size())
-			? null
+			? _handleExtraneousCrawlDownCase(baseLocation, continuingPath, startingFacing, targetEntityId, targetPreviousLocation)
 			: _handleMultiStep(baseLocation, width, continuingPath, startingFacing, targetEntityId, targetPreviousLocation)
 		;
 	}
@@ -329,7 +329,17 @@ public class CrawlingPlanHelpers
 		case EAST:
 		case SOUTH:
 		case NORTH:
-			newPlan = _handleCrawlHorizontal(baseLocation, width, continuingPath, targetEntityId, targetPreviousLocation, firstDirection);
+			// Note that we need to handle the case where we haven't properly finished descending a wall.
+			if (baseLocation.z() > basePath.getBaseLocation().z())
+			{
+				// We need to descend before we can continue.
+				newPlan = _handleExtraneousCrawlDownCase(baseLocation, continuingPath, startingFacing, targetEntityId, targetPreviousLocation);
+			}
+			else
+			{
+				// Standard crawling on ground case.
+				newPlan = _handleCrawlHorizontal(baseLocation, width, continuingPath, targetEntityId, targetPreviousLocation, firstDirection);
+			}
 			break;
 		case DOWN:
 			newPlan = _handleCrawlDown(baseLocation, continuingPath, startingFacing, targetEntityId, targetPreviousLocation);
@@ -342,5 +352,30 @@ public class CrawlingPlanHelpers
 			throw Assert.unreachable();
 		}
 		return newPlan;
+	}
+
+	private static CreatureEntity.IMovementPlan _handleExtraneousCrawlDownCase(EntityLocation baseLocation
+		, List<PathLocation> continuingPath
+		, FacingDirection startingFacing
+		, int targetEntityId
+		, EntityLocation targetPreviousLocation
+	)
+	{
+		PathLocation basePath = PathLocation.forEntityBase(baseLocation);
+		EntityLocation bottomLocation = basePath.getBaseLocation();
+		
+		PlanCrawlAlongWall descent;
+		if (baseLocation.z() > bottomLocation.z())
+		{
+			// We can still descend so create the plan without touching the path.
+			EntityLocation targetDestination = new EntityLocation(baseLocation.x(), baseLocation.y(), bottomLocation.z());
+			descent = new PlanCrawlAlongWall(continuingPath, targetEntityId, targetPreviousLocation, targetDestination, startingFacing);
+		}
+		else
+		{
+			// We are settled so this must be a case where we are actually just done.
+			descent = null;
+		}
+		return descent;
 	}
 }
