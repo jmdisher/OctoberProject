@@ -4,14 +4,10 @@ import java.util.List;
 
 import com.jeffdisher.october.actions.EntityActionCrawlOnSurface;
 import com.jeffdisher.october.logic.EntityCollection;
-import com.jeffdisher.october.logic.EntityMovementHelpers;
-import com.jeffdisher.october.logic.SpatialHelpers;
-import com.jeffdisher.october.logic.ViscosityReader;
 import com.jeffdisher.october.pathing.PathLocation;
 import com.jeffdisher.october.types.CreatureEntity;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.EntityType;
-import com.jeffdisher.october.types.EntityVolume;
 import com.jeffdisher.october.types.FacingDirection;
 import com.jeffdisher.october.types.IEntityAction;
 import com.jeffdisher.october.types.MutableCreature;
@@ -65,38 +61,15 @@ public class PlanCrawlOnGround implements CreatureEntity.IMovementPlan
 		, MutableCreature mutable
 	)
 	{
-		EntityLocation baseLocation = mutable.newLocation;
-		EntityType type = mutable.newType;
-		EntityVolume volume = type.volume();
+		EntityLocation oneMovement = _singleMoveDelta(mutable.newLocation, _targetDestination, mutable.newType, context.millisPerTick);
+		EntityActionCrawlOnSurface action = new EntityActionCrawlOnSurface(oneMovement.x(), oneMovement.y(), oneMovement.z(), FacingDirection.DOWN, mutable.newYaw, mutable.newPitch);
 		
-		// Check if movement is valid.
-		EntityActionCrawlOnSurface action = null;
-		ViscosityReader reader = CrawlingPlanHelpers.readerIfMovementPossible(context.previousBlockLookUp, baseLocation, volume);
-		if (null != reader)
+		if (!action.isMoveValid(context, mutable))
 		{
-			// We can move here, so apply our move.
-			if (SpatialHelpers.isStandingOnGround(reader, baseLocation, volume))
-			{
-				// We can move normally so just find out how far we can move in one tick.
-				EntityLocation oneMovement = _singleMoveDelta(baseLocation, _targetDestination, type, context.millisPerTick);
-				if (!_isMoveColliding(reader, baseLocation, oneMovement, volume))
-				{
-					// We didn't hit anything so proceed.
-					action = new EntityActionCrawlOnSurface(oneMovement.x(), oneMovement.y(), oneMovement.z(), FacingDirection.DOWN, mutable.newYaw, mutable.newPitch);
-				}
-				else
-				{
-					// There is something in the way so invalidate.
-					mutable.movementPlan = null;
-				}
-			}
-			else
-			{
-				// This means that the block below us broken since planning so invalidate.
-				mutable.movementPlan = null;
-			}
+			// This being invalid means that the plan is stale so clear it and fail.
+			mutable.movementPlan = null;
+			action = null;
 		}
-		
 		return action;
 	}
 
@@ -142,34 +115,5 @@ public class PlanCrawlOnGround implements CreatureEntity.IMovementPlan
 			oneMovement = delta;
 		}
 		return oneMovement;
-	}
-
-	private static boolean _isMoveColliding(ViscosityReader reader, EntityLocation start, EntityLocation oneMovement, EntityVolume volume)
-	{
-		_Helper helper = new _Helper(reader);
-		EntityMovementHelpers.interactiveEntityMove(start, volume, oneMovement, helper);
-		return helper.didCollide;
-	}
-
-
-	private static class _Helper implements EntityMovementHelpers.IInteractiveHelper
-	{
-		private final ViscosityReader _reader;
-		public boolean didCollide;
-		
-		public _Helper(ViscosityReader reader)
-		{
-			_reader = reader;
-		}
-		@Override
-		public void setLocationAndCancelVelocity(EntityLocation finalLocation, boolean cancelX, boolean cancelY, boolean cancelZ)
-		{
-			this.didCollide = cancelX || cancelY || cancelZ;
-		}
-		@Override
-		public boolean isSolid(EntityLocation base, EntityVolume volume, boolean fromAbove)
-		{
-			return _reader.isSolidBlockInVolume(base, volume, fromAbove);
-		}
 	}
 }
