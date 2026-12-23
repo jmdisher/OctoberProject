@@ -4,6 +4,8 @@ import java.nio.ByteBuffer;
 
 import com.jeffdisher.october.aspects.Environment;
 import com.jeffdisher.october.logic.EntityMovementHelpers;
+import com.jeffdisher.october.logic.SpatialHelpers;
+import com.jeffdisher.october.logic.ViscosityReader;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.EntityType;
 import com.jeffdisher.october.types.EntityVolume;
@@ -86,8 +88,13 @@ public class EntityActionCrawlOnSurface implements IEntityAction<MutableCreature
 		EntityLocation envVector = EntityMovementHelpers.getEnvironmentalVector(env, context.previousBlockLookUp, newEntity.newLocation, volume);
 		Assert.assertTrue(envVector.isZero());
 		
+		// Make sure that we are on the requested surface.
+		ViscosityReader reader = new ViscosityReader(env, context.previousBlockLookUp);
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, newEntity.newLocation, volume, _standingDirection));
+		
 		// Find the updated location and verify that it is on the correct surface.
 		EntityLocation newLocation = newEntity.newLocation.getRelative(_moveX, _moveY, _moveZ);
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, newLocation, volume, _standingDirection));
 		
 		// Write-back the result.
 		newEntity.newLocation = newLocation;
