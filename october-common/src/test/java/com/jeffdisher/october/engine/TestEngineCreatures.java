@@ -26,6 +26,7 @@ import com.jeffdisher.october.creatures.DirectNoTarget;
 import com.jeffdisher.october.creatures.DirectWithDistantTarget;
 import com.jeffdisher.october.creatures.NearToTarget;
 import com.jeffdisher.october.creatures.PlanCrawlAlongWall;
+import com.jeffdisher.october.creatures.PlanCrawlAroundCorner;
 import com.jeffdisher.october.creatures.PlanCrawlOnGround;
 import com.jeffdisher.october.creatures.PlanNoTarget;
 import com.jeffdisher.october.creatures.PlanWithTarget;
@@ -1331,13 +1332,13 @@ public class TestEngineCreatures
 				updated, List.of());
 			updated = result.updatedEntity();
 		}
-		// We should now be hovering over the edge
-		Assert.assertEquals(new EntityLocation(8.0f, 6.79f, 3.0f), updated.location());
+		// We should now have crawled around the edge
+		Assert.assertEquals(new EntityLocation(8.0f, 6.79f, 2.9f), updated.location());
 		Assert.assertEquals(EntityLocation.zero(), updated.velocity());
 		
 		// We will still have the old plan since it only updates at the beginning of a tick.
-		PlanCrawlOnGround groundPlan = (PlanCrawlOnGround) updated.ephemeral().movementPlan();
-		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=8.0, y=6.79, z=3.0] facing NORTH): followed by 5", groundPlan.toString());
+		PlanCrawlAroundCorner groundPlan = (PlanCrawlAroundCorner) updated.ephemeral().movementPlan();
+		Assert.assertEquals("PlanCrawlAroundCorner(EntityLocation[x=8.0, y=6.79, z=3.0] starting DOWN, EntityLocation[x=8.0, y=6.79, z=2.9] ending NORTH): followed by 4", groundPlan.toString());
 		creaturesById = Map.of(updated.id(), updated);
 		result = EngineCreatures.processOneCreature(context, EntityCollection.fromMaps(players, creaturesById),
 			updated, List.of());

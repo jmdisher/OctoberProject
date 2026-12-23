@@ -13,6 +13,8 @@ import com.jeffdisher.october.creatures.CrawlingPlanHelpers;
 import com.jeffdisher.october.data.CuboidData;
 import com.jeffdisher.october.logic.EntityCollection;
 import com.jeffdisher.october.logic.EntityMovementHelpers;
+import com.jeffdisher.october.pathing.CrawlingNavigator;
+import com.jeffdisher.october.pathing.PathFinder;
 import com.jeffdisher.october.pathing.PathLocation;
 import com.jeffdisher.october.types.AbsoluteLocation;
 import com.jeffdisher.october.types.Block;
@@ -336,6 +338,182 @@ public class TestCrawlingCreature
 		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.5, y=7.0, z=1.0] facing WEST): followed by 0", mutable.movementPlan.toString());
 		
 		mutable.newLocation = new EntityLocation(5.5f, 7.0f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertNull(mutable.movementPlan);
+	}
+
+	@Test
+	public void crawlNorthAndDownIdiom()
+	{
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, -1, 0), ENV.special.AIR);
+		CuboidGenerator.fillPlane(cuboid, (byte)0, STONE);
+		AbsoluteLocation barrier = new AbsoluteLocation(5, -5, 1);
+		cuboid.setData15(AspectRegistry.BLOCK, barrier.getBlockAddress(), STONE.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, barrier.getRelative(-1, 0, 0).getBlockAddress(), STONE.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, barrier.getRelative(1, 0, 0).getBlockAddress(), STONE.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		EntityLocation start = new EntityLocation(5.0f, -7.0f, 1.0f);
+		EntityLocation end = new EntityLocation(5.0f, -3.0f, 1.0f);
+		CrawlingNavigator navigator = new CrawlingNavigator(context.previousBlockLookUp, SPIDER.volume(), 10.0f);
+		List<PathLocation> path = PathFinder.findPathWithLimit(navigator, start, end);
+		
+		// Verify the path is what we expected.
+		Assert.assertEquals(13, path.size());
+		PathLocation zeroStep = PathLocation.forEntityBase(start);
+		Assert.assertEquals(zeroStep, path.get(0));
+		Assert.assertEquals(zeroStep.getRelative(0, 1, 0), path.get(1));
+		Assert.assertEquals(zeroStep.getRelative(0, 1, 1), path.get(2));
+		Assert.assertEquals(zeroStep.getRelative(0, 1, 2), path.get(3));
+		Assert.assertEquals(zeroStep.getRelative(0, 2, 2), path.get(4));
+		Assert.assertEquals(zeroStep.getRelative(0, 3, 2), path.get(5));
+		Assert.assertEquals(zeroStep.getRelative(0, 4, 2), path.get(6));
+		Assert.assertEquals(zeroStep.getRelative(0, 5, 2), path.get(7));
+		Assert.assertEquals(zeroStep.getRelative(0, 6, 2), path.get(8));
+		Assert.assertEquals(zeroStep.getRelative(0, 6, 1), path.get(9));
+		Assert.assertEquals(zeroStep.getRelative(0, 6, 0), path.get(10));
+		Assert.assertEquals(zeroStep.getRelative(0, 7, 0), path.get(11));
+		Assert.assertEquals(zeroStep.getRelative(0, 8, 0), path.get(12));
+		
+		// Create the plan which will start our sequence.
+		EntityCollection collection = EntityCollection.emptyCollection();
+		CreatureEntity.IMovementPlan plan = CrawlingPlanHelpers.buildPlan(start, SPIDER.volume().width(), path, null, CreatureEntity.NO_TARGET_ENTITY_ID, null);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-6.21, z=1.0] facing NORTH): followed by 11", plan.toString());
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, start, 1000L));
+		mutable.movementPlan = plan;
+		
+		// We will now run this through each of its expected locations to advance through the plan.
+		mutable.newLocation = new EntityLocation(5.0f, -6.21f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=5.0, y=-6.21, z=1.9] on NORTH): followed by 10", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -6.21f, 1.9f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlAroundCorner(EntityLocation[x=5.0, y=-6.21, z=2.0] starting NORTH, EntityLocation[x=5.0, y=-6.11, z=2.0] ending DOWN): followed by 9", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -6.11f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-5.71, z=2.0] facing NORTH): followed by 8", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -5.71f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-5.21, z=2.0] facing NORTH): followed by 7", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -5.21f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-4.71, z=2.0] facing NORTH): followed by 6", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -4.71f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-4.21, z=2.0] facing NORTH): followed by 5", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -4.21f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-4.1, z=2.0] facing SOUTH): followed by 5", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -4.1f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlAroundCorner(EntityLocation[x=5.0, y=-4.0, z=2.0] starting DOWN, EntityLocation[x=5.0, y=-4.0, z=1.9] ending SOUTH): followed by 3", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -4.0f, 1.9f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=5.0, y=-4.0, z=1.0] on SOUTH): followed by 2", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -4.0f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-3.21, z=1.0] facing NORTH): followed by 1", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -3.21f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-3.0, z=1.0] facing SOUTH): followed by 0", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -3.0f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertNull(mutable.movementPlan);
+	}
+
+	@Test
+	public void crawlSouthAndDownIdiom()
+	{
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, -1, 0), ENV.special.AIR);
+		CuboidGenerator.fillPlane(cuboid, (byte)0, STONE);
+		AbsoluteLocation barrier = new AbsoluteLocation(5, -5, 1);
+		cuboid.setData15(AspectRegistry.BLOCK, barrier.getBlockAddress(), STONE.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, barrier.getRelative(-1, 0, 0).getBlockAddress(), STONE.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, barrier.getRelative(1, 0, 0).getBlockAddress(), STONE.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		EntityLocation start = new EntityLocation(5.0f, -3.0f, 1.0f);
+		EntityLocation end = new EntityLocation(5.0f, -7.0f, 1.0f);
+		CrawlingNavigator navigator = new CrawlingNavigator(context.previousBlockLookUp, SPIDER.volume(), 10.0f);
+		List<PathLocation> path = PathFinder.findPathWithLimit(navigator, start, end);
+		
+		// Verify the path is what we expected.
+		Assert.assertEquals(13, path.size());
+		PathLocation zeroStep = PathLocation.forEntityBase(start);
+		Assert.assertEquals(zeroStep, path.get(0));
+		Assert.assertEquals(zeroStep.getRelative(0, -1, 0), path.get(1));
+		Assert.assertEquals(zeroStep.getRelative(0, -2, 0), path.get(2));
+		Assert.assertEquals(zeroStep.getRelative(0, -2, 1), path.get(3));
+		Assert.assertEquals(zeroStep.getRelative(0, -2, 2), path.get(4));
+		Assert.assertEquals(zeroStep.getRelative(0, -3, 2), path.get(5));
+		Assert.assertEquals(zeroStep.getRelative(0, -4, 2), path.get(6));
+		Assert.assertEquals(zeroStep.getRelative(0, -5, 2), path.get(7));
+		Assert.assertEquals(zeroStep.getRelative(0, -6, 2), path.get(8));
+		Assert.assertEquals(zeroStep.getRelative(0, -7, 2), path.get(9));
+		Assert.assertEquals(zeroStep.getRelative(0, -7, 1), path.get(10));
+		Assert.assertEquals(zeroStep.getRelative(0, -7, 0), path.get(11));
+		Assert.assertEquals(zeroStep.getRelative(0, -8, 0), path.get(12));
+		
+		// Create the plan which will start our sequence.
+		EntityCollection collection = EntityCollection.emptyCollection();
+		CreatureEntity.IMovementPlan plan = CrawlingPlanHelpers.buildPlan(start, SPIDER.volume().width(), path, null, CreatureEntity.NO_TARGET_ENTITY_ID, null);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-3.5, z=1.0] facing SOUTH): followed by 11", plan.toString());
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, start, 1000L));
+		mutable.movementPlan = plan;
+		
+		// We will now run this through each of its expected locations to advance through the plan.
+		mutable.newLocation = new EntityLocation(5.0f, -3.5f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-4.0, z=1.0] facing SOUTH): followed by 10", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -4.0f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=5.0, y=-4.0, z=1.9] on SOUTH): followed by 9", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -4.0f, 1.9f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlAroundCorner(EntityLocation[x=5.0, y=-4.0, z=2.0] starting SOUTH, EntityLocation[x=5.0, y=-4.1, z=2.0] ending DOWN): followed by 7", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -4.1f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-5.0, z=2.0] facing SOUTH): followed by 6", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -5.0f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-5.5, z=2.0] facing SOUTH): followed by 5", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -5.5f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-6.0, z=2.0] facing SOUTH): followed by 4", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -6.0f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-6.11, z=2.0] facing NORTH): followed by 3", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -6.11f, 2.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlAroundCorner(EntityLocation[x=5.0, y=-6.21, z=2.0] starting DOWN, EntityLocation[x=5.0, y=-6.21, z=1.9] ending NORTH): followed by 2", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -6.21f, 1.9f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=5.0, y=-6.21, z=1.0] on NORTH): followed by 1", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -6.21f, 1.0f);
+		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertEquals("PlanCrawlOnGround(EntityLocation[x=5.0, y=-6.71, z=1.0] facing NORTH): followed by 0", mutable.movementPlan.toString());
+		
+		mutable.newLocation = new EntityLocation(5.0f, -6.71f, 1.0f);
 		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
 		Assert.assertNull(mutable.movementPlan);
 	}
