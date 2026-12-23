@@ -197,4 +197,60 @@ public class TestCrawlingPlanHelpers
 		plan.updateMovementPlan(null, entityCollection, mutable);
 		Assert.assertNull(mutable.movementPlan);
 	}
+
+	@Test
+	public void climbAroundFailureCases()
+	{
+		// Show that the climb-around fails when there is a collision or missing surface and clears the plan.
+		EntityLocation location = new EntityLocation(2.0f, 1.2f, 2.9f);
+		PathLocation base = PathLocation.forEntityBase(location);
+		List<PathLocation> path = List.of(base
+			, base.getRelative(0, 0, 1)
+			, base.getRelative(-1, 0, 1)
+			, base.getRelative(-2, 0, 1)
+		);
+		CreatureEntity.IMovementPlan initialPlan = CrawlingPlanHelpers.buildPlan(location, 0.2f, path, FacingDirection.WEST, CreatureEntity.NO_TARGET_ENTITY_ID, null);
+		Assert.assertEquals("PlanCrawlAroundCorner(EntityLocation[x=2.0, y=1.2, z=3.0] starting WEST, EntityLocation[x=1.9, y=1.2, z=3.0] ending DOWN): followed by 1", initialPlan.toString());
+		EntityCollection entityCollection = EntityCollection.emptyCollection();
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, location, 0L));
+		
+		// Show what happens when the surface has been removed.
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		TickProcessingContext context = ContextBuilder.build()
+			.lookups(ContextBuilder.buildSingleFetcher(cuboid), null, null)
+			.finish()
+		;
+		mutable.movementPlan = initialPlan;
+		mutable.movementPlan.updateMovementPlan(context, entityCollection, mutable);
+		IEntityAction<MutableCreature> action = mutable.movementPlan.planNextAction(context, mutable);
+		Assert.assertNull(action);
+		Assert.assertNull(mutable.movementPlan);
+		
+		// Show what happens when a block is put in the way.
+		cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(1, 1, 2), STONE.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(1, 1, 3), STONE.item().number());
+		context = ContextBuilder.build()
+			.lookups(ContextBuilder.buildSingleFetcher(cuboid), null, null)
+			.finish()
+		;
+		mutable.movementPlan = initialPlan;
+		mutable.movementPlan.updateMovementPlan(context, entityCollection, mutable);
+		action = mutable.movementPlan.planNextAction(context, mutable);
+		Assert.assertNull(action);
+		Assert.assertNull(mutable.movementPlan);
+		
+		// Verify that this could work if the world allowed it.
+		cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		cuboid.setData15(AspectRegistry.BLOCK, BlockAddress.fromInt(1, 1, 2), STONE.item().number());
+		context = ContextBuilder.build()
+			.lookups(ContextBuilder.buildSingleFetcher(cuboid), null, null)
+			.finish()
+		;
+		mutable.movementPlan = initialPlan;
+		mutable.movementPlan.updateMovementPlan(context, entityCollection, mutable);
+		action = mutable.movementPlan.planNextAction(context, mutable);
+		Assert.assertEquals("EntityActionCrawlAroundCorner: EntityLocation[x=2.0, y=1.2, z=3.0] (WEST) then EntityLocation[x=1.9, y=1.2, z=3.0] (DOWN)", action.toString());
+		Assert.assertTrue(mutable.movementPlan instanceof PlanCrawlAroundCorner);
+	}
 }
