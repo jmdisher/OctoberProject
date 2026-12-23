@@ -2,7 +2,7 @@ package com.jeffdisher.october.actions;
 
 import java.nio.ByteBuffer;
 
-import com.jeffdisher.october.aspects.Environment;
+import com.jeffdisher.october.creatures.CrawlingPlanHelpers;
 import com.jeffdisher.october.logic.EntityMovementHelpers;
 import com.jeffdisher.october.logic.SpatialHelpers;
 import com.jeffdisher.october.logic.ViscosityReader;
@@ -97,6 +97,21 @@ public class EntityActionCrawlAroundCorner implements IEntityAction<MutableCreat
 		}
 		catch (AssertionError e)
 		{
+			// Since this should be relatively rare but could hide bugs, we log that we are doing this.
+			StackTraceElement topRelevantFrame = null;
+			for (StackTraceElement s : e.getStackTrace())
+			{
+				if (s.getClassName().equals(this.getClass().getName()))
+				{
+					topRelevantFrame = s;
+					break;
+				}
+			}
+			System.out.printf("WARNING:  Action invalid (%s:%d)\n"
+				, topRelevantFrame.getFileName()
+				, topRelevantFrame.getLineNumber()
+			);
+			
 			// We internally use the assertion to make failures more descriptive but this helper just returns true or false.
 			isValid = false;
 		}
@@ -107,15 +122,13 @@ public class EntityActionCrawlAroundCorner implements IEntityAction<MutableCreat
 	private void _checkIsValid(TickProcessingContext context, MutableCreature newEntity)
 	{
 		// We want to "slide" to the first location and then "slide" to the second, using the start/end standing directions to guide this, making sure we don't collide with anything.
-		Environment env = Environment.getShared();
-		ViscosityReader reader = new ViscosityReader(env, context.previousBlockLookUp);
 		EntityType type = newEntity.newType;
 		EntityVolume volume = type.volume();
 		EntityLocation startLocation = newEntity.newLocation;
 		
-		// There must be no environmental movement.
-		EntityLocation envVector = EntityMovementHelpers.getEnvironmentalVector(env, context.previousBlockLookUp, startLocation, volume);
-		Assert.assertTrue(envVector.isZero());
+		// Crawling creatures cannot be impacted by environmental vectors or be in swimming viscosity.
+		ViscosityReader reader = CrawlingPlanHelpers.readerIfMovementPossible(context.previousBlockLookUp, startLocation, volume);
+		Assert.assertTrue(null != reader);
 		
 		// Make sure that we are on the starting surface.
 		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, startLocation, volume, _startingStandingDirection));

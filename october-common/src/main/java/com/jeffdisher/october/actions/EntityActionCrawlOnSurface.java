@@ -2,8 +2,7 @@ package com.jeffdisher.october.actions;
 
 import java.nio.ByteBuffer;
 
-import com.jeffdisher.october.aspects.Environment;
-import com.jeffdisher.october.logic.EntityMovementHelpers;
+import com.jeffdisher.october.creatures.CrawlingPlanHelpers;
 import com.jeffdisher.october.logic.SpatialHelpers;
 import com.jeffdisher.october.logic.ViscosityReader;
 import com.jeffdisher.october.types.EntityLocation;
@@ -74,27 +73,7 @@ public class EntityActionCrawlOnSurface implements IEntityAction<MutableCreature
 	@Override
 	public boolean applyChange(TickProcessingContext context, MutableCreature newEntity)
 	{
-		Environment env = Environment.getShared();
-		EntityType type = newEntity.newType;
-		EntityVolume volume = type.volume();
-		
-		// Verify that the move is allowed by movement speed (since that would otherwise be usage error).
-		float blockLimit = (float)context.millisPerTick * type.blocksPerSecond();
-		float squareMovement = (_moveX * _moveX) + (_moveY * _moveY) + (_moveZ * _moveZ);
-		Assert.assertTrue(squareMovement > 0.0f);
-		Assert.assertTrue(squareMovement <= (blockLimit * blockLimit));
-		
-		// We must not be experiencing environmental movement.
-		EntityLocation envVector = EntityMovementHelpers.getEnvironmentalVector(env, context.previousBlockLookUp, newEntity.newLocation, volume);
-		Assert.assertTrue(envVector.isZero());
-		
-		// Make sure that we are on the requested surface.
-		ViscosityReader reader = new ViscosityReader(env, context.previousBlockLookUp);
-		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, newEntity.newLocation, volume, _standingDirection));
-		
-		// Find the updated location and verify that it is on the correct surface.
-		EntityLocation newLocation = newEntity.newLocation.getRelative(_moveX, _moveY, _moveZ);
-		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, newLocation, volume, _standingDirection));
+		EntityLocation newLocation = _checkIsValid(context, newEntity);
 		
 		// Write-back the result.
 		newEntity.newLocation = newLocation;
@@ -128,5 +107,61 @@ public class EntityActionCrawlOnSurface implements IEntityAction<MutableCreature
 	public String toString()
 	{
 		return String.format("EntityActionCrawlOnSurface(%s): %.2f %.2f %.2f", _standingDirection, _moveX, _moveY, _moveZ);
+	}
+
+	public boolean isMoveValid(TickProcessingContext context, MutableCreature newEntity)
+	{
+		boolean isValid;
+		try
+		{
+			_checkIsValid(context, newEntity);
+			isValid = true;
+		}
+		catch (AssertionError e)
+		{
+			// Since this should be relatively rare but could hide bugs, we log that we are doing this.
+			StackTraceElement topRelevantFrame = null;
+			for (StackTraceElement s : e.getStackTrace())
+			{
+				if (s.getClassName().equals(this.getClass().getName()))
+				{
+					topRelevantFrame = s;
+					break;
+				}
+			}
+			System.out.printf("WARNING:  Action invalid (%s:%d)\n"
+				, topRelevantFrame.getFileName()
+				, topRelevantFrame.getLineNumber()
+			);
+			
+			// We internally use the assertion to make failures more descriptive but this helper just returns true or false.
+			isValid = false;
+		}
+		return isValid;
+	}
+
+
+	private EntityLocation _checkIsValid(TickProcessingContext context, MutableCreature newEntity)
+	{
+		EntityType type = newEntity.newType;
+		EntityVolume volume = type.volume();
+		
+		// Verify that the move is allowed by movement speed (since that would otherwise be usage error).
+		float blockLimit = (float)context.millisPerTick * type.blocksPerSecond();
+		float squareMovement = (_moveX * _moveX) + (_moveY * _moveY) + (_moveZ * _moveZ);
+		Assert.assertTrue(squareMovement > 0.0f);
+		Assert.assertTrue(squareMovement <= (blockLimit * blockLimit));
+		
+		// Crawling creatures cannot be impacted by environmental vectors or be in swimming viscosity.
+		ViscosityReader reader = CrawlingPlanHelpers.readerIfMovementPossible(context.previousBlockLookUp, newEntity.newLocation, volume);
+		Assert.assertTrue(null != reader);
+		
+		// Make sure that we are on the requested surface.
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, newEntity.newLocation, volume, _standingDirection));
+		
+		// Find the updated location and verify that it is on the correct surface.
+		EntityLocation newLocation = newEntity.newLocation.getRelative(_moveX, _moveY, _moveZ);
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, newLocation, volume, _standingDirection));
+		return newLocation;
 	}
 }
