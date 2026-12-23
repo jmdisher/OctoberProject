@@ -51,37 +51,7 @@ public class EntityActionCrawlAroundCorner implements IEntityAction<MutableCreat
 	@Override
 	public boolean applyChange(TickProcessingContext context, MutableCreature newEntity)
 	{
-		// We want to "slide" to the first location and then "slide" to the second, using the start/end standing directions to guide this, making sure we don't collide with anything.
-		Environment env = Environment.getShared();
-		ViscosityReader reader = new ViscosityReader(env, context.previousBlockLookUp);
-		EntityType type = newEntity.newType;
-		EntityVolume volume = type.volume();
-		EntityLocation startLocation = newEntity.newLocation;
-		
-		// There must be no environmental movement.
-		EntityLocation envVector = EntityMovementHelpers.getEnvironmentalVector(env, context.previousBlockLookUp, startLocation, volume);
-		Assert.assertTrue(envVector.isZero());
-		
-		// Make sure that we are on the starting surface.
-		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, startLocation, volume, _startingStandingDirection));
-		
-		// Make sure that we can move into the first location.
-		_CheckNoCollisionHelper helper = new _CheckNoCollisionHelper(reader);
-		EntityLocation distanceToMove = new EntityLocation(_firstBaseLocation.x() - startLocation.x()
-			, _firstBaseLocation.y() - startLocation.y()
-			, _firstBaseLocation.z() - startLocation.z()
-		);
-		EntityMovementHelpers.interactiveEntityMove(startLocation, volume, distanceToMove, helper);
-		
-		// Make sure that we can move into the second location.
-		distanceToMove = new EntityLocation(_secondBaseLocation.x() - _firstBaseLocation.x()
-			, _secondBaseLocation.y() - _firstBaseLocation.y()
-			, _secondBaseLocation.z() - _firstBaseLocation.z()
-		);
-		EntityMovementHelpers.interactiveEntityMove(_firstBaseLocation, volume, distanceToMove, helper);
-		
-		// Make sure that we are on the ending surface.
-		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, _secondBaseLocation, volume, _endingStandingDirection));
+		_checkIsValid(context, newEntity);
 		
 		// Write-back the result.
 		newEntity.newLocation = _secondBaseLocation;
@@ -115,6 +85,58 @@ public class EntityActionCrawlAroundCorner implements IEntityAction<MutableCreat
 	public String toString()
 	{
 		return String.format("EntityActionCrawlAroundCorner: %s (%s) then %s (%s)", _firstBaseLocation, _startingStandingDirection, _secondBaseLocation, _endingStandingDirection);
+	}
+
+	public boolean isMoveValid(TickProcessingContext context, MutableCreature newEntity)
+	{
+		boolean isValid;
+		try
+		{
+			_checkIsValid(context, newEntity);
+			isValid = true;
+		}
+		catch (AssertionError e)
+		{
+			// We internally use the assertion to make failures more descriptive but this helper just returns true or false.
+			isValid = false;
+		}
+		return isValid;
+	}
+
+
+	private void _checkIsValid(TickProcessingContext context, MutableCreature newEntity)
+	{
+		// We want to "slide" to the first location and then "slide" to the second, using the start/end standing directions to guide this, making sure we don't collide with anything.
+		Environment env = Environment.getShared();
+		ViscosityReader reader = new ViscosityReader(env, context.previousBlockLookUp);
+		EntityType type = newEntity.newType;
+		EntityVolume volume = type.volume();
+		EntityLocation startLocation = newEntity.newLocation;
+		
+		// There must be no environmental movement.
+		EntityLocation envVector = EntityMovementHelpers.getEnvironmentalVector(env, context.previousBlockLookUp, startLocation, volume);
+		Assert.assertTrue(envVector.isZero());
+		
+		// Make sure that we are on the starting surface.
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, startLocation, volume, _startingStandingDirection));
+		
+		// Make sure that we can move into the first location.
+		_CheckNoCollisionHelper helper = new _CheckNoCollisionHelper(reader);
+		EntityLocation distanceToMove = new EntityLocation(_firstBaseLocation.x() - startLocation.x()
+			, _firstBaseLocation.y() - startLocation.y()
+			, _firstBaseLocation.z() - startLocation.z()
+		);
+		EntityMovementHelpers.interactiveEntityMove(startLocation, volume, distanceToMove, helper);
+		
+		// Make sure that we can move into the second location.
+		distanceToMove = new EntityLocation(_secondBaseLocation.x() - _firstBaseLocation.x()
+			, _secondBaseLocation.y() - _firstBaseLocation.y()
+			, _secondBaseLocation.z() - _firstBaseLocation.z()
+		);
+		EntityMovementHelpers.interactiveEntityMove(_firstBaseLocation, volume, distanceToMove, helper);
+		
+		// Make sure that we are on the ending surface.
+		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, _secondBaseLocation, volume, _endingStandingDirection));
 	}
 
 

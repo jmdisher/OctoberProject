@@ -69,13 +69,21 @@ public class PlanCrawlAroundCorner implements CreatureEntity.IMovementPlan
 		, MutableCreature mutable
 	)
 	{
-		return new EntityActionCrawlAroundCorner(_firstDestination
+		EntityActionCrawlAroundCorner action = new EntityActionCrawlAroundCorner(_firstDestination
 			, _startingStandingDirection
 			, _secondDestination
 			, _endingStandingDirection
 			, mutable.newYaw
 			, mutable.newPitch
 		);
+		
+		if (!action.isMoveValid(context, mutable))
+		{
+			// This being invalid means that the plan is stale so clear it and fail.
+			mutable.movementPlan = null;
+			action = null;
+		}
+		return action;
 	}
 
 	@Override
