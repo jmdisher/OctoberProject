@@ -23,7 +23,15 @@ import com.jeffdisher.october.utils.Assert;
  */
 public class EntitySubActionPopOutOfBlock<T extends IMutableMinimalEntity> implements IEntitySubAction<T>
 {
+	/**
+	 * The maximum distance the receiver can move an entity, in 3D Manhattan distance (sum of component vector
+	 * magnitudes, not the diagonal distance).
+	 */
 	public static final float POP_OUT_MAX_DISTANCE = 0.4f;
+	/**
+	 * The POP_OUT_MAX_DISTANCE with an added fudge factor for distance limit comparisons since this is floating-point.
+	 */
+	public static final float COMPARISON_MAX_DISTANCE = 1.01f * POP_OUT_MAX_DISTANCE;
 	public static final EntitySubActionType TYPE = EntitySubActionType.POP_OUT;
 
 	public static <T extends IMutableMinimalEntity> EntitySubActionPopOutOfBlock<T> deserializeFromContext(DeserializationContext context)
@@ -53,7 +61,10 @@ public class EntitySubActionPopOutOfBlock<T extends IMutableMinimalEntity> imple
 		ViscosityReader reader = new ViscosityReader(Environment.getShared(), context.previousBlockLookUp);
 		EntityVolume volume = newEntity.getType().volume();
 		float delta = Math.abs(location.x() - _newLocation.x()) + Math.abs(location.y() - _newLocation.y()) + Math.abs(location.z() - _newLocation.z());
-		if ((delta <= POP_OUT_MAX_DISTANCE) && !SpatialHelpers.canExistInLocation(reader, location, volume) && SpatialHelpers.canExistInLocation(reader, _newLocation, volume))
+		if ((delta <= COMPARISON_MAX_DISTANCE)
+			&& !SpatialHelpers.canExistInLocation(reader, location, volume)
+			&& SpatialHelpers.canExistInLocation(reader, _newLocation, volume)
+		)
 		{
 			newEntity.setLocation(_newLocation);
 			newEntity.setVelocityVector(EntityLocation.zero());

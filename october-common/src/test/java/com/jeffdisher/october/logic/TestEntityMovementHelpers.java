@@ -12,14 +12,18 @@ import com.jeffdisher.october.aspects.AspectRegistry;
 import com.jeffdisher.october.aspects.Environment;
 import com.jeffdisher.october.data.BlockProxy;
 import com.jeffdisher.october.data.CuboidData;
+import com.jeffdisher.october.subactions.EntitySubActionPopOutOfBlock;
 import com.jeffdisher.october.types.AbsoluteLocation;
 import com.jeffdisher.october.types.Block;
 import com.jeffdisher.october.types.BlockAddress;
 import com.jeffdisher.october.types.ContextBuilder;
+import com.jeffdisher.october.types.CreatureEntity;
 import com.jeffdisher.october.types.CuboidAddress;
 import com.jeffdisher.october.types.EntityLocation;
+import com.jeffdisher.october.types.EntityType;
 import com.jeffdisher.october.types.EntityVolume;
 import com.jeffdisher.october.types.FacingDirection;
+import com.jeffdisher.october.types.MutableCreature;
 import com.jeffdisher.october.types.TickProcessingContext;
 import com.jeffdisher.october.utils.CuboidGenerator;
 import com.jeffdisher.october.utils.Encoding;
@@ -639,5 +643,51 @@ public class TestEntityMovementHelpers
 		
 		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, -EntityMovementHelpers.AIR_TERMINAL_VELOCITY_PER_SECOND), velocityFalling);
 		Assert.assertEquals(new EntityLocation(0.0f, 0.0f, -EntityMovementHelpers.FLOATING_AIR_TERMINAL_VELOCITY_PER_SECOND), velocityFloating);
+	}
+
+	@Test
+	public void popOut()
+	{
+		// Show the pop-out helper behaviour with limit distances.
+		AbsoluteLocation solidLocation = new AbsoluteLocation(5, 6, 7);
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		cuboid.setData15(AspectRegistry.BLOCK, solidLocation.getBlockAddress(), STONE.item().number());
+		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(cuboid);
+		ViscosityReader reader = new ViscosityReader(ENV, previousBlockLookUp);
+		EntityType skeletonType = ENV.creatures.getTypeById("op.skeleton");
+		EntityVolume volume = skeletonType.volume();
+		
+		TickProcessingContext context = ContextBuilder.build()
+			.lookups(previousBlockLookUp, null, null)
+			.finish()
+		;
+		EntityLocation base = solidLocation.getRelative(-1, -1, -1).toEntityLocation();
+		int skip = 0;
+		for (int i = 0; i < 200; ++i)
+		{
+			float offset = 0.01f * (float)i;
+			EntityLocation location = base.getRelative(offset, offset, offset);
+			EntityLocation result = EntityMovementHelpers.popOutLocation(reader, location, volume, EntitySubActionPopOutOfBlock.POP_OUT_MAX_DISTANCE);
+			if (null != result)
+			{
+				// If we selected a location, it must be somewhere we can actually exist and we must have needed to move.
+				Assert.assertTrue(!SpatialHelpers.canExistInLocation(reader, location, volume));
+				Assert.assertTrue(SpatialHelpers.canExistInLocation(reader, result, volume));
+				
+				// We should be able to create a sub-action and apply it.
+				EntitySubActionPopOutOfBlock<MutableCreature> popOut = new EntitySubActionPopOutOfBlock<>(result);
+				MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, skeletonType, location, 1000L));
+				boolean didApply = popOut.applyChange(context, mutable);
+				Assert.assertTrue(didApply);
+				Assert.assertEquals(result, mutable.newLocation);
+			}
+			else
+			{
+				skip += 1;
+			}
+		}
+		
+		// Make sure that the number we skipped is what we expected (experimentally collected).
+		Assert.assertEquals(121, skip);
 	}
 }
