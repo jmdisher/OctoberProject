@@ -159,8 +159,9 @@ public class EntityActionCrawlOnSurface implements IEntityAction<MutableCreature
 		// Make sure that we are on the requested surface.
 		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, newEntity.newLocation, volume, _standingDirection));
 		
-		// Find the updated location and verify that it is on the correct surface.
+		// Find the updated location and verify that we can exist there and it is on the correct surface.
 		EntityLocation newLocation = newEntity.newLocation.getRelative(_moveX, _moveY, _moveZ);
+		Assert.assertTrue(SpatialHelpers.canExistInLocation(reader, newLocation, volume));
 		Assert.assertTrue(SpatialHelpers.isAgainstSolidFace(reader, newLocation, volume, _standingDirection));
 		return newLocation;
 	}

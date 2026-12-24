@@ -25,6 +25,7 @@ import com.jeffdisher.october.types.CuboidAddress;
 import com.jeffdisher.october.types.EntityLocation;
 import com.jeffdisher.october.types.EntityType;
 import com.jeffdisher.october.types.FacingDirection;
+import com.jeffdisher.october.types.IEntityAction;
 import com.jeffdisher.october.types.MutableCreature;
 import com.jeffdisher.october.types.TickProcessingContext;
 import com.jeffdisher.october.utils.CuboidGenerator;
@@ -515,6 +516,64 @@ public class TestCrawlingCreature
 		
 		mutable.newLocation = new EntityLocation(5.0f, -6.71f, 1.0f);
 		mutable.movementPlan.updateMovementPlan(context, collection, mutable);
+		Assert.assertNull(mutable.movementPlan);
+	}
+
+	@Test
+	public void crawlOnWallBlocked()
+	{
+		// Show that we clear our plan if we get blocked by a new block while climbing up a wall.
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		AbsoluteLocation wallBlock = new AbsoluteLocation(5, 6, 7);
+		AbsoluteLocation barrierBlock = wallBlock.getRelative(0, 1, 1);
+		cuboid.setData15(AspectRegistry.BLOCK, wallBlock.getBlockAddress(), STONE.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, barrierBlock.getBlockAddress(), STONE.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		EntityLocation base = wallBlock.toEntityLocation().getRelative(0.0f, 1.0f, 1.0f - SPIDER.volume().height() - EntityMovementHelpers.POSITIVE_EDGE_COLLISION_FUDGE_FACTOR);
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, base, 1000L));
+		PathLocation basePath = PathLocation.forEntityBase(base);
+		List<PathLocation> path = List.of(basePath
+			, basePath.getRelative(0, 0, 1)
+			, basePath.getRelative(0, 0, 2)
+			, basePath.getRelative(0, 0, 3)
+			, basePath.getRelative(0, -1, 3)
+		);
+		mutable.movementPlan = CrawlingPlanHelpers.buildPlan(base, SPIDER.volume().width(), path, FacingDirection.SOUTH, CreatureEntity.NO_TARGET_ENTITY_ID, null);
+		Assert.assertEquals("PlanCrawlAlongWall(EntityLocation[x=5.0, y=7.0, z=8.9] on SOUTH): followed by 2", mutable.movementPlan.toString());
+		
+		// Now, show how this fails when it tries to validate and create the action.
+		mutable.movementPlan.updateMovementPlan(context, EntityCollection.emptyCollection(), mutable);
+		IEntityAction<MutableCreature> action = mutable.movementPlan.planNextAction(context, mutable);
+		Assert.assertNull(action);
+		Assert.assertNull(mutable.movementPlan);
+	}
+
+	@Test
+	public void crawlAroundCornerBlocked()
+	{
+		// Show that we clear our plan if we get blocked by a new block while crawling around a corner.
+		CuboidData cuboid = CuboidGenerator.createFilledCuboid(CuboidAddress.fromInt(0, 0, 0), ENV.special.AIR);
+		AbsoluteLocation wallBlock = new AbsoluteLocation(5, 6, 7);
+		AbsoluteLocation barrierBlock = wallBlock.getRelative(0, 0, 1);
+		cuboid.setData15(AspectRegistry.BLOCK, wallBlock.getBlockAddress(), STONE.item().number());
+		cuboid.setData15(AspectRegistry.BLOCK, barrierBlock.getBlockAddress(), STONE.item().number());
+		TickProcessingContext context = _contextForCuboid(cuboid);
+		
+		EntityLocation base = wallBlock.toEntityLocation().getRelative(0.0f, 1.0f, 1.0f - CrawlingPlanHelpers.CLIMB_AROUND_OFFSET);
+		MutableCreature mutable = MutableCreature.existing(CreatureEntity.create(-1, SPIDER, base, 1000L));
+		PathLocation basePath = PathLocation.forEntityBase(base);
+		List<PathLocation> path = List.of(basePath
+			, basePath.getRelative(0, 0, 1)
+			, basePath.getRelative(0, -1, 1)
+		);
+		mutable.movementPlan = CrawlingPlanHelpers.buildPlan(base, SPIDER.volume().width(), path, FacingDirection.SOUTH, CreatureEntity.NO_TARGET_ENTITY_ID, null);
+		Assert.assertEquals("PlanCrawlAroundCorner(EntityLocation[x=5.0, y=7.0, z=8.0] starting SOUTH, EntityLocation[x=5.0, y=6.9, z=8.0] ending DOWN): followed by 0", mutable.movementPlan.toString());
+		
+		// Now, show how this fails when it tries to validate and create the action.
+		mutable.movementPlan.updateMovementPlan(context, EntityCollection.emptyCollection(), mutable);
+		IEntityAction<MutableCreature> action = mutable.movementPlan.planNextAction(context, mutable);
+		Assert.assertNull(action);
 		Assert.assertNull(mutable.movementPlan);
 	}
 
