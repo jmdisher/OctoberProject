@@ -504,9 +504,21 @@ public class CreatureMovementHelpers
 			targetLocation = currentInPath.getBaseLocation();
 			if (plannedPath.size() > 1)
 			{
+				// After stepping down, we need to see which direction we want to face so we know which part of the block to find.
+				// Note that we can be falling down multiple blocks, so just target the south-west corner, in that case.
 				PathLocation second = plannedPath.get(1);
 				FacingDirection secondDirection = PathLocation.adjacentDirection(first, second);
-				targetLocation = _findStepLocation(creatureLocation, creatureVolume.width(), currentInPath, secondDirection);
+				if (FacingDirection.DOWN == secondDirection)
+				{
+					// This is the down special-case, so just find the south-west corner so we can fall.
+					EntityLocation pathBase = second.getBaseLocation();
+					targetLocation = new EntityLocation(pathBase.x(), pathBase.y(), creatureLocation.z());
+				}
+				else
+				{
+					// Horizontal movement, so use the standard helper.
+					targetLocation = _findStepLocation(creatureLocation, creatureVolume.width(), currentInPath, secondDirection);
+				}
 			}
 		}
 		else

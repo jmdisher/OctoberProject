@@ -1883,6 +1883,40 @@ public class TestCreatureLogic
 		Assert.assertEquals("SimpleMove(WALKING), by -0.09, 0.05, Sub: null", action.toString());
 	}
 
+	@Test
+	public void downDownBug()
+	{
+		// Verifies that we fixed a bug caused by taking to consecutive steps down causing an assertion failure in the new inference system.
+		EntityLocation location = new EntityLocation(13.45f, 11.98f, 5.0f);
+		EntityType skeleton = ENV.creatures.getTypeById("op.skeleton");
+		PathLocation base = PathLocation.forEntityBase(location);
+		List<PathLocation> path = List.of(base.getRelative(0, 0, -1)
+			, base.getRelative(0, 0, -2)
+			, base.getRelative(1, 0, -2)
+		);
+		
+		Block stone = ENV.blocks.fromItem(ENV.items.getItemById("op.stone"));
+		CuboidAddress cuboidAddress = CuboidAddress.fromInt(0, 0, 0);
+		CuboidData input = CuboidGenerator.createFilledCuboid(cuboidAddress, ENV.special.AIR);
+		CuboidGenerator.fillPlane(input, (byte)3, stone);
+		
+		TickProcessingContext.IBlockFetcher previousBlockLookUp = ContextBuilder.buildSingleFetcher(input);
+		long dayTick = 3000L;
+		TickProcessingContext context = ContextBuilder.build()
+			.tick(dayTick)
+			.lookups(previousBlockLookUp, null, null)
+			.fixedRandom(1)
+			.finish()
+		;
+		CreatureEntity creature = CreatureEntity.create(-1, skeleton, location, 0L);
+		MutableCreature mutable = MutableCreature.existing(creature);
+		mutable.movementPlan = new PlanNoTarget(path, EntityActionSimpleMove.Intensity.WALKING);
+		
+		EntityActionSimpleMove<MutableCreature> action = mutable.movementPlan.planNextAction(context, mutable, context.millisPerTick);
+		Assert.assertEquals("SimpleMove(WALKING), by -0.07, -0.07, Sub: null", action.toString());
+		Assert.assertTrue(mutable.movementPlan instanceof PlanNoTarget);
+	}
+
 
 	private void _setLayer(CuboidData input, byte z, String name)
 	{
